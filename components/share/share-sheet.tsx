@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ApiError } from "@/lib/api/client";
 import type { Post } from "@/lib/api/feed-types";
+import { asUtc, isPending } from "@/lib/api/messaging";
 import { shareApi, type ShareTarget } from "@/lib/api/share";
 import { socialApi } from "@/lib/api/social";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -14,12 +15,14 @@ import { copyLink as copyPostLink, nativeShare, openWhatsapp } from "@/lib/share
 import { WhatsappGlyph } from "@/components/share/whatsapp-glyph";
 import { addPostToStory, sendToUser, useSentTo } from "@/lib/share/send";
 
+// Round tonal action with a label underneath. Default is a flex-1 cell (guest sheet); the tray passes a fixed width.
 export function Quick({
   icon,
   glyph,
   label,
   busy,
   active,
+  className = "flex-1",
   onClick,
 }: {
   icon?: IconName;
@@ -27,6 +30,7 @@ export function Quick({
   label: string;
   busy?: boolean;
   active?: boolean;
+  className?: string;
   onClick: () => void;
 }) {
   return (
@@ -34,7 +38,7 @@ export function Quick({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="flex flex-1 flex-col items-center gap-2 text-fg transition-transform active:scale-95 disabled:opacity-60"
+      className={`flex flex-col items-center gap-2 text-fg transition-transform active:scale-95 disabled:opacity-60 ${className}`}
     >
       <span className="grid size-14 place-items-center rounded-full bg-surface-interactive transition-colors hover:bg-surface-elevated">
         {glyph ?? (icon && <Icon name={icon} row={!active} className={`size-[22px] ${busy ? "animate-pulse" : ""} ${active ? "text-brand" : ""}`} />)}
@@ -44,46 +48,58 @@ export function Quick({
   );
 }
 
-function Row({ t, sent, onSend }: { t: ShareTarget; sent: boolean; onSend: () => void }) {
+const TRAY_ITEM = "w-[76px] shrink-0 snap-start";
+
+function Person({ t, selected, sent, onToggle }: { t: ShareTarget; selected: boolean; sent: boolean; onToggle: () => void }) {
+  const name = t.name || t.username;
   return (
-    <div className="flex items-center gap-3 px-5 py-2">
-      <Avatar url={t.avatar} name={t.name || t.username} size={42} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-bold text-fg">{t.name || t.username}</p>
-        <p className="truncate text-supporting text-muted">@{t.username}</p>
-      </div>
-      <button
-        type="button"
-        disabled={sent}
-        onClick={onSend}
-        className={`flex h-8 min-w-[76px] items-center justify-center gap-1 rounded-full px-4 text-[13px] font-bold transition-transform active:scale-95 ${
-          sent ? "bg-surface-interactive text-muted" : "bg-brand text-brand-fg"
-        }`}
-      >
-        {sent ? (
-          <>
-            <Icon name="check" weight="strong" className="size-3.5" />
-            Sent
-          </>
-        ) : (
-          "Send"
-        )}
-      </button>
-    </div>
+    <button
+      type="button"
+      disabled={sent}
+      onClick={onToggle}
+      aria-pressed={selected}
+      className={`${TRAY_ITEM} flex flex-col items-center gap-1.5 transition-transform active:scale-95 ${sent ? "opacity-60" : ""}`}
+    >
+      <span className="relative">
+        <span
+          className={`block rounded-full p-[3px] transition-all duration-200 ${selected ? "scale-[0.94] bg-brand" : "bg-transparent"}`}
+        >
+          <Avatar url={t.avatar} name={name} size={58} className={selected ? "ring-2 ring-bg" : ""} />
+        </span>
+        <span
+          className={`absolute -bottom-0.5 -right-0.5 grid size-[22px] place-items-center rounded-full bg-brand text-brand-fg ring-2 ring-bg transition-all duration-200 ${
+            selected || sent ? "scale-100 opacity-100" : "scale-50 opacity-0"
+          }`}
+        >
+          <Icon name="check" weight="strong" className="size-3" />
+        </span>
+      </span>
+      <span className={`w-full truncate text-center text-supporting ${selected ? "font-bold text-fg" : "font-medium text-fg/75"}`}>
+        {sent ? "Sent" : name}
+      </span>
+    </button>
   );
 }
 
-function SkeletonRows({ n }: { n: number }) {
+function SearchCircle({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label="Search people" className={`${TRAY_ITEM} flex flex-col items-center gap-1.5 transition-transform active:scale-95`}>
+      <span className="grid size-16 place-items-center rounded-full bg-surface-interactive">
+        <Icon name="search" className="size-6 text-fg" />
+      </span>
+      <span className="text-supporting font-medium text-fg/75">Search</span>
+    </button>
+  );
+}
+
+function SkeletonTray() {
   return (
     <>
-      {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 px-5 py-2" aria-hidden="true">
-          <span className="sk-block size-[42px] shrink-0 rounded-full" />
-          <span className="flex flex-1 flex-col gap-1.5">
-            <span className="sk-block h-3.5 w-32 rounded" />
-            <span className="sk-block h-3 w-20 rounded" />
-          </span>
-        </div>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span key={i} className={`${TRAY_ITEM} flex flex-col items-center gap-2`} aria-hidden="true">
+          <span className="sk-block size-16 rounded-full" />
+          <span className="sk-block h-2.5 w-12 rounded" />
+        </span>
       ))}
     </>
   );
@@ -106,10 +122,13 @@ export function ShareSheet({
   const { conversations, reloadStories } = useMessages();
   const sentTo = useSentTo(post.id);
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [storyBusy, setStoryBusy] = useState(false);
   const [reposted, setReposted] = useState(post.is_reposted);
   const [repostBusy, setRepostBusy] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
 
   const username = user?.username ?? null;
   const isOwn = !!user && user.id === post.author?.id;
@@ -120,6 +139,10 @@ export function ShareSheet({
   useEffect(() => {
     root.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
 
   // Page-level scroll hijackers (feed paging) must not see gestures made inside the sheet.
   useEffect(() => {
@@ -150,43 +173,71 @@ export function ShareSheet({
     staleMs: 120_000,
   });
 
-  // Recent chats first, then everyone you follow (deduplicated).
-  const people = useMemo(() => {
+  // People you've actually talked to, most recent conversation first; then everyone you follow (deduplicated).
+  const all = useMemo(() => {
+    const ts = (c: { last_message_at?: string | null }) => Date.parse(asUtc(c.last_message_at ?? "1970-01-01T00:00:00Z"));
+    const recent: ShareTarget[] = [...(conversations ?? [])]
+      .filter((c) => !isPending(c))
+      .sort((a, b) => ts(b) - ts(a))
+      .flatMap((c) =>
+        c.other_user
+          ? [{ id: c.other_user.id, name: c.other_user.name, username: c.other_user.username, avatar: c.other_user.avatar, conversationId: c.id }]
+          : [],
+      );
     const seen = new Set<number>();
     const out: ShareTarget[] = [];
-    const recent: ShareTarget[] = (conversations ?? []).flatMap((c) =>
-      c.other_user
-        ? [
-            {
-              id: c.other_user.id,
-              name: c.other_user.name,
-              username: c.other_user.username,
-              avatar: c.other_user.avatar,
-              conversationId: c.id,
-            },
-          ]
-        : [],
-    );
     for (const t of [...recent, ...(data?.items ?? [])]) {
       if (seen.has(t.id)) continue;
       seen.add(t.id);
       out.push(t);
     }
-    const q = query.trim().toLowerCase();
-    return q ? out.filter((t) => t.name.toLowerCase().includes(q) || t.username.toLowerCase().includes(q)) : out;
-  }, [conversations, data, query]);
+    return out;
+  }, [conversations, data]);
+
+  const q = query.trim().toLowerCase();
+  const people = useMemo(
+    () => (q ? all.filter((t) => t.name.toLowerCase().includes(q) || t.username.toLowerCase().includes(q)) : all),
+    [all, q],
+  );
 
   // Searching should find people beyond the pages loaded so far.
   const hasMore = data?.hasMore ?? false;
   const loadingMore = data?.loadingMore ?? false;
-  const searching = query.trim().length > 0;
+  const searching = q.length > 0;
   useEffect(() => {
     if (searching && people.length < 8 && hasMore && !loadingMore) loadMore();
   }, [searching, people.length, hasMore, loadingMore, loadMore]);
 
-  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+  const onTrayScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
-    if (el.scrollHeight - el.scrollTop - el.clientHeight < 480) loadMore();
+    if (el.scrollWidth - el.scrollLeft - el.clientWidth < 320) loadMore();
+  };
+  const onGridScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 320) loadMore();
+  };
+
+  const toggle = (id: number) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery("");
+  };
+
+  const sendSelected = () => {
+    const targets = all.filter((t) => selected.has(t.id) && !sentTo.has(t.id));
+    if (targets.length === 0) return;
+    for (const t of targets) {
+      sendToUser(post.id, t.id, t.conversationId, { name: t.name || t.username, onShared, onError: flash });
+    }
+    setSelected(new Set());
+    flash(targets.length === 1 ? `Sent to ${targets[0].name || targets[0].username}` : `Sent to ${targets.length} people`);
   };
 
   const canRepost = post.type === "post" && !!onReposted;
@@ -245,8 +296,13 @@ export function ShareSheet({
     }
   };
 
-  const firstLoad = loading && (conversations === null || conversations.length === 0);
-  const empty = !firstLoad && people.length === 0 && !loadingMore;
+  const firstLoad = loading && all.length === 0;
+  const failed = !!data?.error && all.length === 0;
+  const count = selected.size;
+
+  const person = (t: ShareTarget) => (
+    <Person key={t.id} t={t} selected={selected.has(t.id)} sent={sentTo.has(t.id)} onToggle={() => toggle(t.id)} />
+  );
 
   return (
     <div
@@ -264,7 +320,7 @@ export function ShareSheet({
     >
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/50" />
       <div
-        className="glass relative m-2.5 flex h-[min(78dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-floating"
+        className="glass relative m-2.5 flex max-h-[86dvh] w-full max-w-md flex-col overflow-hidden rounded-floating"
         style={{ marginBottom: "calc(10px + env(safe-area-inset-bottom))" }}
       >
         <div className="relative flex h-12 shrink-0 items-center justify-center">
@@ -280,62 +336,91 @@ export function ShareSheet({
           </button>
         </div>
 
-        <div className="flex shrink-0 px-4 pt-2">
-          {canStory && <Quick icon="plus" label="Add to story" busy={storyBusy} onClick={() => void toStory()} />}
-          {canRepost && <Quick icon="repeat" label={reposted ? "Undo repost" : "Repost"} active={reposted} busy={repostBusy} onClick={() => void toRepost()} />}
-          <Quick glyph={<WhatsappGlyph className="size-[22px]" />} label="WhatsApp" onClick={whatsapp} />
-          <Quick icon="copy" label="Copy link" onClick={() => void copyLink()} />
-          <Quick icon="shareArrow" label="More" onClick={() => void more()} />
-        </div>
+        {/* Row 1: people you talk to. Search opens from the first circle. */}
+        <section className="shrink-0 pt-2">
+          {searchOpen && (
+            <div className="px-4 pb-3">
+              <label className="flex h-11 items-center gap-2.5 rounded-full bg-surface-interactive px-3.5">
+                <Icon name="search" className="size-[18px] shrink-0 text-muted" />
+                <input
+                  ref={searchInput}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search people"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
+                />
+                <button type="button" aria-label="Close search" onClick={closeSearch} className="grid size-6 place-items-center rounded-full bg-fg/15 text-fg">
+                  <Icon name="close" weight="strong" className="size-3" />
+                </button>
+              </label>
+            </div>
+          )}
 
-        <div className="shrink-0 px-4 pt-5">
-          <label className="flex h-11 items-center gap-2.5 rounded-full bg-surface-interactive px-3.5">
-            <Icon name="search" className="size-[18px] shrink-0 text-muted" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search people"
-              enterKeyHint="search"
-              autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
-            />
-          </label>
-        </div>
-
-        <p className="shrink-0 px-5 pb-1.5 pt-[18px] text-micro font-bold uppercase tracking-[0.12em] text-muted">Send to</p>
-
-        <div data-share-scroll onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
-          {firstLoad ? (
-            <SkeletonRows n={6} />
-          ) : data?.error && people.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+          {searchOpen && searching ? (
+            <div data-share-scroll onScroll={onGridScroll} className="max-h-[34dvh] overflow-y-auto overscroll-contain px-3 pb-2">
+              {people.length === 0 && !loadingMore ? (
+                <p className="px-3 py-8 text-center text-secondary text-muted">No one matches &quot;{query.trim()}&quot;</p>
+              ) : (
+                <div className="flex flex-wrap gap-y-3">{people.map(person)}</div>
+              )}
+            </div>
+          ) : failed ? (
+            <div className="flex items-center justify-center gap-3 px-6 py-6">
               <p className="text-secondary text-muted">Couldn&apos;t load your people.</p>
-              <button type="button" onClick={reload} className="h-9 rounded-full bg-brand px-5 text-[13px] font-extrabold text-brand-fg">
-                Try again
+              <button type="button" onClick={reload} className="h-8 rounded-full bg-brand px-4 text-[13px] font-extrabold text-brand-fg">
+                Retry
               </button>
             </div>
-          ) : empty ? (
-            <p className="px-6 py-10 text-center text-secondary text-muted">
-              {searching ? `No one matches "${query.trim()}"` : "No one to share with yet"}
-            </p>
           ) : (
-            <>
-              {people.map((t) => (
-                <Row
-                  key={t.id}
-                  t={t}
-                  sent={sentTo.has(t.id)}
-                  onSend={() => sendToUser(post.id, t.id, t.conversationId, { name: t.name || t.username, onShared, onError: flash })}
-                />
-              ))}
-              {loadingMore ? (
-                <SkeletonRows n={2} />
-              ) : !hasMore && people.length > 0 ? (
-                <p className="py-4 text-center text-supporting text-muted">That&apos;s everyone</p>
-              ) : null}
-            </>
+            <div
+              data-share-scroll
+              onScroll={onTrayScroll}
+              className="no-scrollbar flex snap-x gap-1 overflow-x-auto overscroll-x-contain px-3 pb-1"
+            >
+              {firstLoad ? (
+                <SkeletonTray />
+              ) : (
+                <>
+                  {!searchOpen && <SearchCircle onClick={() => setSearchOpen(true)} />}
+                  {people.map(person)}
+                  {loadingMore && <SkeletonTray />}
+                </>
+              )}
+            </div>
           )}
+        </section>
+
+        {/* Send bar: slides in once someone is picked. */}
+        <div className={`grid shrink-0 transition-[grid-template-rows] duration-300 ease-out ${count > 0 ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+          <div className="overflow-hidden">
+            <div className="px-4 pb-3 pt-2">
+              <button
+                type="button"
+                onClick={sendSelected}
+                tabIndex={count > 0 ? 0 : -1}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-[0.98]"
+              >
+                <Icon name="shareArrow" weight="strong" className="size-[18px]" />
+                {count > 1 ? `Send to ${count} people` : "Send"}
+              </button>
+            </div>
+          </div>
         </div>
+
+        <div className="mx-4 shrink-0 border-t border-fg/[0.08]" />
+
+        {/* Row 2: outside Anaija and quick actions. */}
+        <section className="no-scrollbar flex shrink-0 snap-x gap-1 overflow-x-auto overscroll-x-contain px-3 pb-5 pt-4">
+          {canStory && <Quick className={TRAY_ITEM} icon="plus" label="Your story" busy={storyBusy} onClick={() => void toStory()} />}
+          {canRepost && (
+            <Quick className={TRAY_ITEM} icon="repeat" label={reposted ? "Undo" : "Repost"} active={reposted} busy={repostBusy} onClick={() => void toRepost()} />
+          )}
+          <Quick className={TRAY_ITEM} glyph={<WhatsappGlyph className="size-[22px]" />} label="WhatsApp" onClick={whatsapp} />
+          <Quick className={TRAY_ITEM} icon="copy" label="Copy link" onClick={() => void copyLink()} />
+          <Quick className={TRAY_ITEM} icon="shareArrow" label="More" onClick={() => void more()} />
+        </section>
       </div>
     </div>
   );
