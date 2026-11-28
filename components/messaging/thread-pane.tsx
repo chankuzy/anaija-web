@@ -789,9 +789,13 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
   const byId = useMemo(() => new Map(msgs.map((x) => [x.id, x])), [msgs]);
   const withReplyThumb = (m: Message): Message => {
     const r = m.reply_to;
-    if (!r || r.media_url) return m;
-    const img = byId.get(r.id)?.shared_post?.image;
-    return img ? { ...m, reply_to: { ...r, media_url: img } } : m;
+    if (!r) return m;
+    const o = byId.get(r.id);
+    if (!o) return m;
+    if (o.type === "sticker" && o.body) return { ...m, reply_to: { ...r, type: "sticker", body: o.body } };
+    if (isCustomSticker(o) && o.media_url) return { ...m, reply_to: { ...r, type: o.type, body: CUSTOM_STICKER_BODY, media_url: o.media_url } };
+    if (!r.media_url && o.shared_post?.image) return { ...m, reply_to: { ...r, media_url: o.shared_post.image } };
+    return m;
   };
   const viewerItems = useMemo<ViewerItem[]>(
     () =>
@@ -1032,7 +1036,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
     area.current?.blur();
     setTrayOpen((o) => !o);
   };
-  const labelOf = (m: Message) => (m.type === "sticker" || isCustomSticker(m) ? "Sticker" : m.body);
+  const labelOf = (m: Message) => m.body;
   const replyRef = (m: Message) => ({ id: m.id, body: labelOf(m), type: m.type, media_url: m.media_url ?? m.shared_post?.image ?? null });
 
   function sendSticker(packId: string, stickerId: string) {
