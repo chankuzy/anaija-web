@@ -23,14 +23,14 @@ function Row({ u, isSelf, followsMe }: { u: FollowUser; isSelf: boolean; follows
   const mutual = following && followsMe;
   const href = u.username ? `/u/${u.username}` : "#";
   return (
-    <div className="flex items-center gap-3 py-2">
-      <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 active:opacity-70">
+    <div className="flex items-center gap-3.5 py-3">
+      <Link href={href} className="flex min-w-0 flex-1 items-center gap-4 active:opacity-70">
         <ProfileHoverCard username={u.username}>
-          <Avatar url={u.avatar} name={u.name ?? u.username} size={48} />
+          <Avatar url={u.avatar} name={u.name ?? u.username} size={60} />
         </ProfileHoverCard>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-bold leading-tight text-fg">{u.name ?? u.username}</span>
-          <span className="mt-0.5 block truncate text-[13px] leading-tight text-fg/50">
+          <span className="block truncate text-[17px] font-bold leading-tight text-fg">{u.name ?? u.username}</span>
+          <span className="mt-1 block truncate text-[15px] leading-tight text-fg/50">
             @{u.username}
             {mutual ? (
               <span className="font-semibold text-brand"> · Mutual</span>
@@ -44,7 +44,7 @@ function Row({ u, isSelf, followsMe }: { u: FollowUser; isSelf: boolean; follows
         <button
           type="button"
           onClick={() => void toggleFollow(u.id, following)}
-          className={`h-8 min-w-[92px] shrink-0 rounded-full px-4 text-[13px] font-bold transition active:scale-[0.96] ${
+          className={`h-[38px] min-w-[108px] shrink-0 rounded-full px-5 text-[14px] font-bold transition active:scale-[0.96] ${
             following ? "bg-surface-interactive text-fg" : "bg-brand text-brand-fg hover:bg-brand-hover"
           }`}
         >
@@ -100,13 +100,13 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
         replace
         role="tab"
         aria-selected={active}
-        className={`flex h-12 flex-1 items-center justify-center gap-1.5 text-[15px] transition-colors ${
+        className={`flex h-[52px] flex-1 items-center justify-center gap-1.5 text-[16px] transition-colors ${
           active ? "font-extrabold text-fg" : "font-semibold text-fg/45 active:text-fg/70"
         }`}
       >
         {label}
         {count !== undefined && (
-          <span className={`text-[13px] font-semibold tabular-nums ${active ? "text-fg/60" : "text-fg/35"}`}>{formatCount(count)}</span>
+          <span className={`text-[14px] font-semibold tabular-nums ${active ? "text-fg/60" : "text-fg/35"}`}>{formatCount(count)}</span>
         )}
       </Link>
     );
@@ -118,12 +118,12 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
   } else if (list.data?.error && items.length === 0) {
     body = (
       <div className="py-20 text-center">
-        <p className="text-[15px] font-bold text-fg">Couldn&apos;t load</p>
-        <p className="mt-1 text-secondary text-muted">{list.data.error}</p>
+        <p className="text-[17px] font-bold text-fg">Couldn&apos;t load</p>
+        <p className="mt-1 text-[15px] text-muted">{list.data.error}</p>
         <button
           type="button"
           onClick={list.reload}
-          className="mt-5 h-10 rounded-full bg-surface-interactive px-6 text-secondary font-bold text-fg transition active:scale-[0.96]"
+          className="mt-5 h-11 rounded-full bg-surface-interactive px-7 text-[15px] font-bold text-fg transition active:scale-[0.96]"
         >
           Try again
         </button>
@@ -132,8 +132,8 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
   } else if (items.length === 0) {
     body = (
       <div className="py-24 text-center">
-        <p className="text-[17px] font-bold text-fg">{kind === "followers" ? "No followers yet" : "Not following anyone yet"}</p>
-        <p className="mt-1 text-secondary text-muted">
+        <p className="text-[19px] font-bold text-fg">{kind === "followers" ? "No followers yet" : "Not following anyone yet"}</p>
+        <p className="mt-1.5 text-[15px] text-muted">
           {kind === "followers" ? "When people follow this account, they show up here" : "Accounts this user follows show up here"}
         </p>
       </div>
@@ -147,7 +147,7 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
         <div ref={sentinel} className="h-px" />
         {loadingMore && <UserRowsSkeleton count={2} />}
         {moreError && (
-          <button type="button" onClick={() => loadMore(true)} className="mx-auto block py-4 text-xs font-semibold text-muted">
+          <button type="button" onClick={() => loadMore(true)} className="mx-auto block py-4 text-[13px] font-semibold text-muted">
             Couldn&apos;t load more · tap to retry
           </button>
         )}
@@ -158,18 +158,18 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
   return (
     <div className="mx-auto w-full max-w-[600px] pb-8">
       <header className="sticky top-0 z-20 bg-bg" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-        <div className="flex h-14 items-center gap-1 px-2">
+        <div className="flex h-16 items-center gap-1 px-2">
           <button
             type="button"
             aria-label="Back"
             onClick={() => router.back()}
             className="grid size-11 place-items-center rounded-full text-fg transition active:bg-fg/10"
           >
-            <Icon name="back" weight="strong" className="size-[22px]" />
+            <Icon name="back" weight="strong" className="size-6" />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-fg">{profile?.name ?? username}</h1>
-            <p className="truncate text-[12px] leading-tight text-fg/45">@{username}</p>
+            <h1 className="truncate text-[18px] font-extrabold leading-tight tracking-tight text-fg">{profile?.name ?? username}</h1>
+            <p className="truncate text-[13px] leading-tight text-fg/45">@{username}</p>
           </div>
         </div>
 
@@ -182,7 +182,7 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
               kind === "followers" ? "translate-x-0" : "translate-x-full"
             }`}
           >
-            <span className="mx-auto block h-full w-full max-w-[56px] rounded-full bg-brand" />
+            <span className="mx-auto block h-full w-full max-w-[64px] rounded-full bg-brand" />
           </span>
         </div>
       </header>
