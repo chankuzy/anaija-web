@@ -13,6 +13,8 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { usePaged, type Page } from "@/lib/paged/use-paged";
 import { copyLink as copyPostLink, nativeShare, openWhatsapp } from "@/lib/share/external";
 import { WhatsappGlyph } from "@/components/share/whatsapp-glyph";
+import { Spinner } from "@/components/ui/spinner";
+import { useSheetDrag } from "@/lib/ui/use-sheet-drag";
 import { addPostToStory, sendToUser, useSentTo } from "@/lib/share/send";
 
 // Round tonal action with a label underneath. Default is a flex-1 cell (guest sheet); the tray passes a fixed width.
@@ -38,10 +40,11 @@ export function Quick({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className={`flex flex-col items-center gap-2 text-fg transition-transform active:scale-95 disabled:opacity-60 ${className}`}
+      aria-busy={busy}
+      className={`flex flex-col items-center gap-2 text-fg transition-transform duration-150 active:scale-90 ${className}`}
     >
       <span className="grid size-14 place-items-center rounded-full bg-surface-interactive transition-colors hover:bg-surface-elevated">
-        {glyph ?? (icon && <Icon name={icon} row={!active} className={`size-[22px] ${busy ? "animate-pulse" : ""} ${active ? "text-brand" : ""}`} />)}
+        {busy ? <Spinner /> : (glyph ?? (icon && <Icon name={icon} row={!active} className={`size-[22px] ${active ? "text-brand" : ""}`} />))}
       </span>
       <span className="text-supporting font-semibold text-fg/85">{label}</span>
     </button>
@@ -131,6 +134,7 @@ export function ShareSheet({
   const searchInput = useRef<HTMLInputElement>(null);
 
   const username = user?.username ?? null;
+  const { panel, handle } = useSheetDrag(onClose);
   const isOwn = !!user && user.id === post.author?.id;
   // The author's setting (or this post's own switch) decides this; null follows the account default (allowed).
   const canStory = post.type !== "story" && (isOwn || post.allow_story_sharing !== false);
@@ -318,12 +322,13 @@ export function ShareSheet({
       }}
       className="fixed inset-0 z-50 flex items-end justify-center outline-none md:items-center"
     >
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/50" />
+      <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/50" />
       <div
-        className="glass relative m-2.5 flex max-h-[86dvh] w-full max-w-md flex-col overflow-hidden rounded-floating"
-        style={{ marginBottom: "calc(10px + env(safe-area-inset-bottom))" }}
+        ref={panel}
+        className="glass sheet-up relative flex max-h-[86dvh] w-full max-w-md flex-col overflow-hidden rounded-t-sheet md:rounded-sheet"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="relative flex h-12 shrink-0 items-center justify-center">
+        <div {...handle} className="relative flex h-12 shrink-0 touch-none items-center justify-center">
           <span className="absolute top-2 h-1 w-9 rounded-full bg-fg/20 md:hidden" />
           <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg md:mt-0">Share</h2>
           <button

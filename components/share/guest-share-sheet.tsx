@@ -5,12 +5,14 @@ import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { Post } from "@/lib/api/feed-types";
 import { canNativeShare, copyLink, nativeShare, openWhatsapp } from "@/lib/share/external";
+import { useSheetDrag } from "@/lib/ui/use-sheet-drag";
 import { Quick } from "./share-sheet";
 import { WhatsappGlyph } from "./whatsapp-glyph";
 
 // What a visitor without an account can do with a public post: send the link out. No people list, no story.
 export function GuestShareSheet({ post, onClose, flash }: { post: Post; onClose: () => void; flash: (text: string) => void }) {
   const root = useRef<HTMLDivElement>(null);
+  const { panel, handle } = useSheetDrag(onClose);
 
   useEffect(() => {
     root.current?.focus({ preventScroll: true });
@@ -54,12 +56,13 @@ export function GuestShareSheet({ post, onClose, flash }: { post: Post; onClose:
       }}
       className="fixed inset-0 z-50 flex items-end justify-center outline-none md:items-center"
     >
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/50" />
+      <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/50" />
       <div
-        className="glass relative m-2.5 w-full max-w-md overflow-hidden rounded-floating pb-5"
-        style={{ marginBottom: "calc(10px + env(safe-area-inset-bottom))" }}
+        ref={panel}
+        className="glass sheet-up relative w-full max-w-md overflow-hidden rounded-t-sheet md:rounded-sheet"
+        style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}
       >
-        <div className="relative flex h-12 shrink-0 items-center justify-center">
+        <div {...handle} className="relative flex h-12 shrink-0 touch-none items-center justify-center">
           <span className="absolute top-2 h-1 w-9 rounded-full bg-fg/20 md:hidden" />
           <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg md:mt-0">Share</h2>
           <button

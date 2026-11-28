@@ -10,6 +10,8 @@ import { shareApi, type ShareTarget } from "@/lib/api/share";
 import { useAuth } from "@/lib/auth/auth-context";
 import { usePaged, type Page } from "@/lib/paged/use-paged";
 import { CUSTOM_STICKER_BODY, uploadCustomSticker } from "@/lib/stickers/custom";
+import { Spinner } from "@/components/ui/spinner";
+import { useSheetDrag } from "@/lib/ui/use-sheet-drag";
 import { useMessages } from "./messages-context";
 
 type Target = { key: string; name: string; sub: string; avatar: string | null; conversationId: number | null; userId: number | null };
@@ -33,6 +35,7 @@ export function ForwardSheet({ message, onClose }: { message: Message; onClose: 
   const copy = useRef<Promise<{ mediaKey: string; mediaType: string }> | null>(null);
   const tempIds = useRef(new Map<string, string>());
   const username = user?.username ?? null;
+  const { panel, handle } = useSheetDrag(onClose);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -130,13 +133,15 @@ export function ForwardSheet({ message, onClose }: { message: Message; onClose: 
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Forward sticker">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/55" />
+      <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/55" />
       <div
-        className="glass relative m-2.5 flex h-[min(74dvh,600px)] w-full max-w-md flex-col overflow-hidden rounded-floating"
-        style={{ marginBottom: "calc(10px + env(safe-area-inset-bottom))" }}
+        ref={panel}
+        className="glass sheet-up relative flex h-[min(74dvh,600px)] w-full max-w-md flex-col overflow-hidden rounded-t-sheet md:rounded-sheet"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="flex h-12 shrink-0 items-center justify-center">
-          <h2 className="text-[16px] font-bold tracking-tight text-fg">Forward to</h2>
+        <div {...handle} className="relative flex h-12 shrink-0 touch-none items-center justify-center">
+          <span className="absolute top-2 h-1 w-9 rounded-full bg-fg/20 md:hidden" />
+          <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg md:mt-0">Forward to</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="absolute right-2 grid size-9 place-items-center rounded-full text-fg hover:bg-fg/8">
             <Icon name="close" className="size-5" />
           </button>
@@ -171,9 +176,9 @@ export function ForwardSheet({ message, onClose }: { message: Message; onClose: 
                     type="button"
                     disabled={sent || busyKey !== null}
                     onClick={() => void send(t)}
-                    className={`flex h-8 min-w-[76px] items-center justify-center gap-1 rounded-full px-4 text-[13px] font-bold transition-transform active:scale-95 disabled:opacity-60 ${sent ? "bg-surface-interactive text-muted" : "bg-brand text-brand-fg"}`}
+                    className={`flex h-8 min-w-[76px] items-center justify-center gap-1 rounded-full px-4 text-[13px] font-bold transition-transform active:scale-90 ${sent ? "bg-surface-interactive text-muted" : "bg-brand text-brand-fg"}`}
                   >
-                    {sent ? (<><Icon name="check" weight="strong" className="size-3.5" />Sent</>) : busyKey === t.key ? "Sending…" : "Send"}
+                    {sent ? (<><Icon name="check" weight="strong" className="size-3.5" />Sent</>) : busyKey === t.key ? <Spinner className="size-4" /> : "Send"}
                   </button>
                 </div>
               );
