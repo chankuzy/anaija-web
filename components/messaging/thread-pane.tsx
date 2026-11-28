@@ -785,6 +785,14 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
   const msgs = t.messages;
   const last = msgs[msgs.length - 1];
   const { albumOf, albumSkip } = useMemo(() => buildAlbums(msgs), [msgs]);
+  // Reply chips inside bubbles may arrive without a thumbnail for shared posts; borrow it from the original message.
+  const byId = useMemo(() => new Map(msgs.map((x) => [x.id, x])), [msgs]);
+  const withReplyThumb = (m: Message): Message => {
+    const r = m.reply_to;
+    if (!r || r.media_url) return m;
+    const img = byId.get(r.id)?.shared_post?.image;
+    return img ? { ...m, reply_to: { ...r, media_url: img } } : m;
+  };
   const viewerItems = useMemo<ViewerItem[]>(
     () =>
       msgs
@@ -1025,7 +1033,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
     setTrayOpen((o) => !o);
   };
   const labelOf = (m: Message) => (m.type === "sticker" || isCustomSticker(m) ? "Sticker" : m.body);
-  const replyRef = (m: Message) => ({ id: m.id, body: labelOf(m), type: m.type, media_url: m.media_url });
+  const replyRef = (m: Message) => ({ id: m.id, body: labelOf(m), type: m.type, media_url: m.media_url ?? m.shared_post?.image ?? null });
 
   function sendSticker(packId: string, stickerId: string) {
     setSendError(null);
@@ -1324,7 +1332,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                   <p className="mb-0.5 ml-9 text-supporting font-semibold text-muted">{m.sender?.name ?? m.sender?.username}</p>
                 )}
                 <Bubble
-                  m={m}
+                  m={withReplyThumb(m)}
                   mine={mine}
                   showAvatar={!mine && lastInBlock}
                   firstInBlock={firstInBlock}

@@ -38,6 +38,8 @@ export function ReplyThumb({ reply, size = 32 }: { reply: ReplyRef; size?: numbe
     return <img src={reply.media_url} alt="" draggable={false} className="shrink-0 select-none object-contain" style={box} />;
   if (reply.type === "image" && reply.media_url)
     return <img src={reply.media_url} alt="" draggable={false} loading="lazy" className="shrink-0 select-none rounded-lg object-cover" style={box} />;
+  if ((reply.type === "post_share" || reply.type === "listing_share") && reply.media_url)
+    return <img src={reply.media_url} alt="" draggable={false} loading="lazy" className="shrink-0 select-none rounded-lg object-cover" style={box} />;
   if (reply.type === "video" && reply.media_url)
     return (
       <span className="relative shrink-0 overflow-hidden rounded-lg bg-card" style={box}>

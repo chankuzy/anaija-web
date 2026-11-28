@@ -17,7 +17,7 @@ const ROUND = "rounded-[20px]";
 // Video/reel frame: unchanged from before.
 const VIDEO_W = "w-[151px]";
 // Image/post frame: Instagram sizing (header row, 4:5 image, caption footer).
-const IMAGE_W = "w-[264px]";
+const IMAGE_W = "w-[300px]";
 
 function clock(sec: number) {
   const s = Math.max(0, Math.round(sec));
@@ -47,9 +47,9 @@ function ImageCard({ post }: { post: SharedPost }) {
     <div className={`group/card flex ${IMAGE_W} max-w-full flex-col overflow-hidden bg-card ${ROUND}`}>
       {/* Header: avatar + username */}
       {post.author && (
-        <Link href={`/u/${post.author}`} className="flex items-center gap-2.5 px-3 py-2.5 transition-opacity hover:opacity-80">
-          <Avatar url={post.author_avatar} name={post.author_name ?? post.author} size={34} />
-          <span className="min-w-0 truncate text-[15px] font-bold leading-none text-fg">{post.author}</span>
+        <Link href={`/u/${post.author}`} className="flex items-center gap-2.5 px-3 py-2 transition-opacity hover:opacity-80">
+          <Avatar url={post.author_avatar} name={post.author_name ?? post.author} size={30} />
+          <span className="min-w-0 truncate text-[14px] font-bold leading-none text-fg">{post.author}</span>
           {post.author_verified && <Icon name="verifiedCheck" filled className="size-3.5 shrink-0 text-sky-400" />}
         </Link>
       )}
@@ -106,7 +106,7 @@ function ImageCard({ post }: { post: SharedPost }) {
 
       {/* Footer: bold username + caption */}
       {post.caption && (
-        <Link href={href} className="line-clamp-2 px-3 py-2.5 text-[13px] leading-snug text-fg/90">
+        <Link href={href} className="line-clamp-3 px-3.5 pb-4 pt-3 text-[14.5px] leading-[1.4] text-fg/90">
           {post.author && <span className="font-bold text-fg">{post.author} </span>}
           {post.caption}
         </Link>
