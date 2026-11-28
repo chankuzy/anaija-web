@@ -41,7 +41,7 @@ export function PublicProfileView({ p }: { p: PublicProfile }) {
           Anaija
         </Link>
 
-        <div className="relative px-4 pb-3 md:px-6 md:pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
+        <div className="relative px-4 pb-2 md:px-6 md:pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
           <div className="flex items-start justify-between gap-4 md:flex-row-reverse md:justify-end md:gap-9">
             <div className="shrink-0">
               <Avatar url={p.avatar} name={p.name ?? p.username} size={96} />
@@ -50,28 +50,30 @@ export function PublicProfileView({ p }: { p: PublicProfile }) {
               <h1 className="truncate text-[25px] font-extrabold leading-[1.1] tracking-tight text-fg">
                 {p.name ?? p.username}
               </h1>
-              <p className="mt-0.5 truncate text-[15px] text-fg/55">
+              <p className="truncate text-[15px] leading-tight text-fg/55 md:mt-0.5 md:leading-normal">
                 @{p.username}
                 {p.institution ? ` · ${p.institution}` : ""}
               </p>
-              <div className="mt-3.5 flex items-start gap-7">
+              <div className="mt-1 flex items-start gap-7 md:mt-3.5">
                 <div>
                   <p className="text-[21px] font-extrabold leading-none tracking-tight text-fg">{formatCount(p.counts.followers)}</p>
-                  <p className="mt-1 text-body text-fg/55">Followers</p>
+                  <p className="mt-px text-body leading-tight text-fg/55 md:mt-1 md:leading-normal">Followers</p>
                 </div>
                 <div>
                   <p className="text-[21px] font-extrabold leading-none tracking-tight text-fg">{formatCount(total)}</p>
-                  <p className="mt-1 text-body text-fg/55">Posts</p>
+                  <p className="mt-px text-body leading-tight text-fg/55 md:mt-1 md:leading-normal">Posts</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {bio && <p className="mt-3 line-clamp-4 whitespace-pre-line text-[15px] leading-[1.4] text-fg/90 md:max-w-[620px]">{bio}</p>}
+          {bio && (
+            <p className="mt-1 line-clamp-4 whitespace-pre-line text-[15px] leading-[1.25] text-fg/90 md:mt-3 md:max-w-[620px] md:leading-[1.4]">{bio}</p>
+          )}
 
           <Link
             href={login}
-            className="mt-3.5 flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-98 md:w-auto md:min-w-[148px] md:px-7"
+            className="mt-1.5 flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-98 md:mt-3.5 md:w-auto md:min-w-[148px] md:px-7"
           >
             Follow
           </Link>

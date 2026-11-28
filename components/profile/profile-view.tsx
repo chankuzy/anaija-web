@@ -157,7 +157,7 @@ function Stat({ value, label, href, inline }: { value: number; label: string; hr
   ) : (
     <>
       <p className="text-[21px] font-extrabold leading-none tracking-tight text-fg">{formatCount(value)}</p>
-      <p className="mt-1 text-body text-fg/55">{label}</p>
+      <p className="mt-px text-body leading-tight text-fg/55 md:mt-1 md:leading-normal">{label}</p>
     </>
   );
   return href ? (
@@ -231,7 +231,7 @@ function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
   if (!first) return null;
   const extra = parsed.length - 1;
   return (
-    <div className="mt-2.5 flex min-w-0 items-center gap-2.5">
+    <div className="mt-1 flex min-w-0 items-center gap-2.5 md:mt-3">
       <a
         href={first.href}
         target="_blank"
@@ -250,7 +250,6 @@ function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
   );
 }
 
-// Mobile: vertical spacing cut to ~30% of the original (py-1, no label gap, tight line-heights). md+ keeps the original spacing.
 function InfoRow({
   icon,
   label,
@@ -265,13 +264,13 @@ function InfoRow({
   tile?: string;
 }) {
   const inner = (
-    <div className="flex items-center gap-2.5 px-3 py-1 md:gap-3 md:px-4 md:py-3">
-      <span className={`grid size-7 shrink-0 place-items-center rounded-lg md:size-9 md:rounded-xl ${tile}`}>
-        <Icon name={icon} filled className="size-4 md:size-[19.4px]" />
+    <div className="flex items-center gap-3 px-4 py-3">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tile}`}>
+        <Icon name={icon} filled className="size-[19.4px]" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase leading-[14px] tracking-wider text-fg/40 md:leading-normal">{label}</p>
-        <p className={`truncate text-[15px] font-semibold leading-[18px] md:mt-0.5 md:leading-normal ${href ? "text-info" : "text-fg"}`}>{value}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-fg/40">{label}</p>
+        <p className={`mt-0.5 truncate text-[15px] font-semibold ${href ? "text-info" : "text-fg"}`}>{value}</p>
       </div>
     </div>
   );
@@ -294,17 +293,17 @@ function InfoPanel({ profile }: { profile: UserProfile }) {
   if (empty) return <TabMessage title="Nothing here yet" sub="Tagline, location and links show up here" />;
 
   const card = "overflow-hidden rounded-2xl bg-surface-subtle";
-  const label = "mb-0.5 px-1 text-[11px] font-bold uppercase leading-[14px] tracking-wider text-fg/40 md:mb-2 md:leading-normal";
+  const label = "mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-fg/40";
 
   return (
-    <div className="space-y-1.5 px-3 py-2 md:space-y-5 md:px-0 md:py-4">
+    <div className="space-y-5 px-4 py-4 md:px-0">
       {tagline && (
-        <div className="rounded-2xl bg-surface-subtle p-2 md:p-4">
-          <div className="flex items-start gap-2.5 md:gap-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-fg/[0.07] text-fg/70 md:size-9 md:rounded-xl">
-              <Icon name="chatRoundDots" filled className="size-4 md:size-[19.4px]" />
+        <div className="rounded-2xl bg-surface-subtle p-4">
+          <div className="flex items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg/[0.07] text-fg/70">
+              <Icon name="chatRoundDots" filled className="size-[19.4px]" />
             </span>
-            <p className="min-w-0 flex-1 whitespace-pre-line text-[15px] font-medium leading-tight text-fg md:pt-1.5 md:leading-snug">{tagline}</p>
+            <p className="min-w-0 flex-1 whitespace-pre-line pt-1.5 text-[15px] font-medium leading-snug text-fg">{tagline}</p>
           </div>
         </div>
       )}
@@ -568,12 +567,12 @@ export function ProfileView({ username }: { username: string }) {
           </div>
         </div>
 
-        <div className="relative px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
+        <div className="relative px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1 pt-1">
               <NameRow profile={profile} className="text-[25px] leading-[1.1] text-fg" />
-              <p className="mt-0.5 truncate text-[15px] text-fg/55">@{profile.username}</p>
-              <div className="mt-3.5 flex items-start gap-7">
+              <p className="truncate text-[15px] leading-tight text-fg/55">@{profile.username}</p>
+              <div className="mt-1 flex items-start gap-7">
                 <Stat value={profile.counts.following} label="Following" href={`/u/${profile.username}/following`} />
                 <Stat value={profile.counts.followers} label="Followers" href={`/u/${profile.username}/followers`} />
                 <Stat value={total} label="Posts" />
@@ -583,14 +582,14 @@ export function ProfileView({ username }: { username: string }) {
           </div>
 
           {/* Bio spans the full width, like TikTok: it is not boxed into the stats column. */}
-          {bio && <p className="mt-3 line-clamp-4 whitespace-pre-line text-[15px] leading-[1.4] text-fg/90">{bio}</p>}
+          {bio && <p className="mt-1 line-clamp-4 whitespace-pre-line text-[15px] leading-[1.25] text-fg/90">{bio}</p>}
           <BioLink links={profile.links} onMore={goInfo} />
 
           {!own && (
             <button
               type="button"
               onClick={() => (following ? onMessage() : void onFollow())}
-              className={`mt-3.5 h-11 w-full rounded-full text-[15px] font-bold transition active:scale-98 ${
+              className={`mt-1.5 h-11 w-full rounded-full text-[15px] font-bold transition active:scale-98 ${
                 following ? MESSAGE_MOBILE : "bg-brand text-brand-fg hover:bg-brand-hover"
               }`}
             >
