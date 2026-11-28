@@ -11,8 +11,10 @@ import { Icon } from "@/components/ui/icon";
 import { usersApi, type FollowUser } from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/auth-context";
 import { seedFollows, toggleFollow, useIsFollowing } from "@/lib/feed/follow-store";
+import { formatCount } from "@/lib/format";
 import { usePaged, type Page } from "@/lib/paged/use-paged";
 import { useMyFollowerIds } from "@/lib/profile/use-my-followers";
+import { useProfile } from "@/lib/profile/use-profile";
 
 type Kind = "followers" | "following";
 
@@ -21,25 +23,29 @@ function Row({ u, isSelf, followsMe }: { u: FollowUser; isSelf: boolean; follows
   const mutual = following && followsMe;
   const href = u.username ? `/u/${u.username}` : "#";
   return (
-    <div className="flex items-center gap-3 py-2.5">
-      <Link href={href} className="flex min-w-0 flex-1 items-center gap-3">
-        <ProfileHoverCard username={u.username}><Avatar url={u.avatar} name={u.name ?? u.username} size={46} /></ProfileHoverCard>
+    <div className="flex items-center gap-3 py-2">
+      <Link href={href} className="flex min-w-0 flex-1 items-center gap-3 active:opacity-70">
+        <ProfileHoverCard username={u.username}>
+          <Avatar url={u.avatar} name={u.name ?? u.username} size={48} />
+        </ProfileHoverCard>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-bold text-fg">{u.name ?? u.username}</span>
-          <span className="block truncate text-xs text-muted">@{u.username}</span>
-          {mutual ? (
-            <span className="mt-1 inline-block rounded-full bg-surface-interactive px-2 py-0.5 text-micro font-bold text-fg/85">Mutual</span>
-          ) : (
-            followsMe && <span className="mt-1 block text-supporting font-medium text-muted">Follows you</span>
-          )}
+          <span className="block truncate text-[15px] font-bold leading-tight text-fg">{u.name ?? u.username}</span>
+          <span className="mt-0.5 block truncate text-[13px] leading-tight text-fg/50">
+            @{u.username}
+            {mutual ? (
+              <span className="font-semibold text-brand"> · Mutual</span>
+            ) : (
+              followsMe && <span> · Follows you</span>
+            )}
+          </span>
         </span>
       </Link>
       {!isSelf && (
         <button
           type="button"
           onClick={() => void toggleFollow(u.id, following)}
-          className={`h-[34px] shrink-0 rounded-full px-4 text-secondary font-bold transition active:scale-[0.96] ${
-            following ? "bg-surface-interactive text-fg" : "bg-brand text-brand-fg"
+          className={`h-8 min-w-[92px] shrink-0 rounded-full px-4 text-[13px] font-bold transition active:scale-[0.96] ${
+            following ? "bg-surface-interactive text-fg" : "bg-brand text-brand-fg hover:bg-brand-hover"
           }`}
         >
           {following ? "Following" : followsMe ? "Follow back" : "Follow"}
@@ -54,6 +60,7 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
   const { status, user } = useAuth();
   const authed = status === "authed";
   const viewingOwn = user?.username === username;
+  const { profile } = useProfile(username, authed);
 
   useEffect(() => {
     if (status === "guest") openAuth();
@@ -85,32 +92,52 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
     return () => io.disconnect();
   }, [items.length, hasMore, loadingMore, moreError, loadMore]);
 
-  const seg = (k: Kind, label: string) => (
-    <Link
-      href={`/u/${username}/${k}`}
-      replace
-      className={`grid h-[38px] flex-1 place-items-center rounded-full text-body ${
-        k === kind ? "bg-brand font-extrabold text-brand-fg" : "font-bold text-fg/60"
-      }`}
-    >
-      {label}
-    </Link>
-  );
+  const tab = (k: Kind, label: string, count: number | undefined) => {
+    const active = k === kind;
+    return (
+      <Link
+        href={`/u/${username}/${k}`}
+        replace
+        role="tab"
+        aria-selected={active}
+        className={`flex h-12 flex-1 items-center justify-center gap-1.5 text-[15px] transition-colors ${
+          active ? "font-extrabold text-fg" : "font-semibold text-fg/45 active:text-fg/70"
+        }`}
+      >
+        {label}
+        {count !== undefined && (
+          <span className={`text-[13px] font-semibold tabular-nums ${active ? "text-fg/60" : "text-fg/35"}`}>{formatCount(count)}</span>
+        )}
+      </Link>
+    );
+  };
 
   let body: React.ReactNode;
   if (status !== "authed" || (list.loading && !list.data)) {
     body = <UserRowsSkeleton />;
   } else if (list.data?.error && items.length === 0) {
     body = (
-      <div className="py-16 text-center">
-        <p className="text-sm text-muted">{list.data.error}</p>
-        <button type="button" onClick={list.reload} className="mt-4 text-sm font-bold text-fg">
+      <div className="py-20 text-center">
+        <p className="text-[15px] font-bold text-fg">Couldn&apos;t load</p>
+        <p className="mt-1 text-secondary text-muted">{list.data.error}</p>
+        <button
+          type="button"
+          onClick={list.reload}
+          className="mt-5 h-10 rounded-full bg-surface-interactive px-6 text-secondary font-bold text-fg transition active:scale-[0.96]"
+        >
           Try again
         </button>
       </div>
     );
   } else if (items.length === 0) {
-    body = <p className="py-16 text-center text-[15px] font-bold text-fg">{kind === "followers" ? "No followers yet" : "Not following anyone yet"}</p>;
+    body = (
+      <div className="py-24 text-center">
+        <p className="text-[17px] font-bold text-fg">{kind === "followers" ? "No followers yet" : "Not following anyone yet"}</p>
+        <p className="mt-1 text-secondary text-muted">
+          {kind === "followers" ? "When people follow this account, they show up here" : "Accounts this user follows show up here"}
+        </p>
+      </div>
+    );
   } else {
     body = (
       <>
@@ -129,25 +156,37 @@ export function FollowListView({ username, kind }: { username: string; kind: Kin
   }
 
   return (
-    <div className="mx-auto w-full max-w-[600px] px-4 pb-8">
-      <header className="sticky top-0 z-20 bg-bg pb-2" style={{ paddingTop: "calc(8px + env(safe-area-inset-top))" }}>
-        <div className="flex items-center gap-3.5 py-2">
+    <div className="mx-auto w-full max-w-[600px] pb-8">
+      <header className="sticky top-0 z-20 bg-bg" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="flex h-14 items-center gap-1 px-2">
           <button
             type="button"
             aria-label="Back"
             onClick={() => router.back()}
-            className="grid size-11 place-items-center rounded-full bg-surface-subtle text-fg"
+            className="grid size-11 place-items-center rounded-full text-fg transition active:bg-fg/10"
           >
-            <Icon name="back" className="size-5" />
+            <Icon name="back" weight="strong" className="size-[22px]" />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-fg">@{username}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[17px] font-extrabold leading-tight tracking-tight text-fg">{profile?.name ?? username}</h1>
+            <p className="truncate text-[12px] leading-tight text-fg/45">@{username}</p>
+          </div>
         </div>
-        <div className="flex gap-0.5 rounded-full bg-surface-subtle p-[3px]">
-          {seg("followers", "Followers")}
-          {seg("following", "Following")}
+
+        <div role="tablist" className="relative flex border-b border-fg/[0.08]">
+          {tab("followers", "Followers", profile?.counts.followers)}
+          {tab("following", "Following", profile?.counts.following)}
+          <span
+            aria-hidden="true"
+            className={`absolute bottom-[-1px] left-0 h-[3px] w-1/2 px-10 transition-transform duration-300 ease-out ${
+              kind === "followers" ? "translate-x-0" : "translate-x-full"
+            }`}
+          >
+            <span className="mx-auto block h-full w-full max-w-[56px] rounded-full bg-brand" />
+          </span>
         </div>
       </header>
-      {body}
+      <div className="px-4 pt-1">{body}</div>
     </div>
   );
 }
