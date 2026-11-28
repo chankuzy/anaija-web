@@ -552,9 +552,9 @@ export function StoryViewer({
 
   // Mark viewed on the server (not your own). The local ring is cleared when the viewer closes.
   useEffect(() => {
-    if (!story || !group || group.author.id === myId || seen.current.has(story.id)) return;
+    if (!story || !group || seen.current.has(story.id)) return;
     seen.current.add(story.id);
-    void storiesApi.view(story.id).catch(() => {});
+    if (group.author.id !== myId) void storiesApi.view(story.id).catch(() => {});
   }, [story, group, myId]);
 
   // Warm the next image so the cross-fade never waits on the network.

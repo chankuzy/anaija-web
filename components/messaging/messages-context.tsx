@@ -32,9 +32,28 @@ export const MessagesCtx = createContext<Ctx | null>(null);
 const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong.");
 const at = (c: Conversation) => Date.parse(c.last_message_at ?? "") || 0;
 const byRecent = (a: Conversation, b: Conversation) => at(b) - at(a);
-// Your own groups are used as the server sends them, so your ring is coloured while you have an unwatched story.
-const asOwn = (_me: number) => (g: StoryGroup): StoryGroup =>
-  g;
+// The server does not track you watching your own stories, so that is remembered here (per account).
+// Your ring is coloured only while at least one of your active stories is unwatched.
+const ownKey = (me: number) => `own-seen-stories:${me}`;
+const readOwn = (me: number): number[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(ownKey(me)) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is number => typeof x === "number") : [];
+  } catch {
+    return [];
+  }
+};
+const writeOwn = (me: number, ids: number[]) => {
+  try {
+    localStorage.setItem(ownKey(me), JSON.stringify(ids.slice(-200)));
+  } catch {}
+};
+const asOwn = (me: number) => (g: StoryGroup): StoryGroup => {
+  if (g.author.id !== me) return g;
+  const watched = new Set(readOwn(me));
+  const stories = g.stories.map((x) => (watched.has(x.id) ? { ...x, seen: true } : x));
+  return { ...g, stories, has_unseen: stories.some((x) => !x.seen) };
+};
 
 type InboxUpdate = { conversation_id?: number; last_message_body?: string; last_message_at?: string; last_message_by?: number; unread_count?: number };
 
@@ -62,6 +81,7 @@ export function MessagesProvider({ children }: { children: React.ReactNode }) {
   const activeRef = useRef<number | null>(null);
   const lastInbox = useRef(0);
   const lastStories = useRef(0);
+  const groupsRef = useRef<StoryGroup[]>([]);
 
   // Last-seen inbox comes from disk the moment the cache is warm; the network only reconciles it.
   const cacheReady = useCacheReady();
@@ -78,6 +98,7 @@ export function MessagesProvider({ children }: { children: React.ReactNode }) {
     uidRef.current = uid;
     activeRef.current = activeId;
     convsRef.current = mine.convs;
+    groupsRef.current = mine.groups;
   });
 
   useEffect(
@@ -286,6 +307,12 @@ export function MessagesProvider({ children }: { children: React.ReactNode }) {
   );
   const markStoriesSeen = useCallback((ids: number[]) => {
     if (ids.length === 0) return;
+    const u = uidRef.current;
+    if (u !== null) {
+      const own = groupsRef.current.find((g) => g.author.id === u);
+      const watched = own ? own.stories.filter((x) => ids.includes(x.id)).map((x) => x.id) : [];
+      if (watched.length > 0) writeOwn(u, [...new Set([...readOwn(u), ...watched])]);
+    }
     setStore((s) =>
       s.uid === uidRef.current
         ? {
