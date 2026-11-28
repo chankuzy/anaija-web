@@ -4,9 +4,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { formatCount } from "@/lib/format";
 import type { PublicProfile } from "@/lib/server/public";
 
-// Same cover treatment as the signed-in profile: fades into the page on the left, right and bottom.
-const COVER_MASK =
-  "linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
+// Plain black header with a faint brand glow, same as the signed-in profile. No cover.
 const WARM_GLOW = "bg-[radial-gradient(70%_90%_at_18%_0%,color-mix(in_srgb,var(--c-brand)_12%,transparent),transparent_70%)]";
 
 export function PublicProfileView({ p }: { p: PublicProfile }) {
@@ -16,21 +14,8 @@ export function PublicProfileView({ p }: { p: PublicProfile }) {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-[935px] pb-20">
-      <section className={`relative isolate overflow-hidden ${p.cover ? "on-cover" : ""}`}>
-        {p.cover ? (
-          <>
-            <img
-              src={p.cover}
-              alt=""
-              decoding="async"
-              className="absolute inset-0 -z-20 size-full object-cover object-top saturate-[0.6]"
-              style={{ WebkitMaskImage: COVER_MASK, maskImage: COVER_MASK, WebkitMaskComposite: "source-in", maskComposite: "intersect" }}
-            />
-            <span className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/55 to-black/72" />
-          </>
-        ) : (
-          <span className={`absolute inset-0 -z-10 ${WARM_GLOW}`} />
-        )}
+      <section className="relative isolate overflow-hidden">
+        <span className={`absolute inset-0 -z-10 ${WARM_GLOW}`} />
 
         <Link
           href="/"

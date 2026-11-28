@@ -81,13 +81,9 @@ const EMPTY_COPY: Record<ListTab, { title: string; sub: string }> = {
   saved: { title: "No favorites yet", sub: "Tap the bookmark on anything you want to find again" },
 };
 
-// Cover mask (mobile): fades the left/right edges and the bottom into the screen black.
-const COVER_MASK =
-  "linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%), linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
-
 const WARM_GLOW = "bg-[radial-gradient(70%_90%_at_18%_0%,color-mix(in_srgb,var(--c-brand)_12%,transparent),transparent_70%)]";
 
-// Message state: visible tonal glass with a hairline ring so it never melts into the cover.
+// Message state: visible tonal glass with a hairline ring so it never melts into the header.
 const MESSAGE_MOBILE = "bg-fg/25 text-fg backdrop-blur-md hover:bg-fg/30";
 const MESSAGE_DESKTOP = "bg-surface-elevated text-fg hover:bg-fg/20";
 
@@ -521,22 +517,9 @@ export function ProfileView({ username }: { username: string }) {
 
   return (
     <div className="mx-auto w-full max-w-[935px] pb-8">
-      {/* ───────── MOBILE header: cover as a shadow behind everything, no card ───────── */}
-      <section className={`relative isolate overflow-hidden md:hidden ${profile.cover ? "on-cover" : ""}`}>
-        {profile.cover ? (
-          <>
-            <img
-              src={profile.cover}
-              alt=""
-              decoding="async"
-              className="absolute inset-0 -z-20 size-full object-cover object-top saturate-[0.6]"
-              style={{ WebkitMaskImage: COVER_MASK, maskImage: COVER_MASK, WebkitMaskComposite: "source-in", maskComposite: "intersect" }}
-            />
-            <span className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/55 to-black/72" />
-          </>
-        ) : (
-          <span className={`absolute inset-0 -z-10 ${WARM_GLOW}`} />
-        )}
+      {/* ───────── MOBILE header: plain black with a faint brand glow, no cover ───────── */}
+      <section className="relative isolate overflow-hidden md:hidden">
+        <span className={`absolute inset-0 -z-10 ${WARM_GLOW}`} />
 
         <div
           className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-3"
