@@ -45,7 +45,7 @@ function PreviewIcon({ kind }: { kind: PreviewKind }) {
   const g = PATHS[kind];
   if (!g) return null;
   return (
-    <svg viewBox="0 0 16 16" className="size-[15px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 16 16" className="size-[14px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {g}
     </svg>
   );
@@ -68,24 +68,27 @@ function Row({ c, active, ring, myId }: { c: Conversation; active: boolean; ring
   const online = useOnline(c.type === "group" ? null : c.other_user?.id);
   const d = describe(c, myId);
   return (
-    <Link href={`/messages/${c.id}`} className={`flex items-center gap-3.5 px-4 py-2.5 transition-colors ${active ? "bg-fg/8" : "hover:bg-fg/5"}`}>
+    <Link
+      href={`/messages/${c.id}`}
+      className={`mx-2 flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors ${active ? "bg-fg/8" : "hover:bg-fg/5 active:bg-fg/8"}`}
+    >
       <span className="relative shrink-0">
-        <RingAvatar url={convAvatar(c)} name={convName(c)} size={56} ring={ring} />
-        {online && <OnlineDot size={13} className="absolute bottom-[3px] right-[3px]" />}
+        <RingAvatar url={convAvatar(c)} name={convName(c)} size={52} ring={ring} />
+        {online && <OnlineDot size={12} className="absolute bottom-[2px] right-[2px]" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={`min-w-0 flex-1 truncate text-[17px] ${unread ? "font-extrabold text-fg" : "font-semibold text-fg"}`}>{convName(c)}</span>
-          <span className={`shrink-0 text-[11.5px] ${unread ? "font-bold text-brand" : "text-muted"}`}>{ago(c.last_message_at)}</span>
+          <span className={`min-w-0 flex-1 truncate text-[15.5px] leading-tight ${unread ? "font-extrabold text-fg" : "font-semibold text-fg"}`}>{convName(c)}</span>
+          <span className={`shrink-0 text-[11.5px] leading-none ${unread ? "font-bold text-brand" : "text-muted/80"}`}>{ago(c.last_message_at)}</span>
         </span>
-        <span className="mt-0.5 flex items-center gap-2">
-          <span className={`flex min-w-0 flex-1 items-center gap-1.5 text-[15px] ${unread ? "font-semibold text-fg/90" : "text-muted"}`}>
+        <span className="mt-1 flex items-center gap-2">
+          <span className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px] leading-tight ${unread ? "font-semibold text-fg/90" : "text-muted/80"}`}>
             {d.kind !== "text" && <PreviewIcon kind={d.kind} />}
             <span className="truncate">{d.text || "No messages yet"}</span>
           </span>
-          {isPending(c) && <span className="shrink-0 text-supporting font-bold text-brand">Request</span>}
+          {isPending(c) && <span className="shrink-0 rounded-full bg-brand/15 px-2 py-[2px] text-[10.5px] font-bold text-brand">Request</span>}
           {unread && (
-            <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-extrabold text-brand-fg" aria-label={`${c.unread_count} unread`}>
+            <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[10.5px] font-extrabold leading-none text-brand-fg" aria-label={`${c.unread_count} unread`}>
               {c.unread_count > 99 ? "99+" : c.unread_count}
             </span>
           )}
@@ -97,11 +100,11 @@ function Row({ c, active, ring, myId }: { c: Conversation; active: boolean; ring
 
 function RowSkeleton() {
   return (
-    <div className="flex items-center gap-3.5 px-4 py-2.5" aria-hidden="true">
-      <span className="size-[66px] shrink-0 animate-pulse rounded-full bg-card" />
+    <div className="mx-2 flex items-center gap-3 px-2.5 py-2" aria-hidden="true">
+      <span className="size-[52px] shrink-0 animate-pulse rounded-full bg-card" />
       <span className="flex-1 space-y-2">
-        <span className="block h-3.5 w-32 animate-pulse rounded bg-card" />
-        <span className="block h-3 w-48 animate-pulse rounded bg-card/70" />
+        <span className="block h-3.5 w-28 animate-pulse rounded-full bg-card" />
+        <span className="block h-3 w-44 animate-pulse rounded-full bg-card/70" />
       </span>
     </div>
   );
@@ -134,37 +137,39 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="px-4 pb-2 pt-4">
-        {!showReq && <h1 className="mb-3 text-[24px] font-extrabold tracking-tight text-fg">Messages</h1>}
+      <header className="px-4 pb-2.5 pt-4">
         {showReq && !query ? (
-          <div className="flex h-11 items-center gap-2">
-            <button type="button" aria-label="Back to chats" onClick={() => setShowReq(false)} className="grid size-10 place-items-center rounded-full hover:bg-fg/8">
+          <div className="flex h-10 items-center gap-1">
+            <button type="button" aria-label="Back to chats" onClick={() => setShowReq(false)} className="-ml-2 grid size-10 place-items-center rounded-full hover:bg-fg/8">
               <Icon name="back" className="size-6" />
             </button>
-            <h1 className="text-[17px] font-extrabold text-fg">Requests</h1>
+            <h1 className="text-[18px] font-extrabold tracking-tight text-fg">Requests</h1>
           </div>
         ) : (
-          <label className="flex h-11 items-center gap-2.5 rounded-full bg-surface-subtle px-4 text-muted transition-colors focus-within:bg-surface-interactive">
-            <Icon name="search" className="size-[18px] shrink-0" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search chats"
-              className="min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-muted"
-            />
-            {query && (
-              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="grid size-6 place-items-center rounded-full hover:bg-fg/10">
-                <Icon name="close" className="size-4" />
-              </button>
-            )}
-          </label>
+          <>
+            <h1 className="mb-3 text-[26px] font-extrabold leading-none tracking-tight text-fg">Messages</h1>
+            <label className="flex h-10 items-center gap-2.5 rounded-full bg-surface-subtle px-3.5 text-muted transition-colors focus-within:bg-surface-interactive">
+              <Icon name="search" className="size-[17px] shrink-0" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search"
+                className="min-w-0 flex-1 bg-transparent text-[14.5px] text-fg outline-none placeholder:text-muted"
+              />
+              {query && (
+                <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="grid size-6 place-items-center rounded-full hover:bg-fg/10">
+                  <Icon name="close" className="size-4" />
+                </button>
+              )}
+            </label>
+          </>
         )}
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!query && !showReq && (
-          <div className="pb-2 pt-1">
-            <StoriesTray groups={groups} me={me} size={72} onOpen={(g, i) => setViewer({ groups: g, start: i })} />
+          <div className="mb-1 border-b border-fg/5 pb-3 pt-1">
+            <StoriesTray groups={groups} me={me} size={58} onOpen={(g, i) => setViewer({ groups: g, start: i })} />
           </div>
         )}
 
@@ -181,13 +186,22 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
         )}
 
         {conversations && !showReq && !query && requests.length > 0 && (
-          <button type="button" onClick={() => setShowReq(true)} className="flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-fg/5">
-            <span className="grid size-[56px] place-items-center rounded-full bg-brand/15 text-brand">
-              <Icon name="user" filled className="size-6" />
+          <button
+            type="button"
+            onClick={() => setShowReq(true)}
+            className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-fg/5 active:bg-fg/8"
+          >
+            <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-brand/12 text-brand">
+              <Icon name="user" filled className="size-[22px]" />
             </span>
-            <span className="flex-1">
-              <span className="block text-[15.5px] font-bold text-fg">Message requests</span>
-              <span className="block text-[13.5px] font-bold text-brand">{requests.length === 1 ? "1 new request" : `${requests.length} new requests`}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold leading-tight text-fg">Message requests</span>
+              <span className="mt-1 block text-[13px] font-medium leading-tight text-muted">
+                {requests.length === 1 ? "1 new request" : `${requests.length} new requests`}
+              </span>
+            </span>
+            <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1.5 text-[10.5px] font-extrabold leading-none text-brand-fg">
+              {requests.length > 99 ? "99+" : requests.length}
             </span>
             <Icon name="chevronRight" className="size-4 text-muted" />
           </button>
@@ -203,7 +217,7 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
         )}
 
         {conversations && list.length > 0 && !showReq && !query && (
-          <p className="px-4 pb-1 pt-3 text-[13px] font-extrabold text-fg">Chats</p>
+          <p className="px-5 pb-1 pt-3 text-[12px] font-bold uppercase tracking-wider text-muted">Chats</p>
         )}
 
         {list.map((c) => (
