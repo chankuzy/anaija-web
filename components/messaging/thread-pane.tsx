@@ -419,7 +419,7 @@ function Bubble({
               onOpenMenu(m, { x: rect.left, y: rect.bottom + 4 });
             }}
             aria-label="Message options"
-            className="grid size-7 place-items-center rounded-full text-muted transition hover:bg-fg/10 hover:text-fg"
+            className="grid size-7 place-items-center rounded-full text-fg/60 transition hover:bg-fg/10 hover:text-fg"
           >
             <Icon name="menuDots" className="size-4" />
           </button>
@@ -427,7 +427,7 @@ function Bubble({
             type="button"
             onClick={onPicker}
             aria-label="React"
-            className="grid size-7 place-items-center rounded-full text-sm transition hover:bg-fg/10"
+            className="grid size-7 place-items-center rounded-full text-fg/60 transition hover:bg-fg/10 hover:text-fg"
           >
             <Icon name="smileCircle" className="size-[18px]" />
           </button>
@@ -545,7 +545,7 @@ function Bubble({
             type="button"
             onClick={onPicker}
             aria-label="React"
-            className="grid size-7 place-items-center rounded-full text-sm transition hover:bg-fg/10"
+            className="grid size-7 place-items-center rounded-full text-fg/60 transition hover:bg-fg/10 hover:text-fg"
           >
             <Icon name="smileCircle" className="size-[18px]" />
           </button>
@@ -556,7 +556,7 @@ function Bubble({
               onOpenMenu(m, { x: rect.left, y: rect.bottom + 4 });
             }}
             aria-label="Message options"
-            className="grid size-7 place-items-center rounded-full text-muted transition hover:bg-fg/10 hover:text-fg"
+            className="grid size-7 place-items-center rounded-full text-fg/60 transition hover:bg-fg/10 hover:text-fg"
           >
             <Icon name="menuDots" className="size-4" />
           </button>
@@ -885,6 +885,8 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
     const body = text.trim();
     if (!body) return;
     setSendError(null);
+    // Keep the keyboard up: focus stays on the textarea through the whole send.
+    area.current?.focus({ preventScroll: true });
 
     if (editingMessage) {
       const editId = editingMessage.id;
@@ -1493,6 +1495,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                 value={captioning && activeItem ? (activeItem.caption ?? "") : text}
                 onFocus={() => setTrayOpen(false)}
                 rows={1}
+                enterKeyHint="send"
                 placeholder={editingMessage ? "Edit message…" : attachments.length > 1 ? "Add a caption to this one…" : attachments.length > 0 ? "Add a caption…" : "Message"}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -1521,6 +1524,8 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                   type="button"
                   aria-label={editingMessage ? "Save edit" : "Send"}
                   disabled={!text.trim() && attachments.length === 0}
+                  // Pressing Send must not pull focus off the textarea, or the mobile keyboard closes.
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => void submit()}
                   className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition active:scale-95 disabled:bg-surface-interactive disabled:text-muted/50"
                 >

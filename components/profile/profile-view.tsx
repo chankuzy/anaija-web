@@ -220,7 +220,7 @@ function NameRow({ profile, className }: { profile: UserProfile; className: stri
   );
 }
 
-// Link shown under the bio: plain coloured text, no pill. First link only; "+N" jumps to the About tab for the rest.
+// Link shown under the bio: plain coloured text, no pill, no icon. First link only; "+N" jumps to the About tab for the rest.
 function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
   const parsed = links.map(safeHref).filter((x): x is { href: string; label: string } => x !== null);
   const first = parsed[0];
@@ -232,9 +232,8 @@ function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
         href={first.href}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-[13px] font-semibold text-info transition hover:opacity-80 active:opacity-70"
+        className="inline-flex min-w-0 max-w-full items-center text-[13px] font-semibold text-info transition hover:opacity-80 active:opacity-70"
       >
-        <Icon name="link" weight="strong" className="size-4 shrink-0" />
         <span className="truncate">{first.label}</span>
       </a>
       {extra > 0 && (
