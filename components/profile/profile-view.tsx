@@ -224,21 +224,21 @@ function NameRow({ profile, className }: { profile: UserProfile; className: stri
   );
 }
 
-// Link chip shown under the bio. First link only; "+N" jumps to the About tab for the rest.
+// Link shown under the bio: plain coloured text, no pill. First link only; "+N" jumps to the About tab for the rest.
 function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
   const parsed = links.map(safeHref).filter((x): x is { href: string; label: string } => x !== null);
   const first = parsed[0];
   if (!first) return null;
   const extra = parsed.length - 1;
   return (
-    <div className="mt-3 flex min-w-0 items-center gap-2">
+    <div className="mt-2.5 flex min-w-0 items-center gap-2.5">
       <a
         href={first.href}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-fg/10 py-1.5 pl-2.5 pr-3.5 text-[13px] font-semibold text-fg transition hover:bg-fg/15 active:scale-98"
+        className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-[13px] font-semibold text-info transition hover:opacity-80 active:opacity-70"
       >
-        <Icon name="link" weight="strong" className="size-4 shrink-0 text-info" />
+        <Icon name="link" weight="strong" className="size-4 shrink-0" />
         <span className="truncate">{first.label}</span>
       </a>
       {extra > 0 && (
@@ -250,6 +250,7 @@ function BioLink({ links, onMore }: { links: string[]; onMore: () => void }) {
   );
 }
 
+// Mobile: tighter horizontal padding/gap and a smaller tile (60px -> 48px rows). md+ keeps the original spacing.
 function InfoRow({
   icon,
   label,
@@ -264,9 +265,9 @@ function InfoRow({
   tile?: string;
 }) {
   const inner = (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tile}`}>
-        <Icon name={icon} filled className="size-[19.4px]" />
+    <div className="flex items-center gap-2.5 px-3 py-2 md:gap-3 md:px-4 md:py-3">
+      <span className={`grid size-8 shrink-0 place-items-center rounded-xl md:size-9 ${tile}`}>
+        <Icon name={icon} filled className="size-[18px] md:size-[19.4px]" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-fg/40">{label}</p>
@@ -293,17 +294,17 @@ function InfoPanel({ profile }: { profile: UserProfile }) {
   if (empty) return <TabMessage title="Nothing here yet" sub="Tagline, location and links show up here" />;
 
   const card = "overflow-hidden rounded-2xl bg-surface-subtle";
-  const label = "mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-fg/40";
+  const label = "mb-1.5 px-1 text-[11px] font-bold uppercase tracking-wider text-fg/40 md:mb-2";
 
   return (
-    <div className="space-y-5 px-4 py-4 md:px-0">
+    <div className="space-y-4 px-3 py-3 md:space-y-5 md:px-0 md:py-4">
       {tagline && (
-        <div className="rounded-2xl bg-surface-subtle p-4">
-          <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg/[0.07] text-fg/70">
-              <Icon name="chatRoundDots" filled className="size-[19.4px]" />
+        <div className="rounded-2xl bg-surface-subtle p-3 md:p-4">
+          <div className="flex items-start gap-2.5 md:gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-fg/[0.07] text-fg/70 md:size-9">
+              <Icon name="chatRoundDots" filled className="size-[18px] md:size-[19.4px]" />
             </span>
-            <p className="min-w-0 flex-1 whitespace-pre-line pt-1.5 text-[15px] font-medium leading-snug text-fg">{tagline}</p>
+            <p className="min-w-0 flex-1 whitespace-pre-line pt-1 text-[15px] font-medium leading-snug text-fg md:pt-1.5">{tagline}</p>
           </div>
         </div>
       )}
@@ -589,7 +590,7 @@ export function ProfileView({ username }: { username: string }) {
             <button
               type="button"
               onClick={() => (following ? onMessage() : void onFollow())}
-              className={`mt-3.5 h-11 w-full rounded-xl text-[15px] font-bold transition active:scale-98 ${
+              className={`mt-3.5 h-11 w-full rounded-full text-[15px] font-bold transition active:scale-98 ${
                 following ? MESSAGE_MOBILE : "bg-brand text-brand-fg hover:bg-brand-hover"
               }`}
             >

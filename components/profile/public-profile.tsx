@@ -71,7 +71,7 @@ export function PublicProfileView({ p }: { p: PublicProfile }) {
 
           <Link
             href={login}
-            className="mt-3.5 flex h-11 w-full items-center justify-center rounded-xl bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-98 md:w-auto md:min-w-[148px] md:rounded-full md:px-7"
+            className="mt-3.5 flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-98 md:w-auto md:min-w-[148px] md:px-7"
           >
             Follow
           </Link>
