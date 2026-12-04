@@ -15,7 +15,8 @@ const COLS = 3;
 // page never moves tiles already placed. Same rule as DiscoverMasonryGrid.
 //
 // Opening: Media-eligible tiles (video, or images with audio) call onOpen(index) for the immersive viewer;
-// every other tile opens its standalone page (/p/{id}, listings /l/{id}).
+// every other tile opens its standalone page (/p/{id}, listings /l/{id}). With routeAll (the profile), EVERY tile
+// calls onOpen(index) and the host decides where it goes.
 //
 // Playback: one random on-screen video plays; hovering a video tile hands playback to it, and
 // leaving hands it back. State is only ever changed from observer/pointer handlers.
@@ -23,10 +24,12 @@ export function DiscoverGrid({
   items,
   onOpen,
   videoBadge = "play",
+  routeAll = false,
 }: {
   items: DiscoverItem[];
   onOpen: (index: number) => void;
   videoBadge?: VideoBadge;
+  routeAll?: boolean;
 }) {
   const router = useRouter();
   const [hover, setHover] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export function DiscoverGrid({
   }, [items]);
 
   const open = (item: DiscoverItem, index: number) => {
-    if (item.kind !== "listing" && isReelEligible(item.post)) onOpen(index);
+    if (routeAll || (item.kind !== "listing" && isReelEligible(item.post))) onOpen(index);
     else router.push(postHref(item.post));
   };
 

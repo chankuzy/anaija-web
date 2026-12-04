@@ -1,7 +1,7 @@
 import { normPost } from "@/lib/api/feed";
 import type { Post } from "@/lib/api/feed-types";
 import { usersApi } from "@/lib/api/users";
-import { isReelEligible } from "@/lib/feed/content";
+import { contentKind, isReelEligible } from "@/lib/feed/content";
 import { seedFollows } from "@/lib/feed/follow-store";
 import type { Page } from "@/lib/paged/use-paged";
 
@@ -62,6 +62,13 @@ export function postsView(raw: Post[], c: PostsCursor | null): Post[] {
 
 // Profile "Media" tab = the Media feed's rule: a video, or images carrying playable audio.
 export const isReel = isReelEligible;
+
+// Visual posts are grid tiles (and the list behind a tile tap); everything else (polls, docs, publications,
+// announcements, text) reads as a feed under Updates.
+export const isTile = (p: Post) => {
+  const k = contentKind(p);
+  return k === "reel" || k === "audioReel" || k === "gallery" || k === "listing";
+};
 
 export async function loadReposts(username: string, cursor: number | null, signal?: AbortSignal): Promise<Page<Post, number>> {
   const page = cursor ?? 1;

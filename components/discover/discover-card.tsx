@@ -80,6 +80,7 @@ const HeartGlyph = () => (
 // Content-aware tile: media posts keep their thumbnail; polls, announcements, publications and documents get a
 // native preview (cover + headline when there is a cover, a typographic tile when there is not).
 // Video tiles report visibility and hover to the grid, which decides which one plays.
+// A pinned post (profile) carries a pin in the top-left corner, like Instagram.
 export function DiscoverCard({
   item,
   onOpen,
@@ -98,6 +99,7 @@ export function DiscoverCard({
   const post = item.post;
   const cover = coverOf(post);
   const isListing = item.kind === "listing";
+  const pinned = !!post.pinned_at;
   const structured = structuredOf(post);
   const hasImage = !!cover.url;
   const aspect = tileAspect(cover.aspect, isListing ? true : hasImage);
@@ -159,8 +161,13 @@ export function DiscoverCard({
         </span>
       </span>
 
-      {isListing && (
+      {pinned && (
         <Badge className="left-2 top-2">
+          <Icon name="pin" filled tone="none" className="size-[20px]" />
+        </Badge>
+      )}
+      {isListing && (
+        <Badge className={`${pinned ? "left-9" : "left-2"} top-2`}>
           <BagGlyph className="size-[22px]" />
         </Badge>
       )}

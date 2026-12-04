@@ -6,23 +6,23 @@ import { MoreSkeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { DiscoverGrid, DiscoverSkeleton } from "@/components/discover/discover-grid";
 import { PostViewer } from "@/components/discover/post-viewer";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Lightbox } from "@/components/ui/lightbox";
 import { HomePost } from "@/components/home/home-post";
-import { contentKind } from "@/lib/feed/content";
 import type { DiscoverItem } from "@/lib/api/discover";
 import type { Post } from "@/lib/api/feed-types";
 import { ApiError } from "@/lib/api/client";
 import { usersApi, type UserProfile } from "@/lib/api/users";
 import { useAuth } from "@/lib/auth/auth-context";
+import { onCacheClear } from "@/lib/cache/swr";
 import { toggleFollow, useIsFollowing } from "@/lib/feed/follow-store";
 import { formatCount } from "@/lib/format";
 import { usePaged } from "@/lib/paged/use-paged";
-import { isReel, loadLiked, loadPosts, loadReposts, loadSaved, postsView, type PostsCursor } from "@/lib/profile/feeds";
+import { isReel, isTile, loadLiked, loadPosts, loadReposts, loadSaved, postsView, type PostsCursor } from "@/lib/profile/feeds";
 import { useProfile } from "@/lib/profile/use-profile";
 import { useStoryRing, type StoryRingState } from "@/lib/stories/use-story-ring";
 import { ProfileMenu } from "./profile-menu";
@@ -57,11 +57,15 @@ const TAB_ICON: Record<TabId, IconName> = {
 
 const EMPTY_POSTS: Post[] = [];
 const noopVisible = () => {};
-// Visual posts are tiles; everything else (polls, docs, publications, announcements, text) reads as a feed.
-const isTile = (p: Post) => {
-  const k = contentKind(p);
-  return k === "reel" || k === "audioReel" || k === "gallery" || k === "listing";
-};
+
+// Remembered across leaving the profile (opening a post's page) and coming back: the selected tab, and the scroll
+// position of each tab. Module scope, so a remount lands exactly where the viewer left.
+const tabMem = new Map<string, TabId>();
+const scrollMem = new Map<string, number>();
+onCacheClear(() => {
+  tabMem.clear();
+  scrollMem.clear();
+});
 
 interface PagedLike {
   data: { hasMore: boolean; loadingMore: boolean; moreError: boolean; error: string | null } | null;
@@ -339,16 +343,18 @@ export function ProfileView({ username }: { username: string }) {
   const { status, user } = useAuth();
   const authed = status === "authed";
   const own = user?.username === username;
+  const mk = username.toLowerCase();
 
   const { profile, error, loading, reload } = useProfile(username, authed);
   const ring = useStoryRing(profile?.id, authed && !!profile);
-  const [tab, setTab] = useState<TabId>("posts");
+  const [tab, setTab] = useState<TabId>(() => tabMem.get(mk) ?? "posts");
   const [visited, setVisited] = useState<ReadonlySet<TabId>>(() => new Set<TabId>([...TABS.map((t) => t.id)]));
   const [viewer, setViewer] = useState<{ items: DiscoverItem[]; index: number } | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; round: boolean } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const leaving = useRef(false);
 
   useEffect(() => {
     if (status === "guest") openAuth();
@@ -359,6 +365,25 @@ export function ProfileView({ username }: { username: string }) {
     },
     [],
   );
+
+  // Remember the scroll position of the selected tab. Stops the moment a post page is opened, so the router's own
+  // scroll reset can never overwrite it.
+  useEffect(() => {
+    leaving.current = false;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf || leaving.current) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!leaving.current) scrollMem.set(`${mk}|${tab}`, window.scrollY);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [mk, tab]);
 
   const loadPostsCb = useCallback((c: PostsCursor | null, s?: AbortSignal) => loadPosts(username, c, s), [username]);
   const loadRepostsCb = useCallback((c: number | null, s?: AbortSignal) => loadReposts(username, c, s), [username]);
@@ -397,6 +422,29 @@ export function ProfileView({ username }: { username: string }) {
     [curItems],
   );
 
+  // Coming back from a post page: put the tab's scroll position back before paint, and re-assert it for two frames
+  // because the router may reset scroll right after mount.
+  const restoredFor = useRef<string | null>(null);
+  const hasContent = !!profile && curItems.length > 0;
+  useLayoutEffect(() => {
+    const k = `${mk}|${tab}`;
+    if (!hasContent || restoredFor.current === k) return;
+    restoredFor.current = k;
+    const y = scrollMem.get(k) ?? 0;
+    if (y <= 0) return;
+    window.scrollTo(0, y);
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      window.scrollTo(0, y);
+      r2 = requestAnimationFrame(() => window.scrollTo(0, y));
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+      restoredFor.current = null;
+    };
+  }, [hasContent, mk, tab]);
+
   const hasMore = !isInfo && !isPrivateTab && (src.data?.hasMore ?? false);
   const loadingMore = src.data?.loadingMore ?? false;
   const moreError = src.data?.moreError ?? false;
@@ -419,8 +467,23 @@ export function ProfileView({ username }: { username: string }) {
   }
 
   function selectTab(t: TabId) {
+    tabMem.set(mk, t);
     setTab(t);
     setVisited((prev) => (prev.has(t) ? prev : new Set(prev).add(t)));
+  }
+
+  // Instagram's flow: a tile opens that person's posts as a feed (a pushed page), starting at the tapped post.
+  // The Media tab is the exception: its tiles are reels, so they open the immersive viewer scoped to this profile.
+  function openTile(i: number) {
+    const it = grid[i];
+    if (!it) return;
+    if (tab === "reels") {
+      setViewer({ items: grid, index: i });
+      return;
+    }
+    leaving.current = true;
+    scrollMem.set(`${mk}|${tab}`, window.scrollY);
+    router.push(`/u/${encodeURIComponent(username)}/posts?post=${it.post.id}&tab=${tab}`);
   }
 
   async function onFollow() {
@@ -501,7 +564,7 @@ export function ProfileView({ username }: { username: string }) {
             ))}
           </div>
         ) : (
-          <DiscoverGrid items={grid} videoBadge="clapper" onOpen={(i) => setViewer({ items: grid, index: i })} />
+          <DiscoverGrid items={grid} videoBadge="clapper" routeAll onOpen={openTile} />
         )}
         <div ref={sentinel} className="h-px" />
         {loadingMore && <MoreSkeleton />}
