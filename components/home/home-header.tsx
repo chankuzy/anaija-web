@@ -13,7 +13,8 @@ const BTN =
 // Mobile only: the rail already carries notifications, messages and sign-in on larger screens. Stays pinned like
 // Instagram's top bar, with the same calligraphic wordmark the signed-out feed uses.
 // Right side: create (opens the app shell's create sheet), notifications, messages. Both badges are real backend state
-// (activity "unseen" and conversations with something unread).
+// (activity "unseen" and conversations with something unread). The icons themselves are always outline; only the badge
+// signals unread.
 export function HomeHeader({ authed }: { authed: boolean }) {
   const { unseen } = useActivity();
   const { count: chats } = useMessagesUnread();
@@ -29,7 +30,7 @@ export function HomeHeader({ authed }: { authed: boolean }) {
               <Icon name="plus" weight="strong" className="size-[28px]" />
             </button>
             <Link href="/notifications" aria-label={unseen > 0 ? `${unseen} new notifications` : "Notifications"} className={BTN}>
-              <Icon name="bell" filled={unseen > 0} className="size-[26px]" />
+              <Icon name="bell" className="size-[26px]" />
               {unseen > 0 && (
                 <span className="absolute right-0.5 top-0.5">
                   <UnreadBadge count={unseen} label="new notifications" />
@@ -37,7 +38,7 @@ export function HomeHeader({ authed }: { authed: boolean }) {
               )}
             </Link>
             <Link href="/messages" aria-label={chats > 0 ? `${chats} unread chats` : "Messages"} className={BTN}>
-              <Icon name="message" filled={chats > 0} className="size-[26px]" />
+              <Icon name="message" className="size-[26px]" />
               {chats > 0 && (
                 <span className="absolute right-0.5 top-0.5">
                   <UnreadBadge count={chats} label="unread chats" />

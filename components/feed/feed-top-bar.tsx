@@ -54,7 +54,7 @@ export function FeedTopBar({
                 aria-label={`${unseen} unread notifications`}
                 className="text-shadow flex w-max items-center gap-2 whitespace-nowrap rounded-full bg-black/45 py-1.5 pl-3 pr-1.5 text-white transition active:scale-95"
               >
-                <Icon name="bell" filled className="size-[22px]" />
+                <Icon name="bell" className="size-[22px]" />
                 <span className="grid h-[24px] min-w-[24px] place-items-center rounded-full bg-brand px-1.5 text-[12px] font-extrabold leading-none text-brand-fg">
                   {unseen > 99 ? "99+" : unseen}
                 </span>
