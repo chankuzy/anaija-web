@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Icon, type IconName, type IconTone } from "@/components/ui/icon";
 import { MoreSkeleton, Sk } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api/client";
 import { normPost } from "@/lib/api/feed";
@@ -18,13 +18,15 @@ import { setIx, useIx, withIx } from "@/lib/feed/interactions";
 import { formatCount } from "@/lib/format";
 import { formatCompactLocation } from "@/lib/location/types";
 
-const TYPES: { id: string; label: string; icon: IconName | null }[] = [
-  { id: "", label: "All", icon: null },
-  { id: "product", label: "Products", icon: "bag" },
-  { id: "service", label: "Services", icon: "suitcase" },
-  { id: "rental", label: "Rentals", icon: "home" },
-  { id: "business", label: "Businesses", icon: "shop" },
-  { id: "wanted", label: "Wanted", icon: "search" },
+// Each category icon gets its own tone from the app's TONES palette:
+// bag = orange (shopping), suitcase = sky (professional), home = mint (fresh / key), shop = violet, wanted = rose.
+const TYPES: { id: string; label: string; icon: IconName | null; tone: IconTone }[] = [
+  { id: "", label: "All", icon: null, tone: "none" },
+  { id: "product", label: "Products", icon: "bag", tone: "orange" },
+  { id: "service", label: "Services", icon: "suitcase", tone: "sky" },
+  { id: "rental", label: "Rentals", icon: "home", tone: "mint" },
+  { id: "business", label: "Businesses", icon: "shop", tone: "violet" },
+  { id: "wanted", label: "Wanted", icon: "search", tone: "rose" },
 ];
 const SORTS = [
   { id: "relevance", label: "Trending" },
@@ -41,6 +43,10 @@ const COND: Record<string, string> = { new: "New", like_new: "Like new", good: "
 const BTN_YELLOW = "bg-brand text-brand-fg hover:bg-brand-hover";
 const BTN_WHITE = "bg-fg text-bg hover:bg-fg";
 const TEXT_YELLOW = "text-brand";
+
+// Header icon buttons: bare glyphs, no pill, no border.
+const HDR_ICON =
+  "grid size-11 shrink-0 place-items-center rounded-full text-fg transition-[background-color,transform] hover:bg-surface-interactive active:scale-90 active:bg-surface-interactive motion-reduce:active:scale-100";
 
 // Card geometry is fixed so every card is identical whatever it contains:
 // image 5:4 + body 92px (10 pad + 18 title + 4 gap + 22 price + 8 gap + 20 meta + 10 pad).
@@ -132,99 +138,6 @@ function FadeImg({
       onError={onError}
       className={`${className} ${st === 0 ? "opacity-0" : "opacity-100"} ${st === 2 ? T_NOFADE : T_FADE}`}
     />
-  );
-}
-
-/* ───────────────────────────── Banner ───────────────────────────── */
-
-type BannerAction = "all" | "sell" | "services";
-const SLIDES: { title: string; accent: string; sub: string; cta: string; action: BannerAction }[] = [
-  { title: "Discover Quality Products,", accent: "Better Prices.", sub: "Shop smart. Live better.", cta: "Explore Marketplace", action: "all" },
-  { title: "Sell in minutes,", accent: "reach your campus.", sub: "List it free. Chat with buyers.", cta: "Start selling", action: "sell" },
-  { title: "Need a hand?", accent: "Trusted services nearby.", sub: "Tutoring, repairs and more.", cta: "Browse services", action: "services" },
-];
-
-// banner-band.webp is the 457x550 band (y 250..800) of banner.png: the bag, its handles and the three icon bubbles.
-// The box has exactly that aspect ratio, so the whole bag always shows, scaled to the banner height.
-const ART_ASPECT = 457 / 550;
-
-function Banner({ onAction }: { onAction: (a: BannerAction) => void }) {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia(RM).matches) return; // reduced motion: no auto-rotation, the dots still work
-    const t = setTimeout(() => setI((n) => (n + 1) % SLIDES.length), 5500);
-    return () => clearTimeout(t);
-  }, [i, paused]);
-
-  return (
-    <section
-      className="relative isolate h-[200px] overflow-hidden rounded-[26px] border border-fg/10 bg-black md:h-[260px]"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-28 -left-24 size-72 bg-[radial-gradient(closest-side,rgba(255,216,77,0.12),rgba(255,216,77,0))]"
-      />
-
-      <div
-        aria-hidden
-        className="absolute inset-y-0 right-1 overflow-hidden md:right-10"
-        style={{ aspectRatio: String(ART_ASPECT) }}
-      >
-        <FadeImg src="/brand/market/banner-band.webp" width={457} height={550} priority className="absolute inset-0 size-full object-cover" />
-        {/* Thin edge blend only; the artwork's own background is already black. */}
-        <div className="absolute inset-y-0 left-0 w-[14%] bg-[linear-gradient(90deg,#000,rgba(0,0,0,0))]" />
-        <div className="absolute inset-x-0 top-0 h-[10%] bg-[linear-gradient(180deg,#000,rgba(0,0,0,0))]" />
-        <div className="absolute inset-x-0 bottom-0 h-[10%] bg-[linear-gradient(0deg,#000,rgba(0,0,0,0))]" />
-      </div>
-
-      {SLIDES.map((s, n) => {
-        const active = n === i;
-        return (
-          <div
-            key={s.title}
-            aria-hidden={!active}
-            className={`absolute inset-y-0 left-0 flex w-[62%] flex-col justify-center pb-5 pl-5 transition-[opacity,transform] duration-500 motion-reduce:transition-none md:w-[52%] md:pl-8 ${
-              active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
-            }`}
-          >
-            <p className="text-[20px] font-extrabold leading-[1.12] tracking-tight text-fg md:text-[32px]">
-              {s.title}
-              <span className={`block ${TEXT_YELLOW}`}>{s.accent}</span>
-            </p>
-            <p className="mt-1.5 text-[12px] text-fg/75 md:text-[14px]">{s.sub}</p>
-            <button
-              type="button"
-              tabIndex={active ? 0 : -1}
-              onClick={() => onAction(s.action)}
-              className={`mt-3 inline-flex h-9 w-fit items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-transform active:scale-95 motion-reduce:active:scale-100 md:h-11 md:px-6 md:text-[14px] ${BTN_WHITE}`}
-            >
-              {s.cta}
-              <span aria-hidden>→</span>
-            </button>
-          </div>
-        );
-      })}
-
-      <span className="absolute right-3 top-3 z-10 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white">
-        {i + 1} / {SLIDES.length}
-      </span>
-      <div className="absolute bottom-3 left-5 z-10 flex items-center gap-1.5 md:left-8">
-        {SLIDES.map((s, n) => (
-          <button
-            key={s.title}
-            type="button"
-            aria-label={`Banner ${n + 1}`}
-            onClick={() => setI(n)}
-            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${n === i ? "w-5 bg-fg" : "w-1.5 bg-fg/25"}`}
-          />
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -397,7 +310,6 @@ function GridSkeleton() {
   );
 }
 
-// Rows only: the banner is mounted by the screen itself, so it never waits for data.
 function HomeSkeleton() {
   return (
     <div className="space-y-7" aria-hidden="true">
@@ -611,22 +523,13 @@ export function MarketView() {
     if (!authed) return openAuth();
     router.push("/create/new?mode=listing");
   }
-  function bannerAction(a: BannerAction) {
-    if (a === "sell") return sell();
-    if (a === "services") return pickType("service");
-    showAll("relevance");
-  }
 
-  // The banner lives outside the keyed body below, so it mounts at once and survives loading -> content.
   let body: React.ReactNode;
   let bodyKey = "sk";
-  let showBanner = false;
   if (isHome) {
-    showBanner = true;
     if (!authed || !home) {
       body = <HomeSkeleton />;
     } else if (home.noCampus) {
-      showBanner = false;
       bodyKey = "msg";
       body = (
         <Message
@@ -636,7 +539,6 @@ export function MarketView() {
         />
       );
     } else if (home.error && home.trending.length === 0) {
-      showBanner = false;
       bodyKey = "msg";
       body = <Message title="Couldn't load the marketplace" body={home.error} action={{ label: "Try again", onClick: () => setReloadTick((n) => n + 1) }} />;
     } else {
@@ -732,25 +634,10 @@ export function MarketView() {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-3 pb-8 md:px-4">
       <header className="sticky top-0 z-30 bg-bg" style={{ paddingTop: "calc(12px + env(safe-area-inset-top))" }}>
-        <div className="flex items-center justify-between pb-3 pl-1 md:pt-4">
-          <h1 className="text-[28px] font-extrabold tracking-tight text-fg">Marketplace</h1>
-          <button
-            type="button"
-            onClick={sell}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-fg/10 bg-surface-interactive px-4 text-[15px] font-extrabold text-fg transition-transform active:scale-95 motion-reduce:active:scale-100"
-          >
-            <Icon name="plus" weight="strong" className="size-[18px]" />
-            Sell
-          </button>
-        </div>
-        <div className="flex items-center gap-2 pb-3">
-          <Link
-            href="/search"
-            aria-label="Search listings"
-            className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-fg/10 bg-surface-subtle px-4 text-muted transition-colors hover:bg-surface-interactive active:bg-surface-interactive"
-          >
-            <Icon name="search" className="size-[20px] shrink-0" />
-            <span className="truncate text-body">Search for products, services...</span>
+        <div className="flex items-center gap-1 pb-3 pl-1 md:pt-4">
+          <h1 className="min-w-0 flex-1 truncate text-[28px] font-extrabold tracking-tight text-fg">Marketplace</h1>
+          <Link href="/search" aria-label="Search listings" className={HDR_ICON}>
+            <Icon name="search" weight="strong" className="size-[24px]" />
           </Link>
           <div ref={sortRef} className="relative shrink-0">
             <button
@@ -758,9 +645,9 @@ export function MarketView() {
               aria-label="Sort listings"
               aria-expanded={sortOpen}
               onClick={() => setSortOpen((o) => !o)}
-              className="grid size-12 place-items-center rounded-full border border-fg/10 bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive active:bg-surface-interactive"
+              className={HDR_ICON}
             >
-              <Icon name="tuning2" className="size-[22px]" />
+              <Icon name="tuning2" weight="strong" className="size-[24px]" />
             </button>
             {sortOpen && (
               <div className="mk-pop absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden rounded-2xl border border-fg/10 bg-card-elevated p-1 shadow-2xl">
@@ -783,6 +670,9 @@ export function MarketView() {
               </div>
             )}
           </div>
+          <button type="button" aria-label="Sell something" onClick={sell} className={HDR_ICON}>
+            <Icon name="plus" weight="strong" className="size-[26px]" />
+          </button>
         </div>
         <div ref={chipsRef} className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto overscroll-x-contain px-3 pb-3 md:mx-0 md:px-0">
           {TYPES.map((t) => {
@@ -800,7 +690,7 @@ export function MarketView() {
                   on ? BTN_WHITE : "border border-fg/10 bg-surface-subtle text-fg hover:bg-surface-interactive"
                 }`}
               >
-                {t.icon && <Icon name={t.icon} tone="none" className="size-[18px]" />}
+                {t.icon && <Icon name={t.icon} tone={t.tone} filled className="size-[18px]" />}
                 {t.label}
               </button>
             );
@@ -808,11 +698,6 @@ export function MarketView() {
         </div>
       </header>
       <div className="pt-1">
-        {showBanner && (
-          <div className="mb-7">
-            <Banner onAction={bannerAction} />
-          </div>
-        )}
         <div key={bodyKey} className="mk-in">
           {body}
         </div>

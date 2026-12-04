@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MoreSkeleton } from "@/components/ui/skeleton";
-import type { FeedItem, PeopleItem, PostItem } from "@/lib/api/feed-types";
+import type { FeedItem, PeopleItem, Post, PostItem } from "@/lib/api/feed-types";
 import { useAuth } from "@/lib/auth/auth-context";
 import { openAuth } from "@/lib/auth/auth-modal";
 import { onCacheClear } from "@/lib/cache/swr";
@@ -30,22 +30,55 @@ const RAIL_MAX = 5;
 // Home: the mixed feed. Same data store as Immersive (use-feed), so a post has one identity, one engagement state
 // and one recommendation session. Presentation is chosen per post by lib/feed/content + components/home/renderers.
 // Layout is Instagram's: a 470px column, plus a right rail (lg+) that takes over the people-suggestion units.
-export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
+// `pinned`: a shared post shown first, with the For You feed continuing under it. It lives only on screen: it is never
+// written into the feed cache and never touches Home's remembered scroll position.
+export function HomeFeed({
+  variant = "app",
+  pinned = null,
+  pinnedFocus,
+}: {
+
+  variant?: "app" | "public";
+  pinned?: Post | null;
+  pinnedFocus?: number;
+}) {
   const pub = variant === "public";
   const { status } = useAuth();
   const authed = status === "authed";
   const wide = useMedia("(min-width: 1024px)");
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set());
+  const isPinned = pinned !== null;
+  const [pinnedLocal, setPinnedLocal] = useState<Partial<Post>>({});
+  const [pinnedGone, setPinnedGone] = useState(false);
+  const pinnedPost = useMemo<Post | null>(() => (pinned && !pinnedGone ? { ...pinned, ...pinnedLocal } : null), [pinned, pinnedLocal, pinnedGone]);
   const { data, hasFresh, gen, storeKey, loading, reload, applyFresh, maybeLoadMore, patchPost, removePost } = useFeed({
     enabled: status !== "loading",
     authed,
     scope: "for_you",
   });
 
+  const patch = useCallback(
+    (id: number, p: Partial<Post>) => {
+      if (pinned && id === pinned.id) setPinnedLocal((o) => ({ ...o, ...p }));
+      patchPost(id, p);
+    },
+    [pinned, patchPost],
+  );
+  const remove = useCallback(
+    (id: number) => {
+      if (pinned && id === pinned.id) setPinnedGone(true);
+      removePost(id);
+    },
+    [pinned, removePost],
+  );
+
   const entries = useMemo<FeedItem[]>(() => {
     const out: FeedItem[] = [];
+
+    if (pinnedPost) out.push({ type: "post", post: pinnedPost } as FeedItem);
     for (const it of data?.items ?? []) {
       if (it.type === "post") {
+        if (pinnedPost && it.post.id === pinnedPost.id) continue;
         if (hasRenderableContent(it.post)) out.push(it);
       } else {
         const users = it.users.filter((u) => !dismissed.has(`${it.id}:${u.id}`));
@@ -53,7 +86,7 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
       }
     }
     return out;
-  }, [data, dismissed]);
+  }, [data, dismissed, pinnedPost]);
 
   // People for the desktop rail: every suggestion unit in the loaded feed, de-duplicated.
   const railPeople = useMemo<PeopleItem["users"]>(() => {
@@ -150,6 +183,7 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
 
   // ── scroll position: saved while scrolling, restored (before paint) when Home comes back ────────
   useEffect(() => {
+    if (isPinned) return;
     let raf = 0;
     const onScroll = () => {
       if (raf) return;
@@ -163,13 +197,14 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [storeKey]);
+  }, [storeKey, isPinned]);
 
   const restoredFor = useRef<string | null>(null);
   const hasList = entries.length > 0;
   useLayoutEffect(() => {
     if (!hasList || restoredFor.current === storeKey) return;
     restoredFor.current = storeKey;
+    if (isPinned) return;
     const y = scrolls.get(storeKey) ?? 0;
     if (y <= 0) return;
     window.scrollTo(0, y);
@@ -183,7 +218,7 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
       cancelAnimationFrame(r1);
       cancelAnimationFrame(r2);
     };
-  }, [hasList, storeKey]);
+  }, [hasList, storeKey, isPinned]);
 
   // The list was replaced (refresh / "New posts"): start from the top.
   const seenGen = useRef<{ key: string; gen: number } | null>(null);
@@ -223,8 +258,8 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
     </div>
   );
 
-  if (!data) return wrap(<HomeSkeleton />);
-  if (data.error && entries.length === 0) {
+  if (!data && !pinnedPost) return wrap(<HomeSkeleton />);
+  if (data?.error && entries.length === 0) {
     return wrap(
       <HomeMessage
         title={pub ? "Couldn't load the feed" : "Couldn't load your feed"}
@@ -277,7 +312,7 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
           </button>
         </div>
       ) : (
-        data.notice && (
+        data?.notice && (
           <div role="status" className="pointer-events-none fixed inset-x-0 z-30 flex justify-center" style={pillPos}>
             <span className="rounded-pill bg-black/75 px-3.5 py-2 text-xs font-semibold text-white">{data.notice}</span>
           </div>
@@ -293,18 +328,19 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
               index={i}
               active={cur.strong && cur.id === it.post.id}
               onVisible={onVisible}
-              patch={patchPost}
-              onRemove={removePost}
+              patch={patch}
+              onRemove={remove}
+              commentFocus={pinnedPost && it.post.id === pinnedPost.id ? pinnedFocus : undefined}
             />
           ) : showRail ? null : (
             <PeopleStrip
               key={`u${it.id}`}
               item={it}
               onSeen={onUnitSeen}
-              onOpen={(uid) => feedEvents.suggestion("suggestion_open", uid, data.sessionId)}
-              onFollowed={(uid) => feedEvents.suggestion("suggestion_follow", uid, data.sessionId)}
+              onOpen={(uid) => feedEvents.suggestion("suggestion_open", uid, sessionId)}
+              onFollowed={(uid) => feedEvents.suggestion("suggestion_follow", uid, sessionId)}
               onDismiss={(uid) => {
-                feedEvents.suggestion("suggestion_dismiss", uid, data.sessionId);
+                feedEvents.suggestion("suggestion_dismiss", uid, sessionId);
                 setDismissed((prev) => new Set(prev).add(`${it.id}:${uid}`));
               }}
             />
@@ -312,12 +348,12 @@ export function HomeFeed({ variant = "app" }: { variant?: "app" | "public" }) {
         )}
       </div>
 
-      {data.caughtUp ? (
+      {data?.caughtUp ? (
         <HomeCaughtUp actions={data.nextActions} isGuest={!authed} busy={loading} onRefresh={reload} />
       ) : (
         <div ref={sentinel} aria-hidden className="h-px" />
       )}
-      {data.loadingMore && <MoreSkeleton />}
+      {(!data || data.loadingMore) && <MoreSkeleton />}
     </>,
   );
 }

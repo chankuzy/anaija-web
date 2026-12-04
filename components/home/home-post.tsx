@@ -26,6 +26,7 @@ export const HomePost = memo(function HomePost({
   extra,
   flush = false,
   canCoordinate = false,
+  commentFocus,
 }: {
   post: Post;
   index: number;
@@ -39,6 +40,8 @@ export const HomePost = memo(function HomePost({
   flush?: boolean;
   /** Course Desk questions: the viewer holds the 'coordinate' power (besides the author): mark answered, accept. */
   canCoordinate?: boolean;
+  /** Open the comments sheet on this comment (notification links). */
+  commentFocus?: number;
 }) {
   const router = useRouter();
   const a = usePostActions(raw, { patch, onRemove });
@@ -47,7 +50,7 @@ export const HomePost = memo(function HomePost({
   const R = RENDERERS[kind];
   const bodyRef = useRef<HTMLDivElement>(null);
   const burstTimer = useRef<number | null>(null);
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(commentFocus !== undefined);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [burst, setBurst] = useState(false);
   const id = raw.id;
@@ -191,6 +194,7 @@ export const HomePost = memo(function HomePost({
       {commentsOpen && (
         <CommentsSheet
           postId={post.id}
+          focusId={commentFocus}
           initialCount={post.comments_count}
           onCountChange={(n) => a.patch(post.id, { comments_count: n })}
           onClose={() => setCommentsOpen(false)}

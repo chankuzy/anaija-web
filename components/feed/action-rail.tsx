@@ -1,58 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Pop, Roll } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
 import { formatCount } from "@/lib/format";
 import type { Post } from "@/lib/api/feed-types";
 import { usePlayback } from "./playback-context";
 
-// Flip counter: bumps every time `on` changes, so the first paint never animates.
-function useFlips(on: boolean) {
-  const [seen, setSeen] = useState(on);
-  const [n, setN] = useState(0);
-  if (on !== seen) {
-    setSeen(on);
-    setN(n + 1);
-  }
-  return n;
-}
-
-// Counts roll up or down to the new value instead of just swapping.
-function Roll({ value }: { value: number }) {
-  const [seen, setSeen] = useState(value);
-  const [n, setN] = useState(0);
-  const [dir, setDir] = useState(1);
-  if (value !== seen) {
-    setDir(value > seen ? 1 : -1);
-    setSeen(value);
-    setN(n + 1);
-  }
-  return (
-    <span key={n} className={`inline-block tabular-nums ${n > 0 ? (dir > 0 ? "ix-up" : "ix-down") : ""}`}>
-      {formatCount(value)}
-    </span>
-  );
-}
 const count = (n: number) => (formatCount(n) ? <Roll value={n} /> : undefined);
-
-function Pop({ on, kind = "ix-pop", burst = false, children }: { on: boolean; kind?: string; burst?: boolean; children: ReactNode }) {
-  const n = useFlips(on);
-  const play = n > 0 && on;
-  return (
-    <span className="relative grid place-items-center">
-      <span key={n} className={play ? kind : ""}>
-        {children}
-      </span>
-      {burst && play && (
-        <span key={`b${n}`} aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {[0, 60, 120, 180, 240, 300].map((a) => (
-            <span key={a} className="ix-dot" style={{ "--a": `${a}deg` } as React.CSSProperties} />
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function RailButton({
   aria,

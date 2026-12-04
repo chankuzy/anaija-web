@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ProfileHoverCard } from "@/components/profile/profile-hover-card";
 import { StoryRingAvatar } from "@/components/profile/story-ring-avatar";
+import { Pop, Roll } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
 import { UpvoteIcon } from "@/components/ui/upvote-icon";
 import type { Post } from "@/lib/api/feed-types";
@@ -15,7 +16,7 @@ import { useStoryRing } from "@/lib/stories/use-story-ring";
 import { CaptionText, withHashtags } from "./caption-text";
 
 const BTN =
-  "relative inline-flex h-10 min-w-9 items-center justify-center gap-1.5 rounded-pill px-1.5 text-fg transition-[background-color,transform] duration-150 hover:bg-fg/6 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
+  "relative inline-flex h-10 min-w-9 items-center justify-center gap-1.5 rounded-pill px-1.5 text-fg transition-[background-color,transform] duration-150 hover:bg-fg/6 active:scale-[0.82] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
 const ACT = "size-[26px]"; // action icons (like, comment, share, save)
 const PILL =
   "inline-flex h-9 items-center gap-1.5 rounded-pill px-3.5 text-secondary font-semibold transition-[background-color,transform] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
@@ -124,7 +125,11 @@ type ActionProps = {
 export function PostActions({ post, onLike, onComment, onShare, onBookmark }: ActionProps) {
   const isQuestion = structuredOf(post)?.kind === "question";
   const count = (n: number) =>
-    n > 0 ? <span className="hidden text-body font-semibold tabular-nums lg:inline">{formatCount(n)}</span> : null;
+    n > 0 ? (
+      <span className="hidden text-body font-semibold lg:inline">
+        <Roll value={n} />
+      </span>
+    ) : null;
   const secondary = [
     post.bookmarks_count > 0 && plural(post.bookmarks_count, "save", "saves"),
     post.shares_count > 0 && plural(post.shares_count, "share", "shares"),
@@ -150,9 +155,15 @@ export function PostActions({ post, onLike, onComment, onShare, onBookmark }: Ac
               onClick={onLike}
               className={`${PILL} ${post.is_liked ? "bg-brand/15 text-brand-ink" : "bg-fg/8 text-fg hover:bg-fg/14"}`}
             >
-              <UpvoteIcon filled={post.is_liked} className="size-5" />
+              <Pop on={post.is_liked}>
+                <UpvoteIcon filled={post.is_liked} className="size-5" />
+              </Pop>
               Upvote
-              {post.likes_count > 0 && <span className="tabular-nums">{formatCount(post.likes_count)}</span>}
+              {post.likes_count > 0 && (
+                <span>
+                  <Roll value={post.likes_count} />
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -166,7 +177,9 @@ export function PostActions({ post, onLike, onComment, onShare, onBookmark }: Ac
         ) : (
           <div className="-ml-1.5 flex items-center">
             <button type="button" aria-label={post.is_liked ? "Unlike" : "Like"} aria-pressed={post.is_liked} onClick={onLike} className={BTN}>
-              <Icon name="heart" filled={post.is_liked} className={`${ACT} ${post.is_liked ? "text-like" : ""}`} />
+              <Pop on={post.is_liked} burst>
+                <Icon name="heart" filled={post.is_liked} className={`${ACT} transition-colors duration-200 ${post.is_liked ? "text-like" : ""}`} />
+              </Pop>
               {count(post.likes_count)}
             </button>
             <button type="button" aria-label="Comments" onClick={onComment} className={`${BTN} ${post.allow_comments ? "" : "opacity-50"}`}>
@@ -183,13 +196,19 @@ export function PostActions({ post, onLike, onComment, onShare, onBookmark }: Ac
           onClick={onBookmark}
           className={`${BTN} -mr-1.5`}
         >
-          <Icon name="bookmark" filled={post.is_bookmarked} className={`${ACT}`} />
+          <Pop on={post.is_bookmarked} kind="ix-bounce">
+            <Icon name="bookmark" filled={post.is_bookmarked} className={`${ACT}`} />
+          </Pop>
           {count(post.bookmarks_count)}
         </button>
       </div>
       {hasStats && (
         <p className="mt-0.5 text-body text-muted lg:hidden">
-          {likes > 0 && <span className="font-semibold text-fg">{plural(likes, "like", "likes")}</span>}
+          {likes > 0 && (
+            <span className="font-semibold text-fg">
+              <Roll value={likes} render={(n) => plural(n, "like", "likes")} />
+            </span>
+          )}
           {secondary.map((s, i) => (
             <span key={s}>
               {likes > 0 || i > 0 ? " · " : ""}
