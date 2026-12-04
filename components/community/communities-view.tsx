@@ -291,7 +291,7 @@ export function CommunitiesView() {
           </Link>
           {authed ? (
             <button type="button" aria-label={unseen > 0 ? `${unseen} new notifications` : "Notifications"} onClick={panel.toggle} className={`${ICON_BTN} -mr-2`}>
-              <Icon name="bell" filled={unseen > 0} className="size-[24px]" />
+              <Icon name="bell" className="size-[24px]" />
               {unseen > 0 && <span className="absolute right-0.5 top-0.5"><UnreadBadge count={unseen} label="new notifications" /></span>}
             </button>
           ) : status === "guest" ? (

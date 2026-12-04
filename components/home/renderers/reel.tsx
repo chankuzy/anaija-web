@@ -52,6 +52,21 @@ export function ReelBody({ post, index, active, paused, onOpen, onLike }: BodyPr
     return () => el.pause();
   }, [play, mounted]);
 
+  // Smooth progress: timeupdate only fires a few times a second, which makes the bar step. While the video plays,
+  // read currentTime on every animation frame instead and move the bar with a transform (compositor only, no layout).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !play) return;
+    let raf = 0;
+    const tick = () => {
+      const b = bar.current;
+      if (b && el.duration) b.style.transform = `scaleX(${Math.min(1, el.currentTime / el.duration)})`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [play, mounted]);
+
   // Real unmount: abort the download (isConnected is still true during strict-mode re-runs).
   useEffect(() => {
     const el = ref.current;
@@ -81,10 +96,6 @@ export function ReelBody({ post, index, active, paused, onOpen, onLike }: BodyPr
             playsInline
             disablePictureInPicture
             preload="auto"
-            onTimeUpdate={(e) => {
-              const v = e.currentTarget;
-              if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
-            }}
             className="h-full w-full object-cover"
           />
         ) : poster ? (
@@ -119,7 +130,7 @@ export function ReelBody({ post, index, active, paused, onOpen, onLike }: BodyPr
             <Icon name={muted ? "volumeOff" : "volumeOn"} className="size-[18px]" />
           </button>
           <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/20">
-            <span ref={bar} className="block h-full origin-left bg-white/90" style={{ transform: "scaleX(0)" }} />
+            <span ref={bar} className="block h-full origin-left bg-white/90 will-change-transform" style={{ transform: "scaleX(0)" }} />
           </span>
         </>
       )}
