@@ -1,10 +1,11 @@
 import { normalizeImage } from "@/lib/create/image-pipeline";
+import { decodeBitmap } from "@/lib/create/decode";
 import { checkVideo } from "@/lib/create/limits";
 import { grabFrame, posterTimeSec, probeVideo } from "@/lib/create/video";
 import type { PickedFile } from "./types";
 
 const VIDEO_EXT = new Set(["mp4", "mov", "m4v", "webm", "3gp"]);
-const IMAGE_EXT = new Set(["jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "avif"]);
+const IMAGE_EXT = new Set(["jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "avif", "bmp", "tif", "tiff"]);
 const MAX_IMAGE_BYTES = 40 * 1024 * 1024;
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -25,7 +26,7 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 
 /** About 320px JPEG, orientation-corrected. */
 export async function makeThumb(file: Blob): Promise<Blob> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const bmp = await decodeBitmap(file);
   try {
     const s = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");

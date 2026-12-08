@@ -1,4 +1,6 @@
 // Mirrors lib/core/config/media_limits.dart. Server twin: _shared/mediaLimits.ts.
+import { decodeBitmap } from "./decode";
+
 export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 180;
 export const MAX_IMAGES = 10;
@@ -17,7 +19,7 @@ export interface PreparedImage {
 export async function prepareImage(file: File): Promise<PreparedImage> {
   let bmp: ImageBitmap;
   try {
-    bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    bmp = await decodeBitmap(file);
   } catch {
     throw new Error("This image format isn't supported. Use JPG, PNG or WebP.");
   }

@@ -6,15 +6,18 @@ export interface VideoInfo {
   height: number;
 }
 
+// iOS Safari often never fires "loadeddata" for a video that isn't playing, but it does fire "loadedmetadata",
+// which is all we need to read size/duration and to seek.
 function load(file: Blob): Promise<{ v: HTMLVideoElement; url: string }> {
   const url = URL.createObjectURL(file);
   const v = document.createElement("video");
-  v.preload = "auto";
+  v.preload = "metadata";
   v.muted = true;
   v.playsInline = true;
+  v.setAttribute("playsinline", "");
   v.src = url;
   return new Promise((res, rej) => {
-    v.onloadeddata = () => res({ v, url });
+    v.onloadedmetadata = () => res({ v, url });
     v.onerror = () => {
       URL.revokeObjectURL(url);
       rej(new Error("We couldn't read this video."));

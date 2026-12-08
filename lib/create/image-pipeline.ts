@@ -1,5 +1,6 @@
 // Port of image_export_service.dart (crop + filter bake) and image_feed_pipeline.dart (feed + thumb prep).
 import { applyColorMatrix, isIdentity } from "./presets";
+import { decodeBitmap } from "./decode";
 
 export interface Crop {
   left: number;
@@ -16,7 +17,7 @@ const MAX_PIXELS = 6_000_000;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const decode = (file: Blob) => createImageBitmap(file, { imageOrientation: "from-image" });
+const decode = (file: Blob) => decodeBitmap(file);
 
 function canvas(w: number, h: number) {
   const c = document.createElement("canvas");
