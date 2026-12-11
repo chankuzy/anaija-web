@@ -31,7 +31,7 @@ function Mono({ text }: { text: string }) {
 // The selected role is the white accent here; yellow is saved for the level chips and the main action.
 function Segmented({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="I am a" className="flex gap-1 rounded-full bg-card p-1">
+    <div role="radiogroup" aria-label="I am a" className="flex gap-0.5 rounded-[12px] bg-surface-subtle p-[3px]">
       {ROLES.map((r) => {
         const on = value === r.value;
         return (
@@ -41,7 +41,7 @@ function Segmented({ value, onChange }: { value: string; onChange: (v: string) =
             role="radio"
             aria-checked={on}
             onClick={() => onChange(r.value)}
-            className={`h-10 flex-1 rounded-full text-[14px] transition-colors ${on ? "bg-fg font-extrabold text-bg" : "font-semibold text-muted hover:text-fg"}`}
+            className={`h-9 flex-1 rounded-[9px] text-[14px] transition-colors duration-200 ${on ? "seg-thumb font-semibold text-fg" : "font-medium text-muted hover:text-fg"}`}
           >
             {r.label}
           </button>
@@ -57,7 +57,7 @@ function LevelChip({ on, onClick, children }: { on: boolean; onClick: () => void
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-10 rounded-full px-4 text-[14px] transition-colors ${on ? "bg-brand font-extrabold text-brand-fg" : "bg-card font-semibold text-fg hover:bg-card-elevated"}`}
+      className={`press h-10 rounded-full px-4 text-[14px] transition-colors ${on ? "bg-brand font-semibold text-brand-fg" : "bg-card font-medium text-fg hover:bg-card-elevated"}`}
     >
       {children}
     </button>
@@ -218,9 +218,9 @@ export function CampusStep({ invite, onSaved, onSkip }: { invite: InvitePeek | n
             <span className="text-secondary font-bold text-fg">That&apos;s me</span>
           </button>
         )}
-        <div className="flex h-12 items-center gap-2.5 rounded-full bg-card px-4 focus-within:ring-2 focus-within:ring-brand/60">
+        <div className="flex h-12 items-center gap-2.5 rounded-[14px] bg-card px-4 transition-colors focus-within:bg-card-elevated">
           <Icon name="search" className="size-5 shrink-0 text-muted" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your institution" aria-label="Search institutions" className="min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-muted" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your institution" aria-label="Search institutions" className="min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-muted" />
         </div>
         <div className="no-scrollbar mt-2 max-h-[44dvh] flex-1 overflow-y-auto md:max-h-[380px]">
           {listErr ? (
@@ -235,7 +235,7 @@ export function CampusStep({ invite, onSaved, onSkip }: { invite: InvitePeek | n
             <ul>
               {list.map((i) => (
                 <li key={i.id}>
-                  <button type="button" onClick={() => choose(i)} className="flex w-full items-center gap-3.5 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-card">
+                  <button type="button" onClick={() => choose(i)} className="press flex w-full items-center gap-3.5 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-card">
                     <Mono text={monogram(i)} />
                     <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-fg">{i.name}</span>
                   </button>

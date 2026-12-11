@@ -69,7 +69,7 @@ export function AuthModal({
       <div
         ref={panel}
         tabIndex={-1}
-        className="am-panel relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-bg px-6 pt-3 text-fg ring-1 ring-fg/[0.08] shadow-[0_-12px_48px_rgba(0,0,0,0.5)] outline-none md:max-w-[400px] md:rounded-[28px] md:px-8 md:pt-8 md:shadow-[0_24px_80px_rgba(0,0,0,0.6)]"
+        className="am-panel relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-[var(--sheet-bg)] px-6 pt-3 text-fg shadow-[var(--sh-float)] outline-none md:max-w-[400px] md:rounded-[28px] md:px-8 md:pt-8"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 28px)" }}
       >
         <span aria-hidden className="mx-auto mb-3 block h-1 w-9 rounded-full bg-surface-elevated md:hidden" />
@@ -86,11 +86,11 @@ export function AuthModal({
           <Wordmark />
         </div>
 
-        <div role="tablist" aria-label="Account" className="relative mt-5 grid h-11 grid-cols-2 rounded-full bg-surface-interactive p-1 text-[14px] font-semibold">
+        <div role="tablist" aria-label="Account" className="relative mt-5 grid h-11 grid-cols-2 rounded-[14px] bg-surface-subtle p-[3px] text-[14px] font-semibold">
           <span
             aria-hidden
-            className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-surface-elevated transition-transform duration-200 ease-out motion-reduce:transition-none"
-            style={{ transform: join ? "translateX(100%)" : "none" }}
+            className="seg-thumb absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[11px] transition-transform duration-300 motion-reduce:transition-none"
+            style={{ transform: join ? "translateX(100%)" : "none", transitionTimingFunction: "var(--ease-ios)" }}
           />
           {(["signin", "join"] as const).map((m) => (
             <button
@@ -99,7 +99,7 @@ export function AuthModal({
               role="tab"
               aria-selected={mode === m}
               onClick={() => onMode(m)}
-              className={`relative z-10 rounded-full transition-colors ${mode === m ? "text-fg" : "text-muted"}`}
+              className={`relative z-10 rounded-[11px] transition-colors ${mode === m ? "text-fg" : "text-muted"}`}
             >
               {m === "signin" ? "Sign in" : "Join"}
             </button>
@@ -107,7 +107,7 @@ export function AuthModal({
         </div>
 
         <div key={mode} className="am-swap mt-6 text-center">
-          <h2 id="am-title" className="text-[22px] font-bold tracking-[-0.015em]">
+          <h2 id="am-title" className="t-title">
             {join ? "Join Anaija" : "Welcome back"}
           </h2>
           <p className="mx-auto mt-1.5 max-w-[32ch] text-[14px] leading-snug text-muted">
@@ -117,7 +117,7 @@ export function AuthModal({
 
         <div className="mt-6 flex min-h-[44px] w-full justify-center" aria-busy={g.busy}>
           <div className="relative w-full">
-            {!g.ready && !g.error && <span aria-hidden className="absolute inset-0 animate-pulse rounded-full bg-surface-interactive" />}
+            {!g.ready && !g.error && <span aria-hidden className="sk-block absolute inset-0 rounded-full" />}
             <div ref={g.btnRef} style={{ colorScheme: "light" }} className={`flex min-h-[44px] w-full justify-center ${g.busy ? "pointer-events-none opacity-50" : ""}`} />
           </div>
         </div>

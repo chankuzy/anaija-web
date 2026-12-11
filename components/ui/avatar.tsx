@@ -3,21 +3,29 @@
 
 import { useState } from "react";
 
+// The photo fades in over the tonal initial, so a slow avatar never pops.
 function AvatarImg({ url, name, size, className }: { url: string; name: string; size: number; className: string }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (failed) return <Initial name={name} size={size} className={className} />;
   return (
-    <img
-      src={url}
-      alt=""
-      width={size}
-      height={size}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className={`rounded-full bg-card object-cover ${className}`}
-      style={{ width: size, height: size }}
-    />
+    <span className="relative inline-block shrink-0 rounded-full bg-card-elevated" style={{ width: size, height: size }}>
+      <img
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+        }}
+        src={url}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className={`rounded-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
+        style={{ width: size, height: size }}
+      />
+    </span>
   );
 }
 

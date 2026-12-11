@@ -15,7 +15,7 @@ export function Frame({ stage, steps = ORDER, title, sub, children, onBack }: { 
     <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-6 md:max-w-[480px]" style={{ paddingTop: "max(env(safe-area-inset-top), 20px)", paddingBottom: "max(env(safe-area-inset-bottom), 24px)" }}>
       <div className="flex h-10 items-center gap-2">
         {onBack && (
-          <button type="button" aria-label="Back" onClick={onBack} className="-ml-2.5 grid size-10 shrink-0 place-items-center rounded-full text-fg transition-colors hover:bg-card">
+          <button type="button" aria-label="Back" onClick={onBack} className="press -ml-2.5 grid size-10 shrink-0 place-items-center rounded-full text-fg transition-colors hover:bg-card">
             <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="m12 4-6 6 6 6" />
             </svg>
@@ -27,14 +27,14 @@ export function Frame({ stage, steps = ORDER, title, sub, children, onBack }: { 
           ))}
         </div>
       </div>
-      <div key={stage} className="sv-rise flex flex-1 flex-col pt-7">
+      <div key={stage} className="rise flex flex-1 flex-col pt-7">
         <p className="text-micro font-semibold uppercase tracking-[0.1em] text-muted">Step {i + 1} of {steps.length}</p>
-        <h1 className="mt-3 text-[30px] font-extrabold leading-[1.1] tracking-tight text-fg">{title}</h1>
-        {sub && <p className="mt-2.5 text-[15px] leading-[1.45] text-muted">{sub}</p>}
+        <h1 className="t-hero mt-3 text-fg">{title}</h1>
+        {sub && <p className="t-body mt-2.5 leading-[1.45] text-muted">{sub}</p>}
         <div className="mt-8 flex flex-1 flex-col">{children}</div>
       </div>
     </div>
   );
 }
 
-export const GHOST = "h-12 w-full rounded-full text-[15px] font-semibold text-muted transition-colors hover:text-fg disabled:opacity-50";
+export const GHOST = "press h-12 w-full rounded-full text-[16px] font-medium text-muted transition-colors hover:text-fg disabled:opacity-50";

@@ -8,7 +8,7 @@ import { useActivity } from "@/lib/activity/activity-context";
 import { useMessagesUnread } from "@/lib/messaging/unread-context";
 
 const BTN =
-  "relative grid size-11 place-items-center text-fg transition-transform active:scale-95 motion-reduce:active:scale-100";
+  "press relative grid size-11 place-items-center text-fg";
 
 // Mobile only: the rail already carries notifications, messages and sign-in on larger screens. Stays pinned like
 // Instagram's top bar, with the same calligraphic wordmark the signed-out feed uses.
@@ -19,7 +19,7 @@ export function HomeHeader({ authed }: { authed: boolean }) {
   const { unseen } = useActivity();
   const { count: chats } = useMessagesUnread();
   return (
-    <header className="sticky top-0 z-20 bg-bg px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="material sticky top-0 z-20 px-3 md:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="flex h-12 items-center justify-between">
         <Link href="/" aria-label="Anaija home" className="inline-flex items-center">
           <Wordmark size={30} />

@@ -19,12 +19,12 @@ export function Lightbox({ url, round = false, onClose }: { url: string; round?:
   }, [onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] grid place-items-center bg-black/90 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="sv-overlay fixed inset-0 z-[60] grid place-items-center bg-black/90 p-4" onClick={onClose}>
       <button
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute right-3 grid size-10 place-items-center rounded-full bg-black/55 text-white"
+        className="press absolute right-3 grid size-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur-xl"
         style={{ top: "calc(12px + env(safe-area-inset-top))" }}
       >
         <Icon name="close" className="size-5" />
@@ -32,7 +32,7 @@ export function Lightbox({ url, round = false, onClose }: { url: string; round?:
       <img
         src={url}
         alt=""
-        className={round ? "aspect-square w-[min(85vw,420px)] rounded-full object-cover" : "max-h-[85dvh] max-w-full object-contain"}
+        className={`zoom-in ${round ? "aspect-square w-[min(85vw,420px)] rounded-full object-cover" : "max-h-[85dvh] max-w-full rounded-2xl object-contain"}`}
         onClick={(e) => e.stopPropagation()}
       />
     </div>

@@ -283,7 +283,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom bar: flat and solid like Instagram, six tabs, all pure white. Filled icon = current tab, the
           Profile tab is your avatar (ringed white while you are on it). */}
       <nav
-        className={`fixed inset-x-0 bottom-0 z-40 ${bare ? "hidden" : "flex"} bg-bg md:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-40 ${bare ? "hidden" : "flex"} material md:hidden`}
         style={{ height: "calc(var(--nav-h) + env(safe-area-inset-bottom))", paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {TABS.map((n) => {
@@ -295,7 +295,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
               href={hrefFor(n)}
               aria-label={n.label}
               aria-current={active ? "page" : undefined}
-              className="relative flex min-w-0 flex-1 items-center justify-center text-fg transition-transform active:scale-90 motion-reduce:active:scale-100"
+              className="press relative flex min-w-0 flex-1 items-center justify-center text-fg"
             >
               {profile ? (
                 <span className={`rounded-full p-[1.5px] ${active ? "ring-2 ring-fg" : "ring-1 ring-fg/25"}`}>
@@ -315,10 +315,11 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
           href={hrefFor(onCommunities ? { ...CREATE, href: "/communities/new" } : CREATE)}
           aria-label={onCommunities ? "New community" : "Create"}
           onClick={onCommunities ? undefined : openCreate}
-          className="fab-in fixed right-4 z-30 grid size-[58px] place-items-center rounded-full text-white ring-1 ring-fg/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-10px_18px_rgba(0,0,0,0.5),0_20px_38px_-10px_rgba(0,0,0,0.95),0_4px_10px_rgba(0,0,0,0.6)] transition-transform duration-150 active:scale-90 md:hidden"
+          className="fab-in fixed right-4 z-30 grid size-[58px] place-items-center rounded-full shadow-[var(--sh-float)] press md:hidden"
           style={{
             bottom: "calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px)",
-            background: "linear-gradient(145deg, #2d2d33 0%, #18181b 55%, #0c0c0e 100%)",
+            background: "var(--c-fg)",
+            color: "var(--c-bg)",
           }}
         >
           <Icon name="plus" weight="strong" className="size-7" />

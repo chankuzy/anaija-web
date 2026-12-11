@@ -17,7 +17,7 @@ function Tile({ kind, onPick, wide = false }: { kind: CreateKind; onPick: (k: Cr
     <button
       type="button"
       onClick={() => onPick(kind)}
-      className={`flex rounded-2xl bg-surface-interactive p-3.5 text-left transition hover:bg-surface-elevated active:scale-[0.98] motion-reduce:active:scale-100 ${
+      className={`flex rounded-2xl bg-surface-interactive press p-3.5 text-left transition-colors hover:bg-surface-elevated ${
         wide ? "col-span-2 items-center gap-3.5" : "flex-col gap-3"
       }`}
     >
@@ -28,7 +28,7 @@ function Tile({ kind, onPick, wide = false }: { kind: CreateKind; onPick: (k: Cr
         <Icon name={m.icon} filled tone={t} className="size-6" />
       </span>
       <span className="min-w-0">
-        <span className="block text-[15px] font-bold text-fg">{m.title}</span>
+        <span className="block text-[16px] font-semibold tracking-[-0.014em] text-fg">{m.title}</span>
         <span className="mt-0.5 line-clamp-2 block text-supporting leading-[1.35] text-muted">{m.sub}</span>
       </span>
     </button>
@@ -59,11 +59,11 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Create">
       <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/60" />
       <div
-        className="sv-rise no-scrollbar relative max-h-[90dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[30px] bg-[var(--sheet-bg)] px-4 pt-3 md:rounded-[30px] md:pt-6"
+        className="sheet-up no-scrollbar relative max-h-[90dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[30px] bg-[var(--sheet-bg)] px-4 pt-3 md:rounded-[30px] md:pt-6"
         style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}
       >
         <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-fg/20 md:hidden" />
-        <p className="px-1 text-[22px] font-extrabold tracking-tight text-fg">Create</p>
+        <p className="t-title px-1 text-fg">Create</p>
 
         <Label>Share</Label>
         <div className="grid grid-cols-2 gap-2">

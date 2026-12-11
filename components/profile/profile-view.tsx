@@ -122,11 +122,11 @@ export function ProfileSkeleton() {
   return (
     <div className="mx-auto w-full max-w-[935px] overflow-x-clip" aria-hidden="true">
       <div className="flex items-start gap-4 px-4 pb-4 pt-24 md:gap-8 md:px-6 md:pt-8">
-        <div className="size-[98px] shrink-0 animate-pulse rounded-full bg-card-elevated md:order-first md:size-[160px]" />
+        <div className="sk-block size-[98px] shrink-0 rounded-full md:order-first md:size-[160px]" />
         <div className="order-first flex-1 space-y-3 md:order-none">
-          <div className="h-6 w-44 max-w-full animate-pulse rounded bg-card/70" />
-          <div className="h-4 w-28 animate-pulse rounded bg-card/70" />
-          <div className="h-10 w-56 max-w-full animate-pulse rounded bg-card/70" />
+          <div className="sk-block h-6 w-44 max-w-full rounded-full" />
+          <div className="sk-block h-4 w-28 rounded-full" />
+          <div className="sk-block h-10 w-56 max-w-full rounded-full" />
         </div>
       </div>
       <div className="mt-4">
@@ -142,7 +142,7 @@ function GlassBtn({ label, onClick, children }: { label: string; onClick: () => 
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-10 place-items-center rounded-full bg-black/45 text-white transition active:scale-92"
+      className="press grid size-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl"
     >
       {children}
     </button>
@@ -155,7 +155,7 @@ function RoundBtn({ label, onClick, children }: { label: string; onClick: () => 
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-11 place-items-center rounded-full bg-surface-interactive text-fg transition hover:bg-surface-elevated active:scale-92"
+      className="press grid size-11 place-items-center rounded-full bg-surface-interactive text-fg transition-colors hover:bg-surface-elevated"
     >
       {children}
     </button>
@@ -232,7 +232,7 @@ function AvatarBlock({
 function NameRow({ profile, className }: { profile: UserProfile; className: string }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <h1 className={`truncate font-extrabold tracking-tight ${className}`}>{profile.name ?? profile.username}</h1>
+      <h1 className={`truncate font-bold tracking-[-0.024em] ${className}`}>{profile.name ?? profile.username}</h1>
       {profile.campus_verified && <Icon name="verifiedCheck" filled className="size-[19.4px] shrink-0 text-brand" />}
     </div>
   );
@@ -573,7 +573,7 @@ export function ProfileView({ username }: { username: string }) {
         {tab === "updates" ? (
           <div className="w-full max-w-[11cm] px-4 md:px-0 [&_[aria-roledescription=carousel]]:!aspect-[4/5]">
             {curItems.map((p, i) => (
-              <div key={p.id} className="border-b border-fg/[0.06] pt-4 last:border-none">
+              <div key={p.id} className="pt-4">
                 <HomePost post={p} index={i} active={false} onVisible={noopVisible} patch={src.patch} onRemove={src.remove} flush />
               </div>
             ))}
@@ -746,7 +746,7 @@ export function ProfileView({ username }: { username: string }) {
         </div>
       </div>
 
-      <div className="pt-0.5 md:px-6 md:pt-4">{body}</div>
+      <div key={tab} className="rise pt-0.5 md:px-6 md:pt-4">{body}</div>
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center">
@@ -776,7 +776,7 @@ export function ProfileView({ username }: { username: string }) {
 
 function TabMessage({ title, sub, action }: { title: string; sub?: string; action?: { label: string; onClick: () => void } }) {
   return (
-    <div className="grid place-items-center px-6 py-20 text-center">
+    <div className="rise grid place-items-center px-6 py-20 text-center">
       <div>
         <p className="text-[15px] font-bold text-fg">{title}</p>
         {sub && <p className="mt-1 text-secondary text-muted">{sub}</p>}

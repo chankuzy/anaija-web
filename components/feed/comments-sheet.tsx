@@ -148,7 +148,7 @@ function Row({
               value={editing.text}
               disabled={editing.busy}
               onChange={(e) => editing.onText(e.target.value)}
-              className="w-full resize-none rounded-2xl bg-surface-interactive px-3.5 py-2.5 text-body text-fg outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60"
+              className="w-full resize-none rounded-2xl bg-surface-interactive px-3.5 py-2.5 text-[16px] text-fg outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-60"
             />
             <div className="mt-1.5 flex items-center gap-4">
               <button type="button" disabled={editing.busy || !editing.text.trim()} onClick={editing.onSave} className="text-supporting font-extrabold text-brand-ink disabled:opacity-50">
@@ -664,9 +664,10 @@ export function CommentsSheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={noun}>
       <button type="button" aria-label={`Close ${noun.toLowerCase()}`} onClick={onClose} className="absolute inset-0 cursor-default bg-black/50" />
-      <div className="glass relative flex h-[75dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-sheet md:rounded-sheet">
-        <div className="flex items-center justify-center gap-2 px-4 py-3.5">
-          <span className="text-[15px] font-bold tracking-tight text-fg">{noun}</span>
+      <div className="glass sheet-up relative flex h-[75dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-sheet md:rounded-sheet">
+        <span className="mx-auto mt-2 block h-1 w-9 shrink-0 rounded-full bg-fg/20 md:hidden" />
+        <div className="flex items-center justify-center gap-2 px-4 py-3">
+          <span className="t-head text-fg">{noun}</span>
           <span className="rounded-[10px] bg-fg/8 px-2 py-0.5 text-xs font-bold text-fg/70">{count}</span>
           <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 grid size-9 place-items-center text-fg/60 hit-area">
             <Icon name="close" className="size-[18px]" />
@@ -844,14 +845,14 @@ export function CommentsSheet({
                 }
               }}
               placeholder={replyTo ? `Reply to @${replyTo.username}...` : isQ ? "Write an answer..." : "Add a comment..."}
-              className="max-h-28 min-h-[40px] flex-1 resize-none rounded-full bg-surface-interactive px-4 py-2.5 text-sm font-medium text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="max-h-28 min-h-[40px] flex-1 resize-none rounded-full bg-surface-interactive px-4 py-2.5 text-[16px] font-normal text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60"
             />
             <button
               type="button"
               aria-label="Send"
               disabled={!text.trim() || reading}
               onClick={() => void submit()}
-              className="grid size-[38px] shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition disabled:bg-surface-interactive disabled:text-fg/25"
+              className="press grid size-[38px] shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition-colors disabled:bg-surface-interactive disabled:text-fg/25"
             >
               <Icon name="send" filled className="size-4" />
             </button>

@@ -41,7 +41,7 @@ export function Quick({
       disabled={busy}
       onClick={onClick}
       aria-busy={busy}
-      className={`flex flex-col items-center gap-2 text-fg transition-transform duration-150 active:scale-90 ${className}`}
+      className={`press flex flex-col items-center gap-2 text-fg ${className}`}
     >
       <span className="grid size-14 place-items-center rounded-full bg-surface-interactive transition-colors hover:bg-surface-elevated">
         {busy ? <Spinner /> : (glyph ?? (icon && <Icon name={icon} row={!active} className={`size-[22px] ${active ? "text-brand" : ""}`} />))}
@@ -61,7 +61,7 @@ function Person({ t, selected, sent, onToggle }: { t: ShareTarget; selected: boo
       disabled={sent}
       onClick={onToggle}
       aria-pressed={selected}
-      className={`${TRAY_ITEM} flex flex-col items-center gap-1.5 transition-transform active:scale-95 ${sent ? "opacity-60" : ""}`}
+      className={`${TRAY_ITEM} press flex flex-col items-center gap-1.5 ${sent ? "opacity-60" : ""}`}
     >
       <span className="relative">
         <span
@@ -86,7 +86,7 @@ function Person({ t, selected, sent, onToggle }: { t: ShareTarget; selected: boo
 
 function SearchCircle({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label="Search people" className={`${TRAY_ITEM} flex flex-col items-center gap-1.5 transition-transform active:scale-95`}>
+    <button type="button" onClick={onClick} aria-label="Search people" className={`${TRAY_ITEM} press flex flex-col items-center gap-1.5`}>
       <span className="grid size-16 place-items-center rounded-full bg-surface-interactive">
         <Icon name="search" className="size-6 text-fg" />
       </span>
@@ -330,7 +330,7 @@ export function ShareSheet({
       >
         <div {...handle} className="relative flex h-12 shrink-0 touch-none items-center justify-center">
           <span className="absolute top-2 h-1 w-9 rounded-full bg-fg/20 md:hidden" />
-          <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg md:mt-0">Share</h2>
+          <h2 className="mt-1.5 t-head text-fg md:mt-0">Share</h2>
           <button
             type="button"
             aria-label="Close"
@@ -405,7 +405,7 @@ export function ShareSheet({
                 type="button"
                 onClick={sendSelected}
                 tabIndex={count > 0 ? 0 : -1}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-bold text-brand-fg transition hover:bg-brand-hover active:scale-[0.98]"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-brand-fg press hover:bg-brand-hover"
               >
                 <Icon name="shareArrow" weight="strong" className="size-[18px]" />
                 {count > 1 ? `Send to ${count} people` : "Send"}
@@ -414,7 +414,7 @@ export function ShareSheet({
           </div>
         </div>
 
-        <div className="mx-4 shrink-0 border-t border-fg/[0.08]" />
+        <div className="mx-4 h-2 shrink-0" />
 
         {/* Row 2: outside Anaija and quick actions. */}
         <section className="no-scrollbar flex shrink-0 snap-x gap-1 overflow-x-auto overscroll-x-contain px-3 pb-5 pt-4">

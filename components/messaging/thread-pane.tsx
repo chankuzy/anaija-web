@@ -502,7 +502,7 @@ function Bubble({
             {showText && jumboN === 0 && (
               <div
                 onClick={m.status === "failed" ? onRetry : undefined}
-                className={`whitespace-pre-wrap break-words ${bubbleCorners(mine, firstInBlock && !mediaWithCaption && !m.shared_post, lastInBlock)} px-3.5 py-2 text-[15px] font-medium leading-[1.4] transition-opacity ${
+                className={`whitespace-pre-wrap break-words ${bubbleCorners(mine, firstInBlock && !mediaWithCaption && !m.shared_post, lastInBlock)} px-3.5 py-2 text-[16px] font-normal leading-[1.35] tracking-[-0.011em] transition-opacity ${
                   mine ? "bubble-sent" : "bg-card-elevated text-fg"
                 } ${m.is_deleted ? "italic opacity-60" : ""} ${
                   m.status === "sending" ? "opacity-70" : ""
@@ -1164,7 +1164,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
     <div className="relative flex h-full min-h-0">
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
         {!embedded && (
-        <header className="flex items-center gap-3 px-3 py-2.5">
+        <header className="material relative z-10 flex items-center gap-3 px-3 py-2.5">
           <Link
             href="/messages"
             aria-label="Back"
@@ -1184,7 +1184,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                 {online && <OnlineDot size={11} className="absolute bottom-[1px] right-[1px]" />}
               </span>
               <div className="min-w-0 cursor-pointer" onClick={openHeader}>
-                <p className="truncate text-[15px] font-bold text-fg">{name}</p>
+                <p className="truncate text-[16px] font-semibold tracking-[-0.014em] text-fg">{name}</p>
                 {typing.typing ? (
                   <p className="truncate text-supporting font-semibold text-brand">{typingLabel(typing.names, !community && conv.type !== "group")}</p>
                 ) : community ? (
@@ -1480,7 +1480,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
               onCancel={() => voiceRecorder.discard()}
             />
           ) : (
-            <div className="flex items-end gap-1 rounded-[26px] bg-surface-subtle p-1.5 pl-1.5">
+            <div className="flex items-end gap-1 rounded-[24px] bg-surface-subtle p-1.5 pl-1.5 transition-colors duration-200 focus-within:bg-surface-interactive">
               {!editingMessage && (
                 <>
                   <button
@@ -1528,7 +1528,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                     void submit();
                   }
                 }}
-                className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-[1.35] text-fg outline-none placeholder:text-muted"
+                className="max-h-32 min-h-[38px] flex-1 resize-none bg-transparent py-2 text-[16px] leading-[1.35] tracking-[-0.011em] text-fg outline-none placeholder:text-muted"
               />
 
               {text.trim().length > 0 || editingMessage || attachments.length > 0 ? (
@@ -1539,7 +1539,7 @@ export function ThreadPane({ conversationId, embedded = false, communityDetail =
                   // Pressing Send must not pull focus off the textarea, or the mobile keyboard closes.
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => void submit()}
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition active:scale-95 disabled:bg-surface-interactive disabled:text-muted/50"
+                  className="press grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition-colors disabled:bg-surface-interactive disabled:text-muted/50"
                 >
                   <Icon name={editingMessage ? "check" : "send"} filled className="size-[22px]" />
                 </button>

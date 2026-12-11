@@ -70,7 +70,7 @@ function Row({ c, active, ring, myId }: { c: Conversation; active: boolean; ring
   return (
     <Link
       href={`/messages/${c.id}`}
-      className={`mx-2 flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors ${active ? "bg-fg/8" : "hover:bg-fg/5 active:bg-fg/8"}`}
+      className={`press mx-2 flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors ${active ? "bg-fg/8" : "hover:bg-fg/5 active:bg-fg/8"}`}
     >
       <span className="relative shrink-0">
         <RingAvatar url={convAvatar(c)} name={convName(c)} size={52} ring={ring} />
@@ -101,10 +101,10 @@ function Row({ c, active, ring, myId }: { c: Conversation; active: boolean; ring
 function RowSkeleton() {
   return (
     <div className="mx-2 flex items-center gap-3 px-2.5 py-2" aria-hidden="true">
-      <span className="size-[52px] shrink-0 animate-pulse rounded-full bg-card" />
+      <span className="sk-block size-[52px] shrink-0 rounded-full" />
       <span className="flex-1 space-y-2">
-        <span className="block h-3.5 w-28 animate-pulse rounded-full bg-card" />
-        <span className="block h-3 w-44 animate-pulse rounded-full bg-card/70" />
+        <span className="sk-block block h-3.5 w-28 rounded-full" />
+        <span className="sk-block block h-3 w-44 rounded-full" />
       </span>
     </div>
   );
@@ -147,14 +147,14 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
           </div>
         ) : (
           <>
-            <h1 className="mb-3 text-[26px] font-extrabold leading-none tracking-tight text-fg">Messages</h1>
-            <label className="flex h-10 items-center gap-2.5 rounded-full bg-surface-subtle px-3.5 text-muted transition-colors focus-within:bg-surface-interactive">
+            <h1 className="t-hero mb-3 text-fg">Messages</h1>
+            <label className="flex h-10 items-center gap-2.5 rounded-[12px] bg-surface-subtle px-3.5 text-muted transition-colors focus-within:bg-surface-interactive">
               <Icon name="search" className="size-[17px] shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search"
-                className="min-w-0 flex-1 bg-transparent text-[14.5px] text-fg outline-none placeholder:text-muted"
+                className="min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-muted"
               />
               {query && (
                 <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="grid size-6 place-items-center rounded-full hover:bg-fg/10">
@@ -168,7 +168,7 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!query && !showReq && (
-          <div className="mb-1 border-b border-fg/5 pb-3 pt-1">
+          <div className="mb-1 pb-3 pt-1">
             <StoriesTray groups={groups} me={me} size={58} onOpen={(g, i) => setViewer({ groups: g, start: i })} />
           </div>
         )}
@@ -189,7 +189,7 @@ export function InboxPane({ activeId }: { activeId: number | null }) {
           <button
             type="button"
             onClick={() => setShowReq(true)}
-            className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-fg/5 active:bg-fg/8"
+            className="press mx-2 mt-1 flex w-[calc(100%-1rem)] items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-fg/5 active:bg-fg/8"
           >
             <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-brand/12 text-brand">
               <Icon name="user" filled className="size-[22px]" />

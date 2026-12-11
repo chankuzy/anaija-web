@@ -87,8 +87,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3.5 py-2 text-secondary ${
-        on ? "bg-brand font-extrabold text-brand-fg" : "bg-surface-interactive font-bold text-fg"
+      className={`press rounded-full px-3.5 py-2 text-secondary transition-colors ${
+        on ? "bg-brand font-semibold text-brand-fg" : "bg-surface-interactive font-medium text-fg"
       }`}
     >
       {children}
@@ -294,31 +294,31 @@ export function CreateView({
 
   return (
     <div className="mx-auto w-full max-w-[640px] pb-4">
-      <header className="sticky top-0 z-20 bg-bg px-4 pb-2" style={{ paddingTop: embedded ? 10 : "calc(10px + env(safe-area-inset-top))" }}>
+      <header className="material sticky top-0 z-20 px-4 pb-2" style={{ paddingTop: embedded ? 10 : "calc(10px + env(safe-area-inset-top))" }}>
         <div className="flex items-center gap-2 py-1.5">
           <button
             type="button"
             aria-label="Back"
             disabled={busy}
             onClick={() => (embedded ? embedded.onClose() : window.history.length > 1 ? router.back() : router.replace("/"))}
-            className="grid size-10 place-items-center rounded-full text-fg disabled:opacity-50"
+            className="press grid size-10 place-items-center rounded-full text-fg disabled:opacity-50"
           >
             <Icon name="back" className="size-5" />
           </button>
-          <h1 className="flex-1 text-[22px] font-extrabold tracking-tight text-fg">{embedded ? "New listing" : "Create"}</h1>
+          <h1 className="t-title flex-1 text-fg">{embedded ? "New listing" : "Create"}</h1>
         </div>
         {embedded ? (
           <div className="mt-1">{embedded.switcher(busy)}</div>
         ) : (
-        <div className="mt-1 flex gap-0.5 rounded-full bg-surface-subtle p-[3px]">
+        <div className="mt-1 flex gap-0.5 rounded-[12px] bg-surface-subtle p-[3px]">
           {KINDS.map((k) => (
             <button
               key={k.id}
               type="button"
               disabled={busy}
               onClick={() => setKind(k.id)}
-              className={`h-[38px] flex-1 rounded-full text-body ${
-                k.id === kind ? "bg-brand font-extrabold text-brand-fg" : "font-bold text-fg/60"
+              className={`h-8 flex-1 rounded-[9px] text-[13px] transition-colors duration-200 ${
+                k.id === kind ? "seg-thumb font-semibold text-fg" : "font-medium text-muted"
               }`}
             >
               {k.label}
@@ -390,7 +390,7 @@ export function CreateView({
         {items.length === 0 && <p className="mt-2 text-xs text-muted">{SINGLE_MEDIA_MSG} Videos up to {MAX_VIDEO_SECONDS / 60} min.</p>}
 
         <textarea
-          className="mt-5 min-h-[104px] w-full resize-none bg-transparent text-[15px] leading-[1.35] text-fg outline-none placeholder:text-muted"
+          className="mt-5 min-h-[104px] w-full resize-none bg-transparent text-[16px] leading-[1.4] tracking-[-0.011em] text-fg outline-none placeholder:text-muted"
           placeholder={isListing ? "Describe what you're selling…" : "Add a description…"}
           maxLength={500}
           value={caption}
@@ -502,7 +502,7 @@ export function CreateView({
       </div>
 
       <div
-        className="sticky z-30 mt-8 bg-bg/95 px-4 py-3.5"
+        className="material sticky z-30 mt-8 px-4 py-3.5"
         style={{ bottom: embedded ? 0 : "calc(var(--nav-h) + env(safe-area-inset-bottom))" }}
       >
         {busy && stage === "uploading" && (
@@ -514,7 +514,7 @@ export function CreateView({
           type="button"
           disabled={!ready || busy}
           onClick={() => void publish()}
-          className="h-[52px] w-full rounded-full bg-brand text-[15px] font-extrabold text-brand-fg disabled:opacity-50"
+          className="press h-[52px] w-full rounded-full bg-brand text-[16px] font-semibold text-brand-fg disabled:opacity-40"
         >
           {stageLabel ?? cta}
         </button>

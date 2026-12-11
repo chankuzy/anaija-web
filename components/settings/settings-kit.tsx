@@ -126,7 +126,7 @@ export function SettingsPage({
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="grid size-11 place-items-center rounded-full bg-surface-interactive text-fg transition hover:bg-surface-elevated"
+            className="press grid size-11 place-items-center rounded-full bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive"
           >
             <Icon name="back" className="size-6" />
           </button>
@@ -134,12 +134,12 @@ export function SettingsPage({
           <Link
             href={backHref}
             aria-label="Back"
-            className="grid size-11 place-items-center rounded-full bg-surface-interactive text-fg transition hover:bg-surface-elevated"
+            className="press grid size-11 place-items-center rounded-full bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive"
           >
             <Icon name="back" className="size-6" />
           </Link>
         )}
-        <h1 className="min-w-0 flex-1 truncate text-[20px] font-extrabold tracking-tight text-fg">{title}</h1>
+        <h1 className="t-title min-w-0 flex-1 truncate text-fg">{title}</h1>
         {action}
       </header>
       {children}
@@ -148,11 +148,11 @@ export function SettingsPage({
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="px-1.5 pb-2.5 pt-2 text-micro font-bold uppercase tracking-[0.12em] text-muted">{children}</p>;
+  return <p className="px-1.5 pb-2 pt-2 text-[13px] font-normal uppercase tracking-[0.02em] text-muted">{children}</p>;
 }
 
 export function Group({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-[20px] bg-surface-subtle">{children}</div>;
+  return <div className="ios-card overflow-hidden">{children}</div>;
 }
 
 export function Footnote({ children }: { children: ReactNode }) {
@@ -185,7 +185,7 @@ export function Tile({
         tone={danger ? undefined : (tone ?? ICON_TONE[icon] ?? "steel")}
         className={`size-6 shrink-0 ${danger ? "text-danger" : "text-fg/75"}`}
       />
-      <span className={`min-w-0 flex-1 truncate text-[15px] font-semibold ${danger ? "text-danger" : "text-fg"}`}>{label}</span>
+      <span className={`min-w-0 flex-1 truncate text-[16px] font-normal tracking-[-0.011em] ${danger ? "text-danger" : "text-fg"}`}>{label}</span>
       {trailing ? <span className="shrink-0 truncate text-secondary text-muted">{trailing}</span> : null}
       {!danger && <Icon name="chevronRight" className="size-5 shrink-0 text-muted" />}
     </>
@@ -219,7 +219,7 @@ export function Toggle({
   return (
     <div className={`flex items-center gap-3.5 px-4 py-3 ${disabled ? "opacity-50" : ""}`}>
       <Icon name={icon} tone={tone ?? ICON_TONE[icon] ?? "steel"} className="size-6 shrink-0 text-fg/75" />
-      <span className="min-w-0 flex-1 text-[15px] font-semibold text-fg">{label}</span>
+      <span className="min-w-0 flex-1 text-[16px] font-normal tracking-[-0.011em] text-fg">{label}</span>
       <button
         type="button"
         role="switch"
@@ -227,9 +227,11 @@ export function Toggle({
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!value)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${value ? "bg-brand" : "bg-surface-elevated"}`}
+        className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-300 ${value ? "bg-success" : "bg-surface-elevated"}`}
       >
-        <span className={`absolute top-0.5 size-6 rounded-full transition-all ${value ? "left-[22px] bg-brand-fg" : "left-0.5 bg-fg/70"}`} />
+        <span
+          className={`absolute left-[2px] top-[2px] size-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)] ${value ? "translate-x-[20px]" : ""}`}
+        />
       </button>
     </div>
   );

@@ -77,7 +77,7 @@ export function CommunityChat({ slug }: { slug: string }) {
   return (
     <div className={frame} style={shell}>
       <header
-        className="flex shrink-0 items-center gap-3 px-3 pb-2.5 pt-2.5"
+        className="material relative z-10 flex shrink-0 items-center gap-3 px-3 pb-2.5 pt-2.5"
         style={{ paddingTop: "max(10px, env(safe-area-inset-top))" }}
       >
         <Link
@@ -91,7 +91,7 @@ export function CommunityChat({ slug }: { slug: string }) {
           <Link href={`/c/${slug}`} className="flex min-w-0 items-center gap-3">
             <Avatar url={c.avatar} name={c.name} size={36} />
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-bold text-fg">{c.name}</span>
+              <span className="block truncate text-[16px] font-semibold tracking-[-0.014em] text-fg">{c.name}</span>
               <span className="block truncate text-supporting text-muted">
                 {room.typing ? typingLabel(room.names, false) : `${c.members_count} ${c.members_count === 1 ? "member" : "members"}`}
               </span>

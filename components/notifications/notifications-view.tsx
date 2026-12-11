@@ -161,7 +161,7 @@ function Covers({ id, count, onOpen }: { id: number; count: number; onOpen: (pos
               </button>
             );
           })
-        : Array.from({ length: Math.min(count, 8) }, (_, i) => <span key={i} className="size-16 shrink-0 animate-pulse rounded-2xl bg-card" />)}
+        : Array.from({ length: Math.min(count, 8) }, (_, i) => <span key={i} className="sk-block size-16 shrink-0 rounded-2xl" />)}
     </div>
   );
 }
@@ -421,7 +421,7 @@ export function NotificationsView({ onClose }: { onClose: () => void }) {
     body = <ActivitySkeleton />;
   } else if (list.data?.error && items.length === 0) {
     body = (
-      <div className="py-24 text-center">
+      <div className="rise py-24 text-center">
         <p className="text-[15px] font-bold text-fg">Couldn&apos;t load activity</p>
         <button type="button" onClick={list.reload} className="mt-4 h-10 rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg">
           Try again
@@ -430,7 +430,7 @@ export function NotificationsView({ onClose }: { onClose: () => void }) {
     );
   } else if (items.length === 0) {
     body = (
-      <div className="py-24 text-center">
+      <div className="rise py-24 text-center">
         <p className="text-[15px] font-bold text-fg">No activity yet</p>
         <p className="mt-1 text-secondary text-muted">
           {filter === "spaces" ? "Updates from your Course Desks and communities will show here" : "Likes, comments and follows will show here"}
@@ -468,12 +468,12 @@ export function NotificationsView({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="shrink-0 px-3 pb-2" style={{ paddingTop: "calc(14px + env(safe-area-inset-top))" }}>
+      <header className="material shrink-0 px-3 pb-2" style={{ paddingTop: "calc(14px + env(safe-area-inset-top))" }}>
         <div className="flex items-center gap-1 py-1.5">
           <button type="button" aria-label="Back" onClick={onClose} className="grid size-10 place-items-center rounded-full text-fg hover:bg-fg/8 md:hidden">
             <Icon name="back" className="size-6" />
           </button>
-          <h1 className="flex-1 px-1 text-[24px] font-extrabold tracking-tight text-fg">Activity</h1>
+          <h1 className="t-hero flex-1 px-1 !text-[30px] text-fg">Activity</h1>
           {unread > 0 && (
             <button type="button" onClick={() => void markAll()} className="h-9 rounded-full px-3 text-secondary font-semibold text-muted hover:bg-fg/8 hover:text-fg">
               Mark all read
@@ -494,7 +494,7 @@ export function NotificationsView({ onClose }: { onClose: () => void }) {
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`h-9 shrink-0 rounded-full px-4 text-secondary font-bold ${
+              className={`press h-9 shrink-0 rounded-full px-4 text-secondary font-semibold ${
                 f.id === filter ? "bg-brand text-brand-fg" : "bg-surface-interactive text-fg"
               }`}
             >
@@ -504,7 +504,7 @@ export function NotificationsView({ onClose }: { onClose: () => void }) {
         </div>
         {/* Silent background reconcile: a hairline, never a spinner over the list. */}
         <div className={`mt-1.5 h-[2px] overflow-hidden rounded transition-opacity duration-300 ${list.refreshing ? "opacity-100" : "opacity-0"}`}>
-          <div className="h-full w-1/3 animate-pulse rounded bg-fg/50" />
+          <div className="ind-run h-full w-1/3 rounded bg-brand" />
         </div>
       </header>
 

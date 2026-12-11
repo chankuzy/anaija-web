@@ -84,7 +84,7 @@ export function PostPage({ id, initial }: { id: string; initial?: Post | null })
         type="button"
         aria-label="Back"
         onClick={() => (window.history.length > 1 ? router.back() : router.replace("/"))}
-        className="absolute left-3 z-10 grid size-10 place-items-center rounded-full bg-black/55 text-white"
+        className="press absolute left-3 z-10 grid size-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl"
         style={{ top: "calc(12px + env(safe-area-inset-top))" }}
       >
         <Icon name="back" className="size-5" />
@@ -97,7 +97,7 @@ function Msg({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="grid h-dvh place-items-center px-6 text-center">
       <div>
-        <p className="text-[17px] font-bold text-fg">{title}</p>
+        <p className="t-head text-fg">{title}</p>
         {sub && <p className="mt-1.5 text-secondary text-fg/60">{sub}</p>}
       </div>
     </div>
