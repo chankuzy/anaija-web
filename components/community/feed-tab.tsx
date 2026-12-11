@@ -249,7 +249,7 @@ export function FeedTab({ c, onOpenSessions }: { c: CommunityDetail; onOpenSessi
   return (
     <div className="-mx-3 md:mx-0">
       {canShare && (
-        <div className="mx-3 rounded-2xl border border-line bg-surface-subtle p-3 md:mx-0">
+        <div className="ios-card mx-3 p-3 md:mx-0">
           <button type="button" onClick={() => setShare(true)} className="flex w-full items-center gap-3 text-left">
             <Avatar url={user ? mediaUrl(user.avatar) : null} name={user?.name ?? user?.username} size={36} />
             <span className="min-w-0 flex-1 truncate text-body text-muted">Share something with {c.name}</span>
@@ -258,7 +258,7 @@ export function FeedTab({ c, onOpenSessions }: { c: CommunityDetail; onOpenSessi
           {quick.length > 0 && (
             <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
               {quick.map((k) => (
-                <button key={k} type="button" onClick={() => router.push(publishHref(c, k))} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface-interactive px-3.5 text-secondary font-bold text-fg transition-colors hover:bg-surface-elevated">
+                <button key={k} type="button" onClick={() => router.push(publishHref(c, k))} className="press inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface-interactive px-3.5 text-secondary font-bold text-fg transition-colors hover:bg-surface-elevated">
                   <Icon name={KIND_META[k].icon} className="size-4" />
                   {KIND_META[k].title}
                 </button>
@@ -269,7 +269,7 @@ export function FeedTab({ c, onOpenSessions }: { c: CommunityDetail; onOpenSessi
       )}
 
       {live.length > 0 && (
-        <button type="button" onClick={onOpenSessions} className="mx-3 mt-3 flex w-[calc(100%-24px)] items-center gap-3 rounded-2xl border border-line bg-surface-subtle px-4 py-3 text-left text-fg md:mx-0 md:w-full">
+        <button type="button" onClick={onOpenSessions} className="press-card ios-card mx-3 mt-3 flex w-[calc(100%-24px)] items-center gap-3 px-4 py-3 text-left text-fg md:mx-0 md:w-full">
           <span className="grid size-8 place-items-center rounded-full bg-brand text-brand-fg"><Icon name="eyeClosed" filled className="size-[18px]" /></span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-bold">{live[0].title}</span>

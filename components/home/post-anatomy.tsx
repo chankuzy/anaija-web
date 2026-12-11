@@ -16,10 +16,10 @@ import { useStoryRing } from "@/lib/stories/use-story-ring";
 import { CaptionText, withHashtags } from "./caption-text";
 
 const BTN =
-  "relative inline-flex h-10 min-w-9 items-center justify-center gap-1.5 rounded-pill px-1.5 text-fg transition-[background-color,transform] duration-150 hover:bg-fg/6 active:scale-[0.82] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
+  "press relative inline-flex h-10 min-w-9 items-center justify-center gap-1.5 rounded-pill px-1.5 text-fg transition-[background-color,transform] duration-200 hover:bg-fg/6 active:!scale-[0.86] motion-reduce:transition-none motion-reduce:active:!scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
 const ACT = "size-[26px]"; // action icons (like, comment, share, save)
 const PILL =
-  "inline-flex h-9 items-center gap-1.5 rounded-pill px-3.5 text-secondary font-semibold transition-[background-color,transform] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-brand/80";
+  "press inline-flex h-9 items-center gap-1.5 rounded-pill px-4 text-secondary font-semibold transition-[background-color,transform] duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-brand/80";
 
 // Header: avatar, the username alone on the first line, and a quiet second line (attached sound, else why you are
 // seeing the post, else the location) with the time at its end. Follow is a calm pill; yellow is kept for state
@@ -77,7 +77,7 @@ export function PostHeader({
         <StoryRingAvatar url={a?.avatar} name={a?.name ?? a?.username} size={38} ring={ring} />
       </ProfileHoverCard>
       <span className="min-w-0">
-        <span className="block truncate text-body font-semibold leading-[1.25] tracking-tight text-fg">
+        <span className="block truncate text-[15px] font-semibold leading-[1.25] tracking-[-0.014em] text-fg">
           {a?.username ?? a?.name ?? "Anaija"}
         </span>
         {sub}
@@ -97,7 +97,7 @@ export function PostHeader({
         <button
           type="button"
           onClick={() => void onFollow()}
-          className="hit-area relative h-7 rounded-pill bg-fg/8 px-3.5 text-secondary font-semibold text-fg transition-[background-color,transform] duration-150 hover:bg-fg/14 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="press hit-area relative h-8 rounded-pill bg-brand/15 px-4 text-secondary font-semibold text-brand-ink transition-[background-color,transform] duration-200 hover:bg-brand/25 motion-reduce:transition-none"
         >
           Follow
         </button>
@@ -227,7 +227,7 @@ export function PostCaption({ post }: { post: Post }) {
   if (!text) return null;
   const long = text.length > 120 || text.includes("\n");
   return (
-    <div className="mt-1 text-body leading-[1.45] text-fg/90">
+    <div className="mt-1.5 text-[15px] leading-[1.45] tracking-[-0.006em] text-fg/90">
       <p className={`selectable ${open ? "whitespace-pre-wrap" : "line-clamp-2"}`}>
         {post.author?.username && <span className="mr-1.5 font-semibold text-fg">{post.author.username}</span>}
         <CaptionText text={text} />

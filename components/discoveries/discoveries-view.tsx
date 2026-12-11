@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { OfficialMark } from "@/components/community/kit";
 import { Avatar } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Sk } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { DiscoveredCommunity, DiscoveredPerson } from "@/lib/api/discoveries";
 import type { MatchReason, Opportunity } from "@/lib/api/opportunities";
@@ -13,6 +15,7 @@ import { openAuth } from "@/lib/auth/auth-modal";
 import { useDiscoveries } from "@/lib/discoveries/use-discoveries";
 
 const act = (id: number, action: string) => api.post<{ ok: boolean }>(`users/opportunity-action/${id}`, { action });
+const stag = (i: number) => ({ "--i": Math.min(i, 8) }) as React.CSSProperties;
 
 // Only http(s) links are ever rendered as links: provenance data is not trusted to be a safe URL.
 function safeUrl(u: string | null | undefined): string | null {
@@ -35,12 +38,14 @@ function closes(o: Opportunity): string | null {
   return `Closes ${d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
+const KICKER = "t-cap uppercase tracking-[0.08em] text-muted";
+
 function Reasons({ reasons }: { reasons: MatchReason[] }) {
   if (!reasons.length) return null;
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5">
       {reasons.map((r) => (
-        <li key={r.code} className="rounded-full bg-surface-interactive px-2.5 py-1 text-supporting font-semibold text-fg">
+        <li key={r.code} className="rounded-full bg-brand/12 px-3 py-1 text-supporting font-medium text-brand-ink">
           {r.label}
         </li>
       ))}
@@ -48,9 +53,22 @@ function Reasons({ reasons }: { reasons: MatchReason[] }) {
   );
 }
 
+function DismissBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label="Not interested"
+      onClick={onClick}
+      className="press -mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-fg/8 hover:text-fg"
+    >
+      <Icon name="close" className="size-4" />
+    </button>
+  );
+}
+
 function OpportunityCard({
-  o, onSave, onDismiss,
-}: { o: Opportunity; onSave: (o: Opportunity) => void; onDismiss: (o: Opportunity) => void }) {
+  o, onSave, onDismiss, i,
+}: { o: Opportunity; onSave: (o: Opportunity) => void; onDismiss: (o: Opportunity) => void; i: number }) {
   const [open, setOpen] = useState(false);
   const [contact, setContact] = useState(false);
   const verified = o.verification === "verified";
@@ -60,47 +78,40 @@ function OpportunityCard({
   const where = [o.location_mode ? kindLabel(o.location_mode) : null, o.location_text].filter(Boolean).join(" · ");
 
   return (
-    <article className="rounded-2xl bg-surface-subtle p-4">
+    <article className="ios-card rise p-[18px]" style={stag(i)}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-micro font-bold uppercase tracking-[0.12em] text-muted">{kindLabel(o.kind)}</p>
-          <h3 className="mt-1 text-[16px] font-extrabold leading-snug tracking-tight text-fg">{o.title}</h3>
-          {o.provider_name && <p className="mt-0.5 text-secondary text-muted">{o.provider_name}</p>}
+          <p className={KICKER}>{kindLabel(o.kind)}</p>
+          <h3 className="t-head mt-1 !text-[18px] leading-snug text-fg">{o.title}</h3>
+          {o.provider_name && <p className="t-sub mt-0.5 text-muted">{o.provider_name}</p>}
         </div>
-        <button
-          type="button"
-          aria-label="Not interested"
-          onClick={() => onDismiss(o)}
-          className="-mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-interactive hover:text-fg"
-        >
-          <Icon name="close" className="size-4" />
-        </button>
+        <DismissBtn onClick={() => onDismiss(o)} />
       </div>
 
-      <p className={`mt-2 text-body leading-[1.45] text-fg ${open ? "" : "line-clamp-3"}`}>{o.summary}</p>
+      <p className={`t-body mt-2.5 leading-[1.5] text-fg/90 ${open ? "" : "line-clamp-3"}`}>{o.summary}</p>
       {open && o.requirements && (
         <div className="mt-3">
-          <p className="text-micro font-bold uppercase tracking-[0.12em] text-muted">Requirements</p>
-          <p className="mt-1 whitespace-pre-line text-body leading-[1.45] text-fg">{o.requirements}</p>
+          <p className={KICKER}>Requirements</p>
+          <p className="t-body mt-1 whitespace-pre-line leading-[1.5] text-fg/90">{o.requirements}</p>
         </div>
       )}
-      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1.5 text-secondary font-semibold text-muted hover:text-fg">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="press t-sub mt-1.5 font-medium text-brand-ink">
         {open ? "Show less" : "Show more"}
       </button>
 
       <Reasons reasons={o.reasons} />
 
-      <div className="mt-3 space-y-1 text-supporting text-muted">
+      <div className="t-sub mt-3.5 space-y-1 text-muted">
         <p className="flex items-center gap-1.5">
           {verified && <Icon name="verifiedCheck" filled className="size-4 text-brand-ink" />}
-          <span className={verified ? "font-bold text-fg" : ""}>{o.verification_label}</span>
+          <span className={verified ? "font-semibold text-fg" : ""}>{o.verification_label}</span>
         </p>
         <p>
           Source: {o.provenance}
           {source && (
             <>
               {" · "}
-              <a href={source} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline-offset-2 hover:underline">
+              <a href={source} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-ink">
                 View source
               </a>
             </>
@@ -116,7 +127,7 @@ function OpportunityCard({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => void act(o.id, "apply_click").catch(() => {})}
-            className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg transition-transform active:scale-[0.97]"
+            className={buttonClass("primary", "h-10 px-5 text-[15px]")}
           >
             Apply
           </a>
@@ -128,7 +139,7 @@ function OpportunityCard({
               setContact(true);
               void act(o.id, "apply_click").catch(() => {});
             }}
-            className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg transition-transform active:scale-[0.97]"
+            className={buttonClass("primary", "h-10 px-5 text-[15px]")}
           >
             How to apply
           </button>
@@ -137,69 +148,62 @@ function OpportunityCard({
           type="button"
           onClick={() => onSave(o)}
           aria-pressed={o.saved}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-surface-interactive px-4 text-secondary font-bold text-fg transition-colors hover:bg-surface-elevated"
+          className={buttonClass(o.saved ? "tinted" : "outline", "h-10 px-4 text-[15px]")}
         >
           <Icon name="bookmark" filled={o.saved} className="size-4" />
           {o.saved ? "Saved" : "Save"}
         </button>
       </div>
-      {contact && o.apply_url && <p className="selectable mt-3 break-words text-body font-semibold text-fg">{o.apply_url}</p>}
+      {contact && o.apply_url && <p className="selectable t-body mt-3 break-words font-medium text-fg">{o.apply_url}</p>}
     </article>
   );
 }
 
-function PersonCard({ p, onDismiss }: { p: DiscoveredPerson; onDismiss: () => void }) {
+function PersonCard({ p, onDismiss, i }: { p: DiscoveredPerson; onDismiss: () => void; i: number }) {
   const inner = (
     <>
-      <Avatar url={p.avatar} name={p.name ?? p.username ?? undefined} size={44} />
+      <Avatar url={p.avatar} name={p.name ?? p.username ?? undefined} size={46} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-bold text-fg">{p.name ?? p.username ?? "Anaija member"}</span>
-        {p.username && <span className="block truncate text-secondary text-muted">@{p.username}</span>}
+        <span className="t-head block truncate text-fg">{p.name ?? p.username ?? "Anaija member"}</span>
+        {p.username && <span className="t-sub block truncate text-muted">@{p.username}</span>}
       </span>
     </>
   );
   return (
-    <article className="rounded-2xl bg-surface-subtle p-4">
-      <p className="text-micro font-bold uppercase tracking-[0.12em] text-muted">Person</p>
+    <article className="ios-card rise p-[18px]" style={stag(i)}>
+      <p className={KICKER}>Person</p>
       <div className="mt-2 flex items-center gap-3">
         {p.username ? (
-          <Link href={`/u/${p.username}`} className="flex min-w-0 flex-1 items-center gap-3">
+          <Link href={`/u/${p.username}`} className="press flex min-w-0 flex-1 items-center gap-3">
             {inner}
           </Link>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-3">{inner}</div>
         )}
-        <button
-          type="button"
-          aria-label="Not interested"
-          onClick={onDismiss}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-interactive hover:text-fg"
-        >
-          <Icon name="close" className="size-4" />
-        </button>
+        <DismissBtn onClick={onDismiss} />
       </div>
       <Reasons reasons={p.reasons} />
-      <p className="mt-2 text-supporting text-muted">Based on what you both said on your profiles.</p>
+      <p className="t-sub mt-2.5 text-muted">Based on what you both said on your profiles.</p>
     </article>
   );
 }
 
-function CommunityCard({ c }: { c: DiscoveredCommunity }) {
+function CommunityCard({ c, i }: { c: DiscoveredCommunity; i: number }) {
   const body = (
     <>
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="truncate text-[15px] font-bold text-fg">{c.name}</span>
+        <span className="t-head truncate text-fg">{c.name}</span>
         {c.academic_origin && <OfficialMark />}
       </span>
-      {typeof c.members_count === "number" && <span className="mt-0.5 block text-secondary text-muted">{c.members_count} members</span>}
+      {typeof c.members_count === "number" && <span className="t-sub mt-0.5 block text-muted">{c.members_count} members</span>}
     </>
   );
   return (
-    <article className="rounded-2xl bg-surface-subtle p-4">
-      <p className="text-micro font-bold uppercase tracking-[0.12em] text-muted">Community</p>
+    <article className="ios-card rise p-[18px]" style={stag(i)}>
+      <p className={KICKER}>Community</p>
       <div className="mt-2">
         {c.slug ? (
-          <Link href={`/c/${c.slug}`} className="block">
+          <Link href={`/c/${c.slug}`} className="press block">
             {body}
           </Link>
         ) : (
@@ -212,12 +216,15 @@ function CommunityCard({ c }: { c: DiscoveredCommunity }) {
 }
 
 function Empty({ title, body, cta }: { title: string; body: string; cta?: { label: string; href?: string; onClick?: () => void } }) {
-  const cls = "mt-5 inline-flex h-10 items-center rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg";
+  const cls = buttonClass("primary", "mt-6 h-11 px-6 text-[15px]");
   return (
-    <div className="grid place-items-center px-6 py-20 text-center">
+    <div className="rise grid place-items-center px-6 py-20 text-center">
       <div className="max-w-[360px]">
-        <p className="text-[15px] font-bold text-fg">{title}</p>
-        <p className="mt-1 text-secondary leading-[1.45] text-muted">{body}</p>
+        <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-surface-subtle text-muted">
+          <Icon name="stars" tone="none" className="size-6" />
+        </span>
+        <p className="t-head text-fg">{title}</p>
+        <p className="t-sub mt-1 leading-[1.5] text-muted">{body}</p>
         {cta?.href && (
           <Link href={cta.href} className={cls}>
             {cta.label}
@@ -228,6 +235,30 @@ function Empty({ title, body, cta }: { title: string; body: string; cta?: { labe
             {cta.label}
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+// Shaped like a real card so nothing jumps when content lands.
+function CardSkeleton() {
+  return (
+    <div className="ios-card p-[18px]">
+      <Sk className="h-2.5 w-16 rounded-full" />
+      <Sk className="mt-3 h-5 w-[70%] rounded-full" />
+      <Sk className="mt-2 h-3.5 w-28 rounded-full" />
+      <div className="mt-4 space-y-2">
+        <Sk className="h-3.5 w-full rounded-full" />
+        <Sk className="h-3.5 w-[92%] rounded-full" />
+        <Sk className="h-3.5 w-[55%] rounded-full" />
+      </div>
+      <div className="mt-4 flex gap-2">
+        <Sk className="h-7 w-20 rounded-full" />
+        <Sk className="h-7 w-24 rounded-full" />
+      </div>
+      <div className="mt-4 flex gap-2">
+        <Sk className="h-10 w-24 rounded-full" />
+        <Sk className="h-10 w-20 rounded-full" />
       </div>
     </div>
   );
@@ -267,9 +298,9 @@ export function DiscoveriesView() {
   let body: React.ReactNode;
   if (!authed || (d.loading && items.length === 0)) {
     body = (
-      <div className="space-y-3" aria-hidden="true">
+      <div role="status" aria-busy="true" aria-label="Loading discoveries" className="space-y-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="sk-block h-44 rounded-2xl" />
+          <CardSkeleton key={i} />
         ))}
       </div>
     );
@@ -287,35 +318,35 @@ export function DiscoveriesView() {
     body = (
       <>
         <div className="space-y-3">
-          {items.map((i) =>
+          {items.map((i, n) =>
             i.type === "opportunity" ? (
-              <OpportunityCard key={i.id} o={i.data} onSave={save} onDismiss={(o) => dismiss(i.id, o)} />
+              <OpportunityCard key={i.id} i={n} o={i.data} onSave={save} onDismiss={(o) => dismiss(i.id, o)} />
             ) : i.type === "person" ? (
-              <PersonCard key={i.id} p={i.data} onDismiss={() => setHiddenPeople((s) => new Set(s).add(i.id))} />
+              <PersonCard key={i.id} i={n} p={i.data} onDismiss={() => setHiddenPeople((s) => new Set(s).add(i.id))} />
             ) : (
-              <CommunityCard key={i.id} c={i.data} />
+              <CommunityCard key={i.id} i={n} c={i.data} />
             ),
           )}
         </div>
         <div ref={sentinel} className="h-px" />
-        {d.loadingMore && <div className="sk-block mt-3 h-24 rounded-2xl" aria-hidden="true" />}
-        {!d.hasMore && !d.loading && <p className="px-6 pb-4 pt-7 text-center text-secondary text-muted">That&apos;s everything that matches right now.</p>}
+        {d.loadingMore && <div className="mt-3"><CardSkeleton /></div>}
+        {!d.hasMore && !d.loading && <p className="t-sub px-6 pb-4 pt-7 text-center text-muted">That&apos;s everything that matches right now.</p>}
       </>
     );
   }
 
   return (
     <div className="mx-auto w-full max-w-[640px] px-4 pb-8 pt-4 md:pt-8">
-      <header className="mb-4 flex items-start gap-3">
+      <header className="mb-5 flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[22px] font-extrabold tracking-tight text-fg">Discoveries</h1>
-          <p className="mt-1 text-secondary leading-[1.4] text-muted">Matched only from what you&apos;ve declared. Nothing is inferred from your activity.</p>
+          <h1 className="t-hero text-fg">Discoveries</h1>
+          <p className="t-body mt-1.5 leading-[1.4] text-muted">Matched only from what you&apos;ve declared. Nothing is inferred from your activity.</p>
         </div>
         <button
           type="button"
           onClick={d.reload}
           aria-label="Refresh"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive active:scale-95"
+          className="press mt-1 grid size-11 shrink-0 place-items-center rounded-full bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive"
         >
           <Icon name="refresh" className={`size-[18px] ${d.loading && items.length > 0 ? "animate-spin" : ""}`} />
         </button>

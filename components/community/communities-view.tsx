@@ -23,7 +23,7 @@ const metaOf = (c: Community) => [categoryLabel(c.category), c.course_code, plur
 
 const EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]";
 const PRESS = `transition-[transform,background-color,box-shadow] duration-300 ${EASE} active:scale-[0.97] motion-reduce:active:scale-100`;
-const LIFT = "shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_28px_-14px_rgba(0,0,0,0.22)]";
+const LIFT = "shadow-[var(--sh-card)]";
 const ICON_BTN =
   "relative grid size-11 shrink-0 place-items-center rounded-full bg-surface-interactive text-fg transition-[background-color,transform] hover:bg-surface-elevated active:scale-90 motion-reduce:active:scale-100";
 
@@ -31,9 +31,9 @@ const ICON_BTN =
 const PAGE = "mx-auto w-full max-w-[640px] px-4 lg:max-w-[1000px]";
 // Horizontal rails bleed to the screen edge on phones only; from md up they stop at the column edge.
 const RAIL = "no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-3 -mb-3 md:mx-0 md:px-0";
-const CARD = `overflow-hidden rounded-[28px] border border-line bg-surface-subtle ${LIFT}`;
+const CARD = `overflow-hidden rounded-[24px] bg-surface-subtle ${LIFT}`;
 // Flat full-width list (Discover): no card, hairline dividers, bleeds to the screen edges on phones.
-const FLAT = "-mx-4 divide-y divide-line md:mx-0";
+const FLAT = "-mx-4 md:mx-0";
 
 // Recommendation signals that exist today. A community is only recommended when at least one holds, and the reason shown
 // is exactly that signal. Thresholds are deliberately plain; a real ranking needs the backend (see handoff notes).
@@ -67,7 +67,7 @@ function recommend(inst: number | null, pools: (Community[] | undefined)[]): Rec
 function Head({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-3.5 flex items-center px-0.5">
-      <h2 className="flex-1 text-[21px] font-extrabold leading-none tracking-[-0.02em] text-fg">{title}</h2>
+      <h2 className="flex-1 t-title text-fg">{title}</h2>
       {children}
     </div>
   );
@@ -80,7 +80,7 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
     <div role="tablist" className="relative mb-3 grid rounded-full bg-surface-interactive p-[3px] md:max-w-[320px]" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
         aria-hidden="true"
-        className={`absolute inset-y-[3px] left-[3px] rounded-full bg-bg shadow-[0_1px_6px_rgba(0,0,0,0.18)] transition-transform duration-300 ${EASE}`}
+        className={`absolute inset-y-[3px] left-[3px] seg-thumb rounded-full transition-transform duration-300 ${EASE}`}
         style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${idx * 100}%)` }}
       />
       {options.map((o) => (
@@ -135,7 +135,7 @@ function RowsSkeleton({ n = 4 }: { n?: number }) {
 }
 
 // Soft brand wash behind a tile, so cards feel lit rather than flat.
-const Wash = () => <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand/[0.14] via-transparent to-transparent" />;
+const Wash = () => <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand/[0.06] via-transparent to-transparent" />;
 
 // ── Live now: the one thing worth interrupting the page for ───────────────────────────────────────
 function LiveBanner({ p }: { p: Pulse | undefined }) {
@@ -160,7 +160,7 @@ function LiveBanner({ p }: { p: Pulse | undefined }) {
 // ── My communities ────────────────────────────────────────────────────────────────────────
 function MineTile({ c }: { c: MineRow }) {
   return (
-    <Link href={`/c/${c.slug}`} className={`relative flex w-[156px] shrink-0 flex-col overflow-hidden rounded-[26px] border border-line bg-surface-subtle p-4 ${LIFT} ${PRESS}`}>
+    <Link href={`/c/${c.slug}`} className={`relative flex w-[156px] shrink-0 flex-col overflow-hidden rounded-[24px] bg-surface-subtle p-4 ${LIFT} ${PRESS}`}>
       <Wash />
       <span className="relative w-fit">
         <CommunityAvatar url={c.avatar} name={c.name} size={52} />
@@ -180,7 +180,7 @@ function MineTile({ c }: { c: MineRow }) {
 function RecTile({ r }: { r: Rec }) {
   const { c } = r;
   return (
-    <Link href={`/c/${c.slug}`} className={`relative flex w-[180px] shrink-0 flex-col overflow-hidden rounded-[26px] border border-line bg-surface-subtle p-4 ${LIFT} ${PRESS}`}>
+    <Link href={`/c/${c.slug}`} className={`relative flex w-[180px] shrink-0 flex-col overflow-hidden rounded-[24px] bg-surface-subtle p-4 ${LIFT} ${PRESS}`}>
       <Wash />
       <CommunityAvatar url={c.avatar} name={c.name} size={56} />
       <span className="relative mt-3.5 line-clamp-2 block min-h-[34px] text-[14px] font-bold leading-[1.2] tracking-[-0.01em] text-fg">{c.name}</span>
@@ -224,7 +224,7 @@ function PulseCard({ p, loading }: { p: Pulse | undefined; loading: boolean }) {
   return (
     <section>
       <Head title="What's happening" />
-      <div className={`${CARD} divide-y divide-line`}>
+      <div className={`${CARD} space-y-0.5 py-1`}>
         {loading && !p ? (
           <div className="space-y-3 p-4"><Sk className="h-10 w-full rounded-[14px]" /><Sk className="h-10 w-full rounded-[14px]" /></div>
         ) : rows.length === 0 ? (
@@ -240,7 +240,7 @@ function Highlights({ p }: { p: Pulse | undefined }) {
   const ann = [...(p?.announcements ?? [])].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).slice(0, 4);
   const res = (p?.resources ?? []).slice(0, 3);
   if (!ann.length && !res.length) return null;
-  const card = `relative flex w-[240px] shrink-0 flex-col overflow-hidden rounded-[26px] border border-line bg-surface-subtle p-4 ${LIFT} ${PRESS}`;
+  const card = `relative flex w-[240px] shrink-0 flex-col overflow-hidden rounded-[24px] bg-surface-subtle p-4 ${LIFT} ${PRESS}`;
   return (
     <section>
       <Head title="Highlights" />
@@ -357,7 +357,7 @@ export function CommunitiesView() {
         {/* Large title */}
         <header className="flex items-end gap-3 pt-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[38px] font-extrabold leading-none tracking-[-0.035em] text-fg">Communities</h1>
+            <h1 className="t-hero text-fg">Communities</h1>
             <p className="mt-2 text-[15px] leading-[1.35] text-muted">Your campus. Your people. Your conversations.</p>
           </div>
           {status === "guest" && <Link href={loginHref()} className={buttonClass("primary", "h-10 shrink-0 px-5")}>Sign in</Link>}
@@ -365,14 +365,14 @@ export function CommunitiesView() {
 
         {/* Frosted sticky bar: search + notifications */}
         <div
-          className="sticky z-30 -mx-4 mt-4 bg-bg/75 px-4 pb-3 pt-2 backdrop-blur-2xl backdrop-saturate-150 md:mx-0 md:px-0"
+          className="material sticky z-30 -mx-4 mt-4 px-4 pb-3 pt-2 md:mx-0 md:px-0"
           style={{ top: "env(safe-area-inset-top)" }}
         >
           <div className="flex items-center gap-2">
             <Link
               href="/communities/search"
               aria-label="Search communities"
-              className={`flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-surface-interactive px-4 text-muted transition-[background-color,transform] hover:bg-surface-elevated active:scale-[0.99]`}
+              className={`flex h-11 min-w-0 flex-1 items-center gap-2.5 press rounded-[14px] bg-surface-subtle px-3.5 text-muted transition-[background-color,transform] hover:bg-surface-elevated active:scale-[0.99]`}
             >
               <Icon name="search" className="size-[18px] shrink-0" />
               <span className="truncate text-body">Search classes, departments, interests</span>

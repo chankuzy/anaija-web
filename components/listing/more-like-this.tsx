@@ -64,8 +64,8 @@ export function MoreLikeThis({ excludeId, type }: { excludeId: number; type: str
   const hasListings = items.some((i) => i.kind === "listing");
 
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 px-5 text-[15px] font-bold text-fg">{hasListings ? "More like this" : "Keep exploring"}</h2>
+    <section className="rise mt-8">
+      <h2 className="mb-3 px-5 t-title !text-[20px] text-fg">{hasListings ? "More like this" : "Keep exploring"}</h2>
       <DiscoverGrid items={items} videoBadge="play" onOpen={(i) => setViewer(i)} />
       {viewer !== null && (
         <PostViewer

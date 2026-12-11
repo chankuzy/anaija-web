@@ -56,7 +56,7 @@ export function ListingBody({ post, index, active, paused, onOpen, onLike }: Bod
           <Link
             href={`/l/${post.id}`}
             aria-label={`${cta}, ₦${d.formatted_price}${nego ? ", negotiable" : ""}`}
-            className="group/price absolute bottom-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-[14px] border border-white/15 bg-black/55 py-2.5 pl-4 pr-3 text-white shadow-[0_8px_24px_-6px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-[transform,background-color] duration-150 hover:bg-black/65 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="group/price absolute bottom-3 left-3 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-[16px] bg-black/45 py-2.5 pl-4 pr-3 text-white shadow-[var(--sh-float)] backdrop-blur-xl backdrop-saturate-150 transition-[transform,background-color] duration-150 hover:bg-black/55 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             <span className="flex min-w-0 items-baseline gap-1.5">
               {prefix && <span className="text-supporting font-medium text-white/65">{prefix}</span>}

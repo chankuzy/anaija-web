@@ -75,9 +75,9 @@ export function DiscoverGrid({
   };
 
   return (
-    <div className={`flex overflow-hidden ${airy ? "gap-2" : "gap-[3px]"}`}>
+    <div className={`flex overflow-hidden ${airy ? "gap-2.5" : "gap-[3px]"}`}>
       {columns.map((col, c) => (
-        <div key={c} className={`flex min-w-0 flex-1 flex-col ${airy ? "gap-2" : "gap-[3px]"}`}>
+        <div key={c} className={`flex min-w-0 flex-1 flex-col ${airy ? "gap-2.5" : "gap-[3px]"}`}>
           {col.map(({ item, index }) => (
             <DiscoverCard
               key={item.id}
@@ -99,15 +99,16 @@ export function DiscoverGrid({
 const RATIOS = [0.78, 1.05, 0.7, 0.95, 0.72, 0.88, 1.0, 0.75, 0.9];
 
 export function DiscoverSkeleton({ airy = false }: { airy?: boolean }) {
-  const gap = airy ? "gap-2" : "gap-[3px]";
+  const gap = airy ? "gap-2.5" : "gap-[3px]";
   return (
-    <div className={`flex overflow-hidden ${gap}`} aria-hidden="true">
+    <div role="status" aria-busy="true" aria-label="Loading" className={`flex overflow-hidden ${gap}`}>
       {Array.from({ length: COLS }, (_, c) => (
         <div key={c} className={`flex min-w-0 flex-1 flex-col ${gap}`}>
           {Array.from({ length: 5 }, (_, i) => (
-            <div
+            <span
               key={i}
-              className={`animate-pulse bg-card/70 ${airy ? "rounded-[18px]" : ""}`}
+              aria-hidden="true"
+              className={`sk-block block ${airy ? "rounded-[20px]" : ""}`}
               style={{ aspectRatio: String(RATIOS[(c * 5 + i) % RATIOS.length]) }}
             />
           ))}

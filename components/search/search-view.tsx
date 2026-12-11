@@ -54,6 +54,7 @@ onCacheClear(() => {
 
 const keyOf = (q: string) => q.trim().toLowerCase();
 const same = (a: string, b: string) => keyOf(a) === keyOf(b);
+const stag = (i: number) => ({ "--i": Math.min(i, 10) }) as React.CSSProperties;
 
 function cachePut(data: Results) {
   const k = keyOf(data.q);
@@ -75,7 +76,7 @@ function highlight(text: string, q: string) {
   return (
     <>
       {text.slice(0, i)}
-      <b className="font-extrabold text-fg">{text.slice(i, i + q.length)}</b>
+      <b className="font-semibold text-fg">{text.slice(i, i + q.length)}</b>
       {text.slice(i + q.length)}
     </>
   );
@@ -83,10 +84,10 @@ function highlight(text: string, q: string) {
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
-    <div className="mb-3 flex items-center">
-      <h2 className="flex-1 text-section font-bold tracking-tight text-fg">{children}</h2>
+    <div className="mb-3 flex items-baseline">
+      <h2 className="t-title flex-1 !text-[20px] text-fg">{children}</h2>
       {action && (
-        <button type="button" onClick={action.onClick} className="text-secondary font-semibold text-muted">
+        <button type="button" onClick={action.onClick} className="press t-sub font-medium text-brand-ink">
           {action.label}
         </button>
       )}
@@ -96,10 +97,13 @@ function SectionTitle({ children, action }: { children: React.ReactNode; action?
 
 function Empty({ title, sub }: { title: string; sub?: string }) {
   return (
-    <div className="grid place-items-center px-6 py-24 text-center">
+    <div className="rise grid place-items-center px-6 py-24 text-center">
       <div>
-        <p className="text-[15px] font-bold text-fg">{title}</p>
-        {sub && <p className="mt-1 text-secondary text-muted">{sub}</p>}
+        <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-surface-subtle text-muted">
+          <Icon name="search" className="size-6" />
+        </span>
+        <p className="t-head text-fg">{title}</p>
+        {sub && <p className="t-sub mt-1 text-muted">{sub}</p>}
       </div>
     </div>
   );
@@ -241,17 +245,17 @@ export function SearchView() {
     const terms = landing?.trending_terms ?? [];
     const max = Math.max(1, ...tags.map((h) => h.posts_count));
     body = (
-      <div className="space-y-7 px-5 pb-10 pt-1">
+      <div className="space-y-8 px-5 pb-10 pt-2">
         {recents.length > 0 && (
-          <section>
+          <section className="rise">
             <SectionTitle action={{ label: "Clear all", onClick: clearRecents }}>Recent</SectionTitle>
             <div className="flex flex-wrap gap-2">
               {recents.slice(0, 8).map((r) => (
-                <span key={r} className="flex items-center rounded-full bg-surface-interactive pl-3 text-body text-fg">
-                  <button type="button" onClick={() => runTerm(r)} className="max-w-[170px] truncate py-1.5 font-medium">
+                <span key={r} className="flex items-center rounded-full bg-surface-subtle pl-3.5 text-body text-fg">
+                  <button type="button" onClick={() => runTerm(r)} className="press max-w-[170px] truncate py-2 font-medium">
                     {r}
                   </button>
-                  <button type="button" aria-label={`Remove ${r}`} onClick={() => removeRecent(r)} className="grid size-8 place-items-center text-muted relative hit-area">
+                  <button type="button" aria-label={`Remove ${r}`} onClick={() => removeRecent(r)} className="hit-area relative grid size-8 place-items-center text-muted">
                     <Icon name="close" className="size-3.5" />
                   </button>
                 </span>
@@ -260,11 +264,11 @@ export function SearchView() {
           </section>
         )}
         {terms.length > 0 && (
-          <section>
+          <section className="rise" style={stag(1)}>
             <SectionTitle>Popular searches</SectionTitle>
             <div className="flex flex-wrap gap-2">
               {terms.map((x) => (
-                <button key={x} type="button" onClick={() => runTerm(x)} className="rounded-full bg-surface-interactive px-3.5 py-2 text-secondary font-medium text-fg">
+                <button key={x} type="button" onClick={() => runTerm(x)} className="press rounded-full bg-surface-subtle px-4 py-2.5 text-secondary font-medium text-fg">
                   {x}
                 </button>
               ))}
@@ -272,26 +276,28 @@ export function SearchView() {
           </section>
         )}
         {tags.length > 0 && (
-          <section>
+          <section className="rise" style={stag(2)}>
             <SectionTitle>Trending on campus</SectionTitle>
-            {tags.slice(0, 8).map((h, i) => (
-              <button key={h.tag} type="button" onClick={() => runTerm(h.tag)} className="flex w-full items-center py-2.5 text-left">
-                <span className="w-12 text-[28px] font-medium leading-none text-fg/25">{String(i + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-2">
-                    <span className="min-w-0 flex-1 truncate text-label font-bold text-fg">#{h.tag}</span>
-                    <span className="text-supporting text-muted">{formatCount(h.posts_count)} posts</span>
+            <div className="ios-card px-4 py-1.5">
+              {tags.slice(0, 8).map((h, i) => (
+                <button key={h.tag} type="button" onClick={() => runTerm(h.tag)} className="press flex w-full items-center py-3 text-left">
+                  <span className="w-11 text-[26px] font-semibold leading-none tracking-tight text-fg/20 tabular-nums">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className="t-head min-w-0 flex-1 truncate text-fg">#{h.tag}</span>
+                      <span className="t-sub text-muted">{formatCount(h.posts_count)} posts</span>
+                    </span>
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-fg/8">
+                      <span className="block h-full rounded-full bg-brand transition-[width] duration-700" style={{ width: `${Math.max(5, (h.posts_count / max) * 100)}%`, transitionTimingFunction: "var(--ease-ios)" }} />
+                    </span>
                   </span>
-                  <span className="mt-2 block h-0.5 rounded bg-fg/8">
-                    <span className="block h-full rounded bg-brand" style={{ width: `${Math.max(5, (h.posts_count / max) * 100)}%` }} />
-                  </span>
-                </span>
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
           </section>
         )}
         {recents.length === 0 && tags.length === 0 && terms.length === 0 && (
-          <p className="text-body leading-snug text-muted">People, posts, listings and businesses, all in one place.</p>
+          <p className="t-body rise text-muted">People, posts, listings and businesses, all in one place.</p>
         )}
       </div>
     );
@@ -299,27 +305,27 @@ export function SearchView() {
     const items = ac && ac.q === t ? ac.items : [];
     body = (
       <div className="px-5 pb-6">
-        {items.map((s) => {
+        {items.map((s, i) => {
           const isUser = s.type === "user";
           const row = (
             <>
               {isUser ? (
                 <Avatar url={s.avatar} name={s.name ?? s.value} size={42} />
               ) : (
-                <span className="grid size-[42px] place-items-center rounded-full bg-surface-interactive text-lg font-bold text-brand">#</span>
+                <span className="grid size-[42px] place-items-center rounded-full bg-surface-subtle text-lg font-semibold text-brand-ink">#</span>
               )}
               <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-[15px] font-semibold text-fg/60">{highlight(isUser ? (s.name ?? s.value) : `#${s.value}`, t)}</span>
-                <span className="block text-xs text-muted">{isUser ? `@${s.value}` : `${formatCount(s.posts_count ?? 0)} posts`}</span>
+                <span className="t-body block truncate font-medium text-fg/60">{highlight(isUser ? (s.name ?? s.value) : `#${s.value}`, t)}</span>
+                <span className="t-sub block text-muted">{isUser ? `@${s.value}` : `${formatCount(s.posts_count ?? 0)} posts`}</span>
               </span>
             </>
           );
           return isUser ? (
-            <Link key={`u${s.value}`} href={`/u/${s.value}`} className="flex items-center gap-3 py-2.5">
+            <Link key={`u${s.value}`} href={`/u/${s.value}`} className="rise press flex items-center gap-3 py-2.5" style={stag(i)}>
               {row}
             </Link>
           ) : (
-            <button key={`h${s.value}`} type="button" onClick={() => runTerm(s.value)} className="flex w-full items-center gap-3 py-2.5">
+            <button key={`h${s.value}`} type="button" onClick={() => runTerm(s.value)} className="rise press flex w-full items-center gap-3 py-2.5" style={stag(i)}>
               {row}
             </button>
           );
@@ -348,14 +354,14 @@ export function SearchView() {
           <Empty title="No people found" />
         ) : (
           <div className="px-5 pb-10">
-            {results.users.map((u) => (
-              <Link key={u.id} href={`/u/${u.username}`} onClick={() => addRecent(t)} className="flex items-center gap-3 py-2.5">
+            {results.users.map((u, i) => (
+              <Link key={u.id} href={`/u/${u.username}`} onClick={() => addRecent(t)} className="rise press flex items-center gap-3 py-2.5" style={stag(i)}>
                 <ProfileHoverCard username={u.username}><Avatar url={u.avatar} name={u.name ?? u.username} size={48} /></ProfileHoverCard>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold text-fg">{u.name ?? u.username}</span>
-                  <span className="block text-xs text-muted">@{u.username}</span>
+                  <span className="t-head block truncate text-fg">{u.name ?? u.username}</span>
+                  <span className="t-sub block text-muted">@{u.username}</span>
                 </span>
-                <span className="rounded-full bg-surface-interactive px-3.5 py-1.5 text-secondary font-bold text-fg">View</span>
+                <span className="rounded-full bg-brand/15 px-4 py-1.5 text-secondary font-semibold text-brand-ink">View</span>
               </Link>
             ))}
           </div>
@@ -368,41 +374,43 @@ export function SearchView() {
       body = (
         <>
           {results.users.length > 0 && (
-            <div className="px-5 pb-5">
+            <div className="rise px-5 pb-6">
               <SectionTitle action={{ label: "See all", onClick: () => changeTab("people") }}>People</SectionTitle>
-              <div className="no-scrollbar flex gap-3.5 overflow-x-auto">
+              <div className="no-scrollbar flex gap-4 overflow-x-auto">
                 {results.users.map((u) => (
-                  <Link key={u.id} href={`/u/${u.username}`} onClick={() => addRecent(t)} className="w-[72px] shrink-0 text-center">
+                  <Link key={u.id} href={`/u/${u.username}`} onClick={() => addRecent(t)} className="press w-[74px] shrink-0 text-center">
                     <span className="mx-auto block w-fit rounded-full p-0.5">
-                      <ProfileHoverCard username={u.username}><Avatar url={u.avatar} name={u.name ?? u.username} size={54} /></ProfileHoverCard>
+                      <ProfileHoverCard username={u.username}><Avatar url={u.avatar} name={u.name ?? u.username} size={56} /></ProfileHoverCard>
                     </span>
-                    <span className="mt-1.5 block truncate text-supporting font-semibold text-fg">{u.name ?? u.username}</span>
+                    <span className="t-sub mt-1.5 block truncate font-medium text-fg">{u.name ?? u.username}</span>
                   </Link>
                 ))}
               </div>
             </div>
           )}
-          {mixed.length > 0 && <h2 className="px-5 pb-3 text-[15px] font-bold text-fg">Posts &amp; listings</h2>}
+          {mixed.length > 0 && <h2 className="t-head rise px-5 pb-3 text-fg" style={stag(1)}>Posts &amp; listings</h2>}
           {grid(mixed, "No posts or listings found")}
         </>
       );
     }
   }
 
+  const tabIndex = Math.max(0, TABS.findIndex((x) => x.id === tab));
+
   return (
     <div className="mx-auto w-full max-w-[1100px] pb-6">
-      <header className="sticky top-0 z-30 bg-bg px-3.5 pb-2" style={{ paddingTop: "calc(8px + env(safe-area-inset-top))" }}>
-        <div className="flex items-center gap-2.5 py-1">
+      <header className="material sticky top-0 z-30 px-3.5 pb-2" style={{ paddingTop: "calc(8px + env(safe-area-inset-top))" }}>
+        <div className="flex items-center gap-1.5 py-1">
           <button
             type="button"
             aria-label="Back"
             onClick={() => router.back()}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-subtle text-fg"
+            className="press grid size-11 shrink-0 place-items-center rounded-full text-fg"
           >
-            <Icon name="back" className="size-5" />
+            <Icon name="back" className="size-[22px]" />
           </button>
-          <div className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-3xl bg-surface-subtle pl-4 pr-1.5 focus-within:bg-surface-interactive">
-            <Icon name="search" className="size-[19px] shrink-0 text-muted" />
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-surface-subtle pl-3.5 pr-1 transition-colors duration-200 focus-within:bg-surface-interactive">
+            <Icon name="search" className="size-[18px] shrink-0 text-muted" />
             <input
               ref={inputRef}
               value={q}
@@ -416,8 +424,8 @@ export function SearchView() {
               type="search"
               enterKeyHint="search"
               autoComplete="off"
-              placeholder="Search people, posts, listings..."
-              className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-fg outline-none placeholder:text-body placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Search people, posts, listings"
+              className="min-w-0 flex-1 bg-transparent text-[16px] tracking-[-0.011em] text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
             />
             {q && (
               <button
@@ -428,17 +436,22 @@ export function SearchView() {
                   changeTab("top");
                   inputRef.current?.focus();
                 }}
-                className="grid size-9 place-items-center"
+                className="press grid size-9 place-items-center"
               >
-                <span className="grid size-[22px] place-items-center rounded-full bg-fg/18 text-fg">
-                  <Icon name="close" className="size-3.5" />
+                <span className="grid size-[18px] place-items-center rounded-full bg-fg/30 text-bg">
+                  <Icon name="close" className="size-3" />
                 </span>
               </button>
             )}
           </div>
         </div>
         {hasQuery && (
-          <div className="mt-2 flex gap-0.5 rounded-full bg-surface-subtle p-[3px]">
+          <div className="relative mt-2 grid grid-cols-4 rounded-[12px] bg-surface-subtle p-[3px]">
+            <span
+              aria-hidden="true"
+              className="seg-thumb absolute inset-y-[3px] left-[3px] w-[calc((100%-6px)/4)] rounded-[9px] transition-transform duration-300"
+              style={{ transform: `translateX(${tabIndex * 100}%)`, transitionTimingFunction: "var(--ease-ios)" }}
+            />
             {TABS.map((x) => {
               const n = !results ? 0 : x.id === "people" ? results.users.length : x.id === "posts" ? results.posts.length : x.id === "listings" ? results.listings.length : 0;
               return (
@@ -446,19 +459,19 @@ export function SearchView() {
                   key={x.id}
                   type="button"
                   onClick={() => changeTab(x.id)}
-                  className={`flex h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full text-body ${
-                    x.id === tab ? "bg-brand font-extrabold text-brand-fg" : "font-bold text-fg/60"
+                  className={`relative z-10 flex h-8 items-center justify-center gap-1.5 text-[13px] tracking-[-0.006em] transition-colors duration-200 ${
+                    x.id === tab ? "font-semibold text-fg" : "font-medium text-muted"
                   }`}
                 >
                   {x.label}
-                  {n > 0 && <span className="text-micro font-semibold text-fg/40">{n}</span>}
+                  {n > 0 && <span className="text-micro font-medium text-muted">{n}</span>}
                 </button>
               );
             })}
           </div>
         )}
-        <div className={`mt-1.5 h-0.5 overflow-hidden rounded bg-transparent transition-opacity ${stale ? "opacity-100" : "opacity-0"}`}>
-          <div className="h-full w-1/3 animate-pulse rounded bg-brand" />
+        <div className={`mt-1.5 h-0.5 overflow-hidden rounded bg-transparent transition-opacity duration-200 ${stale ? "opacity-100" : "opacity-0"}`}>
+          <div className="ind-run h-full w-1/3 rounded bg-brand" />
         </div>
       </header>
 

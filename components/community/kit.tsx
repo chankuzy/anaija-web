@@ -82,7 +82,7 @@ export function Sheet({ title, onClose, children, wide = false }: { title: strin
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/45" />
       <div
-        className={`sv-rise no-scrollbar relative max-h-[90dvh] w-full ${wide ? "max-w-[600px]" : "max-w-[460px]"} overflow-y-auto rounded-t-[28px] border-t border-line bg-[var(--sheet-bg)] px-4 pt-3 shadow-[0_-12px_40px_rgba(0,0,0,0.2)] md:rounded-[28px] md:border md:pt-6`}
+        className={`sheet-up no-scrollbar relative max-h-[90dvh] w-full ${wide ? "max-w-[600px]" : "max-w-[460px]"} overflow-y-auto rounded-t-[28px] bg-[var(--sheet-bg)] px-4 pt-3 shadow-[var(--sh-float)] md:rounded-[28px] md:pt-6`}
         style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}
       >
         <span className="mx-auto mb-3 block h-1 w-10 rounded-full bg-surface-elevated md:hidden" />
@@ -104,7 +104,7 @@ export function Chip({ active, onClick, children, disabled }: { active?: boolean
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`h-9 shrink-0 rounded-full px-4 text-secondary font-bold transition-colors disabled:opacity-50 ${
+      className={`press h-9 shrink-0 rounded-full px-4 text-secondary font-semibold transition-colors disabled:opacity-50 ${
         active ? "bg-brand text-brand-fg" : "bg-surface-interactive text-fg hover:bg-surface-elevated"
       }`}
     >
@@ -207,7 +207,7 @@ export function ReportSheet({ title = "Report", onSubmit, onClose }: { title?: s
 
 export function Empty({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
-    <div className="px-6 py-14 text-center">
+    <div className="rise px-6 py-14 text-center">
       <p className="text-[16px] font-bold text-fg">{title}</p>
       {body && <p className="mx-auto mt-1.5 max-w-[320px] text-secondary leading-[1.4] text-muted">{body}</p>}
       {children && <div className="mt-5 flex justify-center gap-2">{children}</div>}

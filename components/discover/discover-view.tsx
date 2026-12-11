@@ -1,6 +1,7 @@
 "use client";
 import { openAuth } from "@/lib/auth/auth-modal";
 import { MoreSkeleton } from "@/components/ui/skeleton";
+import { buttonClass } from "@/components/ui/button";
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -23,17 +24,15 @@ const FILTERS: { id: DiscoverFilter; label: string }[] = [
 let rememberedFilter: DiscoverFilter = "for_you";
 const scrollPos = new Map<string, number>();
 
-const EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]";
-
 // iOS-style segmented control with a sliding thumb.
 function Segmented({ value, onChange }: { value: DiscoverFilter; onChange: (f: DiscoverFilter) => void }) {
   const idx = Math.max(0, FILTERS.findIndex((f) => f.id === value));
   return (
-    <div role="tablist" className="relative grid grid-cols-2 rounded-full bg-fg/[0.07] p-[3px]">
+    <div role="tablist" className="relative grid grid-cols-2 rounded-[12px] bg-surface-subtle p-[3px]">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full bg-fg/[0.16] shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-transform duration-300 ${EASE}`}
-        style={{ transform: `translateX(${idx * 100}%)` }}
+        className="seg-thumb absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-[9px] transition-transform duration-300"
+        style={{ transform: `translateX(${idx * 100}%)`, transitionTimingFunction: "var(--ease-ios)" }}
       />
       {FILTERS.map((f) => (
         <button
@@ -42,8 +41,8 @@ function Segmented({ value, onChange }: { value: DiscoverFilter; onChange: (f: D
           role="tab"
           aria-selected={f.id === value}
           onClick={() => onChange(f.id)}
-          className={`relative z-10 h-8 rounded-full text-secondary font-bold transition-colors duration-200 ${
-            f.id === value ? "text-fg" : "text-muted hover:text-fg"
+          className={`relative z-10 h-8 text-[13px] tracking-[-0.006em] transition-colors duration-200 ${
+            f.id === value ? "font-semibold text-fg" : "font-medium text-muted"
           }`}
         >
           {f.label}
@@ -63,19 +62,15 @@ function SparkleGlyph({ className = "size-5" }: { className?: string }) {
 
 function Message({ title, body, action }: { title: string; body: string; action?: { label: string; onClick: () => void } }) {
   return (
-    <div className="grid place-items-center px-6 py-24 text-center">
+    <div className="rise grid place-items-center px-6 py-24 text-center">
       <div className="flex flex-col items-center">
-        <span className="mb-5 grid size-16 place-items-center rounded-[22px] bg-fg/[0.07] text-muted ring-1 ring-white/10">
+        <span className="mb-5 grid size-16 place-items-center rounded-[22px] bg-surface-subtle text-muted">
           <SearchGlyph className="size-7" />
         </span>
-        <p className="text-[17px] font-extrabold tracking-tight text-fg">{title}</p>
-        <p className="mt-1 text-secondary text-muted">{body}</p>
+        <p className="t-head text-fg">{title}</p>
+        <p className="t-sub mt-1 text-muted">{body}</p>
         {action && (
-          <button
-            type="button"
-            onClick={action.onClick}
-            className="mt-6 h-11 rounded-full bg-brand px-6 text-secondary font-extrabold text-brand-fg shadow-[0_8px_24px_rgba(76,195,138,0.25)] transition-transform active:scale-95"
-          >
+          <button type="button" onClick={action.onClick} className={buttonClass("primary", "mt-6 h-11 px-6 text-[15px]")}>
             {action.label}
           </button>
         )}
@@ -171,15 +166,15 @@ export function DiscoverView() {
   } else {
     body = (
       <>
-        <div className="px-3 md:px-0">
+        <div key={filter} className="rise px-3 md:px-0">
           <DiscoverGrid airy items={items} onOpen={(i) => setViewer({ items, index: i })} />
         </div>
         <div ref={sentinel} className="h-px" />
         {loadingMore && <MoreSkeleton />}
         {!hasMore && !loading && !view?.fromCache && (
-          <div className="px-6 pb-4 pt-8 text-center text-secondary text-muted">
+          <div className="t-sub px-6 pb-4 pt-8 text-center text-muted">
             You&apos;re all caught up.
-            <button type="button" onClick={refreshNow} className="ml-1 font-semibold text-fg underline-offset-2 hover:underline">
+            <button type="button" onClick={refreshNow} className="press ml-1 font-semibold text-brand-ink">
               Refresh
             </button>
           </div>
@@ -195,40 +190,36 @@ export function DiscoverView() {
       {/* Frosted cover behind the status bar once content scrolls under it */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 z-30 backdrop-blur-2xl transition-opacity duration-300 ${
-          scrolled ? "bg-bg/70 opacity-100" : "opacity-0"
+        className={`material pointer-events-none fixed inset-x-0 top-0 z-30 transition-opacity duration-300 ${
+          scrolled ? "opacity-100" : "opacity-0"
         }`}
         style={{ height: "env(safe-area-inset-top)" }}
       />
 
       {/* Large title */}
       <div className="px-4 pb-2 md:px-0 md:pt-6" style={{ paddingTop: "calc(env(safe-area-inset-top) + 14px)" }}>
-        <h1 className="text-[34px] font-extrabold leading-none tracking-[-0.03em] text-fg">Discover</h1>
-        <p className="mt-1.5 text-secondary text-muted">Fresh from people and campuses around you</p>
+        <h1 className="t-hero text-fg">Discover</h1>
+        <p className="t-body mt-1 text-muted">Fresh from people and campuses around you</p>
       </div>
 
       <header
-        className={`sticky z-30 transition-[background-color,box-shadow] duration-300 ${
-          scrolled
-            ? "bg-bg/70 shadow-[0_0.5px_0_rgba(255,255,255,0.1)] backdrop-blur-2xl backdrop-saturate-150"
-            : "bg-transparent"
-        }`}
+        className={`sticky z-30 transition-[background-color,backdrop-filter] duration-300 ${scrolled ? "material" : "bg-transparent"}`}
         style={{ top: "env(safe-area-inset-top)" }}
       >
         <div className="flex flex-col gap-2.5 px-3 pb-3 pt-2 md:px-0">
           <div className="flex items-center gap-2">
             <Link
               href="/search"
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-fg/[0.07] px-4 text-muted ring-1 ring-white/[0.06] transition-colors hover:bg-fg/[0.1] active:scale-[0.99]"
+              className="press flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[14px] bg-surface-subtle px-3.5 text-muted transition-colors hover:bg-surface-interactive"
             >
               <SearchGlyph className="size-[18px] shrink-0" />
-              <span className="truncate text-body">Search people, posts, listings</span>
+              <span className="truncate text-[16px] tracking-[-0.011em]">Search people, posts, listings</span>
             </Link>
             <button
               type="button"
               onClick={refreshNow}
               aria-label="Refresh"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-fg ring-1 ring-white/[0.06] transition hover:bg-fg/[0.1] active:scale-90"
+              className="press grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive"
             >
               <RefreshGlyph className={`size-[18px] ${refreshing ? "animate-spin" : ""}`} />
             </button>
@@ -237,28 +228,27 @@ export function DiscoverView() {
             <Segmented value={filter} onChange={selectFilter} />
           </div>
         </div>
-        {/* Silent background reconcile: a hairline, never a spinner over the content. */}
-        <div className={`h-[2px] w-full bg-brand/40 transition-opacity duration-300 ${refreshing ? "animate-pulse opacity-100" : "opacity-0"}`} />
+        {/* Silent background reconcile: a sliding hairline, never a spinner over the content. */}
+        <div className={`h-[2px] w-full overflow-hidden transition-opacity duration-300 ${refreshing ? "opacity-100" : "opacity-0"}`}>
+          <div className="ind-run h-full w-1/3 rounded bg-brand" />
+        </div>
       </header>
 
-      {view?.notice && (
-        <p className="px-3 pb-2 pt-2 text-center text-xs font-semibold text-muted">{view.notice}</p>
-      )}
+      {view?.notice && <p className="t-sub px-3 pb-2 pt-2 text-center font-medium text-muted">{view.notice}</p>}
 
       {authed && (
         <Link
           href="/discoveries"
-          className="group relative mx-3 mb-4 mt-1 flex items-center gap-3.5 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,rgba(76,195,138,0.22),rgba(76,141,255,0.16)_55%,rgba(255,179,64,0.14))] p-4 ring-1 ring-white/10 transition-transform duration-300 active:scale-[0.98] md:mx-0"
+          className="press-card ios-card group mx-3 mb-4 mt-1 flex items-center gap-3.5 p-4 md:mx-0"
         >
-          <span className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-accent/20 blur-3xl" />
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-[14px] bg-white/15 text-white backdrop-blur-md ring-1 ring-white/20">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-brand/15 text-brand-ink">
             <SparkleGlyph className="size-5" />
           </span>
-          <span className="relative min-w-0 flex-1">
-            <span className="block text-[16px] font-extrabold tracking-tight text-fg">Discoveries</span>
-            <span className="block truncate text-secondary text-fg/60">Opportunities, people and communities matched to you</span>
+          <span className="min-w-0 flex-1">
+            <span className="t-head block text-fg">Discoveries</span>
+            <span className="t-sub block truncate text-muted">Opportunities, people and communities matched to you</span>
           </span>
-          <ChevronDownGlyph className="relative size-5 shrink-0 -rotate-90 text-fg/50 transition-transform group-hover:translate-x-0.5" />
+          <ChevronDownGlyph className="size-5 shrink-0 -rotate-90 text-muted transition-transform duration-300 group-hover:translate-x-0.5" />
         </Link>
       )}
 

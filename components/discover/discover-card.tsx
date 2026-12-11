@@ -17,37 +17,43 @@ const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFracti
 
 function Badge({ children, className }: { children: React.ReactNode; className: string }) {
   return (
-    <span className={`absolute z-[2] grid size-7 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/15 ${className}`}>{children}</span>
+    <span className={`absolute z-[2] grid size-7 place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl backdrop-saturate-150 ${className}`}>{children}</span>
   );
 }
 
 // Shown when a tile has no thumbnail (or it fails to load) and no caption, so a tile is never blank.
 function Fallback({ icon }: { icon: IconName }) {
   return (
-    <span className="absolute inset-0 grid place-items-center bg-[linear-gradient(145deg,#26211c,#141416)] text-white/35">
-      <Icon name={icon} filled className="size-9" />
+    <span className="absolute inset-0 grid place-items-center bg-card-elevated text-muted">
+      <Icon name={icon} filled tone="none" className="size-9 opacity-60" />
     </span>
   );
 }
 
+// Image fades in once decoded, so tiles settle in instead of popping.
 function TileMedia({ url, caption, fallback }: { url: string | null; caption: string; fallback: IconName }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (url && !failed) {
     return (
       <img
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth > 0) setLoaded(true);
+        }}
         src={url}
         alt=""
         loading="lazy"
         decoding="async"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        className={`absolute inset-0 size-full object-cover transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03] ${loaded ? "opacity-100" : "opacity-0"}`}
       />
     );
   }
   if (!url && caption) {
     return (
-      <span className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(135deg,var(--color-card-alt),var(--color-card))] p-2.5 text-center">
-        <span className="line-clamp-7 text-supporting font-medium leading-[1.35] text-fg">{caption}</span>
+      <span className="absolute inset-0 flex items-center justify-center bg-card-elevated p-3 text-center">
+        <span className="line-clamp-7 text-supporting font-medium leading-[1.35] tracking-[-0.003em] text-fg">{caption}</span>
       </span>
     );
   }
@@ -139,7 +145,7 @@ export function DiscoverCard({
       onClick={onOpen}
       {...hoverProps}
       className={`group relative block w-full overflow-hidden bg-card text-left outline-none transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:ring-2 focus-visible:ring-brand/80 focus-visible:ring-inset ${
-        airy ? "rounded-[18px] active:scale-[0.97]" : ""
+        airy ? "rounded-[20px] shadow-[var(--sh-card)] active:scale-[0.97]" : ""
       }`}
       style={{ aspectRatio: String(aspect), backgroundColor: cover.color ?? undefined }}
     >
@@ -151,16 +157,16 @@ export function DiscoverCard({
       {structured && hasImage && <StructuredTile post={post} hasCover />}
       {playing && videoSrc && <TilePreview key={videoSrc} src={videoSrc} />}
 
-      {isListing && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-black/55" />}
+      {isListing && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-black/55" />}
 
       {/* Hover: soft scrim with counts */}
-      <span className="pointer-events-none absolute inset-0 z-[1] flex items-end gap-2 bg-gradient-to-t from-black/60 via-transparent to-transparent p-2.5 text-[13px] font-bold text-white opacity-0 transition duration-300 group-hover:opacity-100">
-        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
+      <span className="pointer-events-none absolute inset-0 z-[1] flex items-end gap-2 bg-gradient-to-t from-black/55 via-transparent to-transparent p-2.5 text-[13px] font-semibold text-white opacity-0 transition duration-300 group-hover:opacity-100">
+        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-xl">
           <HeartGlyph />
           {compact.format(post.likes_count ?? 0)}
         </span>
-        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
-          <Icon name="comment" filled className="size-[15px]" />
+        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-xl">
+          <Icon name="comment" filled tone="none" className="size-[15px]" />
           {compact.format(post.comments_count ?? 0)}
         </span>
       </span>
@@ -196,11 +202,10 @@ export function DiscoverCard({
       )}
 
       {isListing && price && (
-        <span className="absolute bottom-2 right-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-black/45 px-2.5 py-1 text-micro font-extrabold text-white backdrop-blur-md ring-1 ring-white/15">
+        <span className="absolute bottom-2 left-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-black/45 px-2.5 py-1 text-micro font-semibold tracking-[-0.003em] text-white backdrop-blur-xl">
           ₦{price}
         </span>
       )}
-      {airy && <span className="pointer-events-none absolute inset-0 z-[3] rounded-[18px] ring-1 ring-inset ring-white/[0.08]" />}
     </button>
   );
 }

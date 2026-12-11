@@ -30,8 +30,8 @@ export function SimilarListings({ excludeId, type }: { excludeId: number; type: 
 
   if (!items || items.length === 0) return null;
   return (
-    <section className="mt-8 px-4">
-      <h2 className="mb-3 text-[18px] font-bold tracking-tight text-fg">You might also like</h2>
+    <section className="rise mt-8 px-4">
+      <h2 className="mb-3 t-title !text-[20px] text-fg">You might also like</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((p) => (
           <MarketCard key={p.id} post={p} />

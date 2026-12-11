@@ -102,7 +102,7 @@ function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onA
     : [categoryLabel(c.category), c.course_code].filter(Boolean).join(" · ");
   const title = desk ? (c.course_title ?? c.name) : c.name;
   const spinner = <span className="size-5 animate-spin rounded-full border-2 border-fg border-t-transparent" />;
-  const overlayBtn = "absolute grid size-10 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-90";
+  const overlayBtn = "absolute grid size-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl transition-transform active:scale-90";
   const topPos = { top: "max(12px, env(safe-area-inset-top))" } as const;
   const access = c.join_policy === "open" ? "Open" : c.join_policy === "request" ? "Approval" : "Invite";
 
@@ -179,14 +179,14 @@ function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onA
       </div>
 
       <div className="px-1 pt-4">
-        <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] text-fg">{title}</h1>
+        <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.024em] text-fg">{title}</h1>
         {meta && <p className="mt-2 truncate text-micro font-semibold uppercase tracking-[0.1em] text-muted">{meta}</p>}
         {c.description && <p className="mt-3 line-clamp-3 text-[15px] leading-[1.5] text-fg/75">{c.description}</p>}
         {badges.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-1.5">{badges}</div>}
         <Faces c={c} />
       </div>
 
-      <div className="mt-5 flex divide-x divide-line overflow-hidden rounded-[22px] border border-line bg-surface-subtle shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_30px_-16px_rgba(0,0,0,0.25)]">
+      <div className="mt-5 flex overflow-hidden rounded-[22px] bg-surface-subtle shadow-[var(--sh-card)]">
         <Stat label={c.members_count === 1 ? "Member" : "Members"} value={compactN.format(c.members_count)} />
         <Stat label="Type" value={desk ? "Course Desk" : categoryLabel(c.category)} />
         <Stat label="Access" value={access} />
@@ -351,10 +351,10 @@ export function CommunityView({ slug }: { slug: string }) {
             />
 
             <div ref={anchor} className="mt-5" />
-            <div className="sticky top-0 z-10 -mx-3 bg-bg/75 px-3 pb-2 backdrop-blur-2xl backdrop-saturate-150" style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}>
+            <div className="material sticky top-0 z-10 -mx-3 px-3 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}>
               <div className="relative grid rounded-full bg-surface-interactive p-[3px]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
                 <span ref={indRef} aria-hidden="true" className="absolute inset-y-[3px] left-[3px] will-change-transform" style={{ width: `calc((100% - 6px) / ${tabs.length})` }}>
-                  <span className="block size-full rounded-full bg-bg shadow-[0_1px_6px_rgba(0,0,0,0.2)]" />
+                  <span className="seg-thumb block size-full rounded-full" />
                 </span>
                 {tabs.map((t, i) => {
                   const on = i === index;
@@ -397,7 +397,7 @@ export function CommunityView({ slug }: { slug: string }) {
 
           <aside className="hidden lg:block">
             <div className="sticky top-6 max-h-[calc(100dvh-48px)] overflow-y-auto no-scrollbar">
-              <div className="rounded-[24px] border border-line bg-surface-subtle p-5">
+              <div className="rounded-[24px] bg-surface-subtle p-5 shadow-[var(--sh-card)]">
                 <p className="mb-4 text-micro font-semibold uppercase tracking-[0.1em] text-muted">About</p>
                 <AboutTab c={c} />
               </div>
