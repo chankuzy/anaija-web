@@ -90,9 +90,9 @@ function Gallery({ urls, badge, onOpen }: { urls: string[]; badge: string | null
   const ref = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
   return (
-    <div className="relative mx-4 overflow-hidden rounded-[26px] bg-card md:mx-5">
+    <div className="relative mx-4 overflow-hidden rounded-[32px] bg-card shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.06] md:mx-5">
       {urls.length === 0 ? (
-        <div className="grid h-[240px] place-items-center text-muted md:h-[380px]">No photos</div>
+        <div className="grid h-[330px] place-items-center text-muted md:h-[440px]">No photos</div>
       ) : (
         <div
           ref={ref}
@@ -100,7 +100,7 @@ function Gallery({ urls, badge, onOpen }: { urls: string[]; badge: string | null
             const el = ref.current;
             if (el?.clientWidth) setIdx(Math.round(el.scrollLeft / el.clientWidth));
           }}
-          className="no-scrollbar flex h-[240px] snap-x snap-mandatory overflow-x-auto md:h-[380px]"
+          className="no-scrollbar flex h-[330px] snap-x snap-mandatory overflow-x-auto md:h-[440px]"
         >
           {urls.map((u) => (
             <button key={u} type="button" onClick={() => onOpen(u)} className="h-full w-full shrink-0 snap-center">
@@ -116,9 +116,9 @@ function Gallery({ urls, badge, onOpen }: { urls: string[]; badge: string | null
         </span>
       )}
       {urls.length > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto flex w-fit items-center justify-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-md">
           {urls.map((u, n) => (
-            <span key={u} className={`size-2 rounded-full transition-colors ${n === idx ? "bg-brand" : "bg-fg/35"}`} />
+            <span key={u} className={`h-1.5 rounded-full transition-all duration-300 ${n === idx ? "w-5 bg-white" : "w-1.5 bg-white/50"}`} />
           ))}
         </div>
       )}
@@ -129,7 +129,7 @@ function Gallery({ urls, badge, onOpen }: { urls: string[]; badge: string | null
 function HeartButton({ post }: { post: Post }) {
   const { liked, toggle } = useLike(post);
   return (
-    <button type="button" aria-label={liked ? "Remove like" : "Like"} aria-pressed={liked} onClick={toggle} className="grid size-10 place-items-center text-fg transition-transform active:scale-90">
+    <button type="button" aria-label={liked ? "Remove like" : "Like"} aria-pressed={liked} onClick={toggle} className="grid size-10 place-items-center rounded-full bg-fg/[0.08] text-fg ring-1 ring-white/[0.06] transition active:scale-90">
       <Icon name="heart" filled={liked} className={`size-[26px] ${liked ? "text-like" : "text-fg"}`} />
     </button>
   );
@@ -421,12 +421,12 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
           type="button"
           aria-label="Back"
           onClick={() => (window.history.length > 1 ? router.back() : router.replace("/"))}
-          className="grid size-10 place-items-center text-fg"
+          className="grid size-10 place-items-center rounded-full bg-fg/[0.08] text-fg ring-1 ring-white/[0.06] transition active:scale-90"
         >
           <Icon name="back" className="size-[26px]" />
         </button>
-        <span className="min-w-0 flex-1 truncate text-[18px] font-medium text-fg/90">{TYPE_LABEL[type] ?? "Listing"}</span>
-        <button type="button" aria-label="Share" onClick={() => void share()} className="grid size-10 place-items-center text-fg">
+        <span className="min-w-0 flex-1 truncate text-center text-[16px] font-bold tracking-tight text-fg">{TYPE_LABEL[type] ?? "Listing"}</span>
+        <button type="button" aria-label="Share" onClick={() => void share()} className="grid size-10 place-items-center rounded-full bg-fg/[0.08] text-fg ring-1 ring-white/[0.06] transition active:scale-90">
           <Icon name="share" className="size-[24px]" />
         </button>
         <HeartButton post={l as unknown as Post} />
@@ -518,7 +518,7 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
 
         <div className="my-5" />
 
-        <Link href={isOwn ? "/me" : `/u/${l.author?.username ?? ""}`} className="flex items-center gap-3 rounded-card border border-fg/[0.07] bg-card p-4">
+        <Link href={isOwn ? "/me" : `/u/${l.author?.username ?? ""}`} className="flex items-center gap-3.5 rounded-[26px] border border-line bg-surface-subtle p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_30px_-16px_rgba(0,0,0,0.4)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
           <ProfileHoverCard username={l.author?.username}><Avatar url={l.author?.avatar} name={l.author?.name ?? l.author?.username} size={50} /></ProfileHoverCard>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[17px] font-bold text-fg">{l.author?.name ?? l.author?.username}</span>
@@ -547,7 +547,7 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
         {(type === "product" || type === "rental") && tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {tags.map((t) => (
-              <span key={t} className="rounded-xl bg-surface-interactive px-3.5 py-2 text-[14px] font-medium text-fg/85">
+              <span key={t} className="rounded-full bg-surface-interactive px-4 py-2 text-[14px] font-semibold text-fg/85">
                 {t.replace(/^#/, "")}
               </span>
             ))}
@@ -635,7 +635,7 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
 
       {!isOwn && (
         <div
-          className="sticky z-30 mt-6 flex gap-3 border-t border-fg/[0.06] bg-bg/95 px-5 py-3.5 backdrop-blur"
+          className="sticky z-30 mx-3 mt-6 flex gap-2.5 rounded-[30px] border border-white/10 bg-bg/70 p-2.5 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.65)] backdrop-blur-2xl backdrop-saturate-150"
           style={{ bottom: "calc(var(--nav-h) + env(safe-area-inset-bottom))" }}
         >
           {canOffer && (
@@ -643,7 +643,7 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
               type="button"
               disabled={busy}
               onClick={() => setOfferOpen(true)}
-              className="h-[54px] flex-1 rounded-full border-2 border-brand/70 text-[16px] font-extrabold text-brand transition active:scale-[0.98] disabled:opacity-60"
+              className="h-[52px] flex-1 rounded-full border-2 border-brand/70 text-[16px] font-extrabold text-brand transition active:scale-[0.98] disabled:opacity-60"
             >
               Make an offer
             </button>
@@ -652,7 +652,7 @@ export function ListingView({ id, initial }: { id: string; initial?: ListingFull
             type="button"
             disabled={!enabled || busy}
             onClick={() => void sendInquiry()}
-            className={`h-[54px] flex-1 rounded-full text-[16px] font-extrabold transition active:scale-[0.98] disabled:opacity-60 ${
+            className={`h-[52px] flex-1 rounded-full text-[16px] font-extrabold transition active:scale-[0.98] disabled:opacity-60 ${
               !enabled ? "bg-card-elevated text-muted" : inquired ? "bg-card-elevated text-fg" : "bg-brand text-brand-fg"
             }`}
           >

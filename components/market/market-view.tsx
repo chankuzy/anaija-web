@@ -46,7 +46,7 @@ const TEXT_YELLOW = "text-brand";
 
 // Header icon buttons: bare glyphs, no pill, no border.
 const HDR_ICON =
-  "grid size-11 shrink-0 place-items-center rounded-full text-fg transition-[background-color,transform] hover:bg-surface-interactive active:scale-90 active:bg-surface-interactive motion-reduce:active:scale-100";
+  "grid size-11 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-fg ring-1 ring-white/[0.06] transition-[background-color,transform] hover:bg-fg/[0.12] active:scale-90 motion-reduce:active:scale-100";
 
 // Card geometry is fixed so every card is identical whatever it contains:
 // image 5:4 + body 92px (10 pad + 18 title + 4 gap + 22 price + 8 gap + 20 meta + 10 pad).
@@ -188,7 +188,7 @@ export const MarketCard = memo(function MarketCard({ post: raw, priority = false
   const badge = d?.condition ? (COND[d.condition] ?? null) : type === "rental" ? "For Rent" : null;
 
   return (
-    <div className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-fg/[0.07] bg-card transition-[border-color,transform] duration-150 hover:border-fg/15 has-[a:active]:scale-[0.985] motion-reduce:transition-none motion-reduce:has-[a:active]:scale-100">
+    <div className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] bg-card shadow-[0_1px_2px_rgba(0,0,0,0.3),0_14px_32px_-16px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.07] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-white/15 has-[a:active]:scale-[0.97] motion-reduce:transition-none motion-reduce:has-[a:active]:scale-100">
       <Link href={`/l/${post.id}`} className="flex h-full min-w-0 flex-col">
         <div
           className="relative aspect-[5/4] w-full shrink-0 overflow-hidden bg-card-elevated"
@@ -207,7 +207,7 @@ export const MarketCard = memo(function MarketCard({ post: raw, priority = false
             </span>
           )}
           {badge && (
-            <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold leading-4 text-white">
+            <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold leading-4 text-white ring-1 ring-white/15 backdrop-blur-md">
               {badge}
             </span>
           )}
@@ -241,9 +241,9 @@ export const MarketCard = memo(function MarketCard({ post: raw, priority = false
         aria-label={liked ? "Remove like" : "Like"}
         aria-pressed={liked}
         onClick={toggle}
-        className="hit-area absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/60 transition-transform active:scale-90 motion-reduce:active:scale-100"
+        className="hit-area absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/35 ring-1 ring-white/15 backdrop-blur-md transition-transform active:scale-90 motion-reduce:active:scale-100"
       >
-        <Icon name="heart" filled={liked} className={`size-[18px] transition-colors duration-150 ${liked ? "text-like" : "text-fg"}`} />
+        <Icon name="heart" filled={liked} className={`size-[18px] transition-colors duration-150 ${liked ? "text-like" : "text-white"}`} />
       </button>
     </div>
   );
@@ -252,7 +252,7 @@ export const MarketCard = memo(function MarketCard({ post: raw, priority = false
 // Same outer dimensions as MarketCard so nothing shifts when data arrives.
 function CardSkeleton() {
   return (
-    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-fg/[0.07] bg-card">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] bg-card ring-1 ring-white/[0.07]">
       <Sk className="aspect-[5/4] w-full shrink-0 rounded-none" />
       <div className={`${CARD_BODY} shrink-0 p-2.5`}>
         <Sk className="h-[18px] w-[75%] rounded-full" />
@@ -266,11 +266,11 @@ function CardSkeleton() {
 function SectionHead({ icon, title, onSeeAll }: { icon: IconName; title: string; onSeeAll: () => void }) {
   return (
     <div className="mb-3 flex items-center justify-between">
-      <h2 className="flex items-center gap-2 text-[18px] font-extrabold tracking-tight text-fg">
-        <Icon name={icon} filled className="size-6" />
+      <h2 className="flex items-center gap-2.5 text-[21px] font-extrabold tracking-[-0.02em] text-fg">
+        <span className="grid size-9 place-items-center rounded-[12px] bg-brand/15 text-brand"><Icon name={icon} filled className="size-5" /></span>
         {title}
       </h2>
-      <button type="button" onClick={onSeeAll} className="text-[13px] font-bold text-fg/80 transition-colors hover:text-fg active:text-fg">
+      <button type="button" onClick={onSeeAll} className="text-[14px] font-bold text-brand transition-opacity hover:opacity-80 active:opacity-60">
         See all <span aria-hidden>→</span>
       </button>
     </div>
@@ -282,13 +282,13 @@ function ServicesStrip({ onExplore }: { onExplore: () => void }) {
     <button
       type="button"
       onClick={onExplore}
-      className="flex w-full items-center gap-3 rounded-2xl border border-fg/[0.07] bg-card px-3.5 py-3 text-left transition-colors hover:border-fg/15 active:bg-surface-subtle"
+      className="relative flex w-full items-center gap-3.5 overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,rgba(76,141,255,0.2),rgba(76,195,138,0.14)_60%,rgba(255,179,64,0.12))] p-4 text-left ring-1 ring-white/10 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]"
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-interactive text-fg">
+      <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-white/15 text-fg ring-1 ring-white/20 backdrop-blur-md">
         <Icon name="caseMinimalistic" filled className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-bold text-fg">Services You Might Need</span>
+        <span className="block text-[16px] font-extrabold tracking-tight text-fg">Services You Might Need</span>
         <span className="block truncate text-[12px] text-muted">From tutoring to repairs, find trusted services nearby.</span>
       </span>
       <span className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-4 text-[13px] font-bold ${BTN_WHITE}`}>
@@ -325,7 +325,7 @@ function HomeSkeleton() {
           </div>
         </div>
       ))}
-      <Sk className="h-[70px] w-full rounded-2xl" />
+      <Sk className="h-[82px] w-full rounded-[26px]" />
     </div>
   );
 }
@@ -334,10 +334,10 @@ function Message({ title, body, action }: { title: string; body: string; action?
   return (
     <div className="grid place-items-center px-6 py-24 text-center">
       <div>
-        <p className="text-[15px] font-bold text-fg">{title}</p>
+        <p className="text-[17px] font-extrabold tracking-tight text-fg">{title}</p>
         <p className="mt-1 text-secondary text-muted">{body}</p>
         {action && (
-          <button type="button" onClick={action.onClick} className={`mt-5 h-10 rounded-full px-5 text-secondary font-extrabold ${BTN_YELLOW}`}>
+          <button type="button" onClick={action.onClick} className={`mt-6 h-11 rounded-full px-6 text-secondary font-extrabold shadow-[0_10px_28px_-10px_rgba(0,0,0,0.6)] transition-transform active:scale-95 ${BTN_YELLOW}`}>
             {action.label}
           </button>
         )}
@@ -605,7 +605,7 @@ export function MarketView() {
     body = (
       <>
         <div className="flex items-center justify-between pb-3">
-          <h2 className="text-[18px] font-extrabold tracking-tight text-fg">{typeLabel}</h2>
+          <h2 className="text-[21px] font-extrabold tracking-[-0.02em] text-fg">{typeLabel}</h2>
           <span className="text-[12px] font-semibold text-muted">{sortLabel}</span>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
@@ -633,11 +633,33 @@ export function MarketView() {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-3 pb-8 md:px-4">
-      <header className="sticky top-0 z-30 bg-bg" style={{ paddingTop: "calc(12px + env(safe-area-inset-top))" }}>
-        <div className="flex items-center gap-1 pb-3 pl-1 md:pt-4">
-          <h1 className="min-w-0 flex-1 truncate text-[28px] font-extrabold tracking-tight text-fg">Marketplace</h1>
-          <Link href="/search" aria-label="Search listings" className={HDR_ICON}>
-            <Icon name="search" weight="strong" className="size-[24px]" />
+      <>
+      <div className="flex items-end gap-3 px-1 pb-3" style={{ paddingTop: "calc(14px + env(safe-area-inset-top))" }}>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[38px] font-extrabold leading-none tracking-[-0.035em] text-fg">Marketplace</h1>
+          <p className="mt-2 text-[15px] text-muted">Buy and sell on your campus</p>
+        </div>
+        <button
+          type="button"
+          onClick={sell}
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-extrabold text-brand-fg shadow-[0_10px_28px_-10px_rgba(0,0,0,0.6)] transition-transform active:scale-95"
+        >
+          <Icon name="plus" weight="strong" className="size-[18px]" />
+          Sell
+        </button>
+      </div>
+      <header
+        className="sticky z-30 -mx-3 bg-bg/70 px-3 pb-3 pt-2 backdrop-blur-2xl backdrop-saturate-150 md:mx-0 md:px-0"
+        style={{ top: "env(safe-area-inset-top)" }}
+      >
+        <div className="flex items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="Search listings"
+            className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-fg/[0.07] px-4 text-muted ring-1 ring-white/[0.06] transition-[background-color,transform] hover:bg-fg/[0.1] active:scale-[0.99]"
+          >
+            <Icon name="search" className="size-[18px] shrink-0" />
+            <span className="truncate text-body">Search listings</span>
           </Link>
           <div ref={sortRef} className="relative shrink-0">
             <button
@@ -647,10 +669,10 @@ export function MarketView() {
               onClick={() => setSortOpen((o) => !o)}
               className={HDR_ICON}
             >
-              <Icon name="tuning2" weight="strong" className="size-[24px]" />
+              <Icon name="tuning2" weight="strong" className="size-[22px]" />
             </button>
             {sortOpen && (
-              <div className="mk-pop absolute right-0 top-full z-40 mt-2 w-48 overflow-hidden rounded-2xl border border-fg/10 bg-card-elevated p-1 shadow-2xl">
+              <div className="mk-pop absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-2xl border border-white/10 bg-card-elevated/90 p-1 shadow-2xl backdrop-blur-2xl">
                 {SORTS.map((s) => {
                   const on = !isHome && sort === s.id;
                   return (
@@ -670,11 +692,8 @@ export function MarketView() {
               </div>
             )}
           </div>
-          <button type="button" aria-label="Sell something" onClick={sell} className={HDR_ICON}>
-            <Icon name="plus" weight="strong" className="size-[26px]" />
-          </button>
         </div>
-        <div ref={chipsRef} className="no-scrollbar -mx-3 flex items-center gap-2 overflow-x-auto overscroll-x-contain px-3 pb-3 md:mx-0 md:px-0">
+        <div ref={chipsRef} className="no-scrollbar -mx-3 mt-2.5 flex items-center gap-2 overflow-x-auto overscroll-x-contain px-3 md:mx-0 md:px-0">
           {TYPES.map((t) => {
             const on = type === t.id;
             return (
@@ -686,8 +705,8 @@ export function MarketView() {
                   centerChip(e.currentTarget);
                 }}
                 aria-pressed={on}
-                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold transition-[background-color,color,transform] active:scale-95 motion-reduce:active:scale-100 ${
-                  on ? BTN_WHITE : "border border-fg/10 bg-surface-subtle text-fg hover:bg-surface-interactive"
+                className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold transition-[background-color,color,transform] active:scale-95 motion-reduce:active:scale-100 ${
+                  on ? BTN_WHITE : "bg-fg/[0.07] text-fg ring-1 ring-white/[0.06] hover:bg-fg/[0.12]"
                 }`}
               >
                 {t.icon && <Icon name={t.icon} tone={t.tone} filled className="size-[18px]" />}
@@ -697,6 +716,7 @@ export function MarketView() {
           })}
         </div>
       </header>
+    </>
       <div className="pt-1">
         <div key={bodyKey} className="mk-in">
           {body}

@@ -57,7 +57,7 @@ const first = (n: string | null) => (n ?? "").trim().split(/\s+/)[0] || "Someone
 
 // ONE width rule for the whole page. Phones: full width. md: a 640px column. lg: 620px feed + 40px gap + 320px About card.
 const PAGE = "mx-auto w-full max-w-[640px] px-3 lg:max-w-[1004px]";
-const ICON_BTN = "grid size-10 place-items-center rounded-full border border-line bg-surface-subtle text-fg transition-colors hover:bg-surface-interactive active:scale-95";
+const ICON_BTN = "grid size-11 place-items-center rounded-full bg-surface-interactive text-fg transition-[background-color,transform] hover:bg-surface-elevated active:scale-90";
 
 function Faces({ c }: { c: CommunityDetail }) {
   const faces = c.face_pile ?? [];
@@ -81,26 +81,37 @@ function Faces({ c }: { c: CommunityDetail }) {
 
 // Identity header. The cover bleeds edge to edge on phones (it keeps the crop's own 8:3 ratio, so nothing is cut)
 // and is a rounded card from md up. A bottom gradient melts it into the page; the avatar sits half over it.
+const compactN = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 flex-1 px-3 py-3 text-center">
+      <p className="truncate text-[17px] font-extrabold tracking-[-0.02em] text-fg">{value}</p>
+      <p className="mt-0.5 truncate text-micro font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+    </div>
+  );
+}
+
 function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onAbout, onMembers }: {
   c: CommunityDetail; cover: string | null; avatar: string | null; saving: Kind | null; joining: boolean;
   onJoin: () => void; onMenu: () => void; onView: (url: string) => void; onAbout: () => void; onMembers: () => void;
 }) {
   const desk = c.kind === "course_desk";
-  const members = `${c.members_count} ${c.members_count === 1 ? "member" : "members"}`;
   const meta = desk
-    ? [c.course_code, c.academic_session, members].filter(Boolean).join(" · ")
-    : [categoryLabel(c.category), c.course_code, members].filter(Boolean).join(" · ");
+    ? [c.course_code, c.academic_session].filter(Boolean).join(" · ")
+    : [categoryLabel(c.category), c.course_code].filter(Boolean).join(" · ");
   const title = desk ? (c.course_title ?? c.name) : c.name;
   const spinner = <span className="size-5 animate-spin rounded-full border-2 border-fg border-t-transparent" />;
-  const overlayBtn = "absolute grid size-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition-transform active:scale-95";
+  const overlayBtn = "absolute grid size-10 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-90";
   const topPos = { top: "max(12px, env(safe-area-inset-top))" } as const;
+  const access = c.join_policy === "open" ? "Open" : c.join_policy === "request" ? "Approval" : "Invite";
 
   let join: ReactNode = null;
   if (!c.is_member) {
-    if (c.request_status === "pending") join = <span className="px-2 text-secondary font-semibold text-muted">Requested</span>;
-    else if (c.join_policy === "invite") join = <span className="px-2 text-secondary font-semibold text-muted">Invite only</span>;
+    if (c.request_status === "pending") join = <span className="inline-flex h-11 items-center rounded-full bg-surface-interactive px-5 text-secondary font-bold text-muted">Requested</span>;
+    else if (c.join_policy === "invite") join = <span className="inline-flex h-11 items-center rounded-full bg-surface-interactive px-5 text-secondary font-bold text-muted">Invite only</span>;
     else join = (
-      <button type="button" disabled={joining} onClick={onJoin} className={buttonClass("primary", "h-10 px-6 text-secondary")}>
+      <button type="button" disabled={joining} onClick={onJoin} className={buttonClass("primary", "h-11 px-7 text-secondary shadow-[0_10px_28px_-10px_rgba(0,0,0,0.5)] transition-transform active:scale-95")}>
         {c.join_policy === "request" ? "Request to join" : "Join"}
       </button>
     );
@@ -130,10 +141,12 @@ function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onA
 
   return (
     <div>
-      <div className="relative -mx-3 aspect-[8/3] overflow-hidden bg-surface-interactive md:mx-0 md:rounded-image">
+      <div className="relative -mx-3 aspect-[8/3] overflow-hidden bg-surface-interactive md:mx-0 md:rounded-[28px]">
         {cover && <img src={cover} alt="" className="size-full object-cover" />}
+        {!cover && <div className="absolute inset-0 bg-gradient-to-br from-brand/30 via-brand/10 to-transparent" />}
         {cover && <button type="button" aria-label="View cover" onClick={() => onView(cover)} className="absolute inset-0 cursor-zoom-in" />}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-bg/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-bg to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-black/35 to-transparent" />
         <Link href="/communities" aria-label="Communities" style={topPos} className={`${overlayBtn} left-3`}>
           <Icon name="back" className="size-5" />
         </Link>
@@ -143,18 +156,18 @@ function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onA
         {saving === "cover" && <div className="absolute inset-0 grid place-items-center bg-black/40">{spinner}</div>}
       </div>
 
-      <div className="flex items-end gap-3">
-        <span className="relative -mt-11 shrink-0 rounded-full bg-bg p-1">
-          <button type="button" aria-label="View picture" disabled={!avatar} onClick={() => avatar && onView(avatar)} className="block rounded-full">
-            <CommunityAvatar url={avatar} name={desk ? (c.course_code ?? title) : c.name} size={88} />
+      <div className="flex items-end gap-3 px-1">
+        <span className="relative -mt-12 shrink-0 rounded-full bg-bg p-1.5 shadow-[0_12px_32px_-10px_rgba(0,0,0,0.5)]">
+          <button type="button" aria-label="View picture" disabled={!avatar} onClick={() => avatar && onView(avatar)} className="block rounded-full transition-transform active:scale-95">
+            <CommunityAvatar url={avatar} name={desk ? (c.course_code ?? title) : c.name} size={92} />
           </button>
-          {saving === "avatar" && <span className="absolute inset-1 grid place-items-center rounded-full bg-black/45">{spinner}</span>}
+          {saving === "avatar" && <span className="absolute inset-1.5 grid place-items-center rounded-full bg-black/45">{spinner}</span>}
         </span>
         <span className="flex-1" />
         <div className="flex items-center gap-2 pb-1">
           {join}
           {c.is_member && c.chat_conversation_id && (
-            <Link href={`/c/${c.slug}/chat`} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-fg px-4 text-secondary font-bold text-bg transition-transform active:scale-95">
+            <Link href={`/c/${c.slug}/chat`} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-fg px-5 text-secondary font-bold text-bg transition-transform active:scale-95">
               <Icon name="message" className="size-4" />Chat
             </Link>
           )}
@@ -165,12 +178,18 @@ function Header({ c, cover, avatar, saving, joining, onJoin, onMenu, onView, onA
         </div>
       </div>
 
-      <div className="pt-3">
-        <h1 className="text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-fg">{title}</h1>
-        <p className="mt-2 truncate text-micro font-semibold uppercase tracking-[0.1em] text-muted">{meta}</p>
-        {c.description && <p className="mt-3 line-clamp-3 text-body leading-[1.5] text-fg/80">{c.description}</p>}
+      <div className="px-1 pt-4">
+        <h1 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] text-fg">{title}</h1>
+        {meta && <p className="mt-2 truncate text-micro font-semibold uppercase tracking-[0.1em] text-muted">{meta}</p>}
+        {c.description && <p className="mt-3 line-clamp-3 text-[15px] leading-[1.5] text-fg/75">{c.description}</p>}
         {badges.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-1.5">{badges}</div>}
         <Faces c={c} />
+      </div>
+
+      <div className="mt-5 flex divide-x divide-line overflow-hidden rounded-[22px] border border-line bg-surface-subtle shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_30px_-16px_rgba(0,0,0,0.25)]">
+        <Stat label={c.members_count === 1 ? "Member" : "Members"} value={compactN.format(c.members_count)} />
+        <Stat label="Type" value={desk ? "Course Desk" : categoryLabel(c.category)} />
+        <Stat label="Access" value={access} />
       </div>
     </div>
   );
@@ -331,9 +350,12 @@ export function CommunityView({ slug }: { slug: string }) {
               onMembers={() => setMembersSheet(true)}
             />
 
-            <div ref={anchor} className="mt-4" />
-            <div className="sticky top-0 z-10 -mx-3 border-b border-line bg-bg/90 px-3 backdrop-blur-xl" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-              <div className="relative grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            <div ref={anchor} className="mt-5" />
+            <div className="sticky top-0 z-10 -mx-3 bg-bg/75 px-3 pb-2 backdrop-blur-2xl backdrop-saturate-150" style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}>
+              <div className="relative grid rounded-full bg-surface-interactive p-[3px]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+                <span ref={indRef} aria-hidden="true" className="absolute inset-y-[3px] left-[3px] will-change-transform" style={{ width: `calc((100% - 6px) / ${tabs.length})` }}>
+                  <span className="block size-full rounded-full bg-bg shadow-[0_1px_6px_rgba(0,0,0,0.2)]" />
+                </span>
                 {tabs.map((t, i) => {
                   const on = i === index;
                   return (
@@ -342,16 +364,13 @@ export function CommunityView({ slug }: { slug: string }) {
                       type="button"
                       aria-current={on ? "page" : undefined}
                       onClick={() => goId(t.id)}
-                      className={`flex h-12 items-center justify-center gap-1.5 text-secondary font-bold transition-colors ${on ? "text-fg" : "text-muted hover:text-fg"}`}
+                      className={`relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-full text-secondary font-bold transition-colors duration-200 ${on ? "text-fg" : "text-muted hover:text-fg"}`}
                     >
-                      <Icon name={t.icon} filled={on} className="size-[18px] max-[400px]:hidden" />
+                      <Icon name={t.icon} filled={on} className="size-[16px] max-[400px]:hidden" />
                       {t.label}
                     </button>
                   );
                 })}
-                <span ref={indRef} aria-hidden="true" className="absolute -bottom-px left-0 will-change-transform" style={{ width: `${100 / tabs.length}%` }}>
-                  <span className="mx-auto block h-[3px] w-10 rounded-full bg-brand" />
-                </span>
               </div>
             </div>
 
