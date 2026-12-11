@@ -6,7 +6,7 @@ import { MoreSkeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { DiscoverGrid, DiscoverSkeleton } from "@/components/discover/discover-grid";
 import { PostViewer } from "@/components/discover/post-viewer";
@@ -58,6 +58,20 @@ const TAB_ICON: Record<TabId, IconName> = {
 const EMPTY_POSTS: Post[] = [];
 const noopVisible = () => {};
 
+// Narrow phones (iPhone SE 1st gen / mini-width Androids): the header trades a little size for fit.
+const COMPACT = "(max-width: 374px)";
+function useCompact() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(COMPACT);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(COMPACT).matches,
+    () => false,
+  );
+}
+
 // Remembered across leaving the profile (opening a post's page) and coming back: the selected tab, and the scroll
 // position of each tab. Module scope, so a remount lands exactly where the viewer left.
 const tabMem = new Map<string, TabId>();
@@ -106,13 +120,13 @@ function safeHref(raw: string): { href: string; label: string } | null {
 
 export function ProfileSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[935px]" aria-hidden="true">
+    <div className="mx-auto w-full max-w-[935px] overflow-x-clip" aria-hidden="true">
       <div className="flex items-start gap-4 px-4 pb-4 pt-24 md:gap-8 md:px-6 md:pt-8">
         <div className="size-[98px] shrink-0 animate-pulse rounded-full bg-card-elevated md:order-first md:size-[160px]" />
         <div className="order-first flex-1 space-y-3 md:order-none">
-          <div className="h-6 w-44 animate-pulse rounded bg-card/70" />
+          <div className="h-6 w-44 max-w-full animate-pulse rounded bg-card/70" />
           <div className="h-4 w-28 animate-pulse rounded bg-card/70" />
-          <div className="h-10 w-56 animate-pulse rounded bg-card/70" />
+          <div className="h-10 w-56 max-w-full animate-pulse rounded bg-card/70" />
         </div>
       </div>
       <div className="mt-4">
@@ -156,8 +170,8 @@ function Stat({ value, label, href, inline }: { value: number; label: string; hr
     </>
   ) : (
     <>
-      <p className="text-[21px] font-extrabold leading-none tracking-tight text-fg">{formatCount(value)}</p>
-      <p className="mt-px text-body leading-tight text-fg/55 md:mt-1 md:leading-normal">{label}</p>
+      <p className="text-[19px] font-extrabold leading-none tracking-tight text-fg min-[375px]:text-[21px]">{formatCount(value)}</p>
+      <p className="mt-px text-[13px] leading-tight text-fg/55 min-[375px]:text-body md:mt-1 md:leading-normal">{label}</p>
     </>
   );
   return href ? (
@@ -341,6 +355,7 @@ function InfoPanel({ profile }: { profile: UserProfile }) {
 export function ProfileView({ username }: { username: string }) {
   const router = useRouter();
   const { status, user } = useAuth();
+  const compact = useCompact();
   const authed = status === "authed";
   const own = user?.username === username;
   const mk = username.toLowerCase();
@@ -578,14 +593,14 @@ export function ProfileView({ username }: { username: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[935px] pb-8">
+    <div className="mx-auto w-full max-w-[935px] overflow-x-clip pb-8">
       {/* ───────── MOBILE header: plain black with a faint brand glow, no cover ───────── */}
       <section className="relative isolate overflow-hidden md:hidden">
         <span className={`absolute inset-0 -z-10 ${WARM_GLOW}`} />
 
         <div
           className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-3"
-          style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}
+          style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}
         >
           {own ? (
             <GlassBtn label="Edit profile" onClick={() => router.push("/settings/edit")}>
@@ -612,22 +627,22 @@ export function ProfileView({ username }: { username: string }) {
           </div>
         </div>
 
-        <div className="relative px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 64px)" }}>
-          <div className="flex items-start justify-between gap-4">
+        <div className="relative px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top) + 58px)" }}>
+          <div className="flex items-start justify-between gap-3 min-[375px]:gap-4">
             <div className="min-w-0 flex-1 pt-1">
-              <NameRow profile={profile} className="text-[25px] leading-[1.1] text-fg" />
-              <p className="truncate text-[15px] leading-tight text-fg/55">@{profile.username}</p>
-              <div className="mt-1 flex items-start gap-7">
+              <NameRow profile={profile} className="text-[21px] leading-[1.1] text-fg min-[375px]:text-[25px]" />
+              <p className="truncate text-[14px] leading-tight text-fg/55 min-[375px]:text-[15px]">@{profile.username}</p>
+              <div className="mt-1 flex items-start gap-4 min-[375px]:gap-7">
                 <Stat value={profile.counts.following} label="Following" href={`/u/${profile.username}/following`} />
                 <Stat value={profile.counts.followers} label="Followers" href={`/u/${profile.username}/followers`} />
                 <Stat value={total} label="Posts" />
               </div>
             </div>
-            <AvatarBlock profile={profile} size={88} ring={ring} showAdd={own} onView={viewAvatar} onAddStory={addStory} />
+            <AvatarBlock profile={profile} size={compact ? 76 : 88} ring={ring} showAdd={own} onView={viewAvatar} onAddStory={addStory} />
           </div>
 
           {/* Bio spans the full width, like TikTok: it is not boxed into the stats column. */}
-          {bio && <p className="mt-1 line-clamp-4 whitespace-pre-line text-[15px] leading-[1.25] text-fg/90">{bio}</p>}
+          {bio && <p className="mt-1 line-clamp-4 whitespace-pre-line break-words text-[15px] leading-[1.25] text-fg/90">{bio}</p>}
           <BioLink links={profile.links} onMore={goInfo} />
 
           {!own && (
@@ -703,9 +718,9 @@ export function ProfileView({ username }: { username: string }) {
         </div>
       </section>
 
-      {/* Tabs: icon-only on mobile, labelled from md up. */}
+      {/* Tabs: seven icons share the width equally on mobile (no sideways scroll), labelled from md up. */}
       <div className="flex items-center justify-between md:px-6">
-        <div role="tablist" className="no-scrollbar flex w-full min-w-0 items-center overflow-x-auto md:w-auto md:gap-10 md:overflow-visible">
+        <div role="tablist" className="flex w-full min-w-0 items-center md:w-auto md:gap-10">
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -716,11 +731,11 @@ export function ProfileView({ username }: { username: string }) {
                 aria-selected={active}
                 aria-label={t.label}
                 onClick={() => selectTab(t.id)}
-                className={`relative flex shrink-0 items-center justify-center gap-2.5 px-5 py-2.5 text-label font-bold transition md:px-0 md:pb-3 md:pt-2.5 ${
+                className={`relative flex min-w-0 flex-1 items-center justify-center gap-2.5 py-2.5 text-label font-bold transition md:flex-none md:shrink-0 md:pb-3 md:pt-2.5 ${
                   active ? "text-fg" : "text-fg/45 hover:text-fg/75"
                 }`}
               >
-                <Icon name={TAB_ICON[t.id]} filled={active} className={`size-[24.6px] transition-all duration-200 ${active ? "text-brand" : "text-fg"}`} />
+                <Icon name={TAB_ICON[t.id]} filled={active} className={`size-[24.6px] shrink-0 transition-all duration-200 ${active ? "text-brand" : "text-fg"}`} />
                 <span className="hidden md:inline">{t.label}</span>
                 {active && (
                   <span className="absolute bottom-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-full bg-brand md:inset-x-0 md:left-0 md:w-auto md:translate-x-0" />
