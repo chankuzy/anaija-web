@@ -17,7 +17,7 @@ const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFracti
 
 function Badge({ children, className }: { children: React.ReactNode; className: string }) {
   return (
-    <span className={`icon-shadow absolute z-[2] grid place-items-center text-white ${className}`}>{children}</span>
+    <span className={`absolute z-[2] grid size-7 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/15 ${className}`}>{children}</span>
   );
 }
 
@@ -72,7 +72,7 @@ function TilePreview({ src }: { src: string }) {
 }
 
 const HeartGlyph = () => (
-  <svg viewBox="0 0 24 24" className="size-[19px]" fill="currentColor" aria-hidden="true">
+  <svg viewBox="0 0 24 24" className="size-[15px]" fill="currentColor" aria-hidden="true">
     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
   </svg>
 );
@@ -88,7 +88,9 @@ export function DiscoverCard({
   playing = false,
   onVisible,
   onHover,
+  airy = false,
 }: {
+  airy?: boolean;
   item: DiscoverItem;
   onOpen: () => void;
   videoBadge?: VideoBadge;
@@ -136,7 +138,9 @@ export function DiscoverCard({
       type="button"
       onClick={onOpen}
       {...hoverProps}
-      className="group relative block w-full overflow-hidden bg-card text-left outline-none focus-visible:ring-2 focus-visible:ring-brand/80 focus-visible:ring-inset"
+      className={`group relative block w-full overflow-hidden bg-card text-left outline-none transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:ring-2 focus-visible:ring-brand/80 focus-visible:ring-inset ${
+        airy ? "rounded-[18px] active:scale-[0.97]" : ""
+      }`}
       style={{ aspectRatio: String(aspect), backgroundColor: cover.color ?? undefined }}
     >
       {structured && !hasImage ? (
@@ -149,53 +153,54 @@ export function DiscoverCard({
 
       {isListing && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-black/55" />}
 
-      {/* Hover: soft dim with counts, Instagram-style */}
-      <span className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center gap-5 bg-black/0 text-[15px] font-bold text-white opacity-0 transition duration-200 group-hover:bg-black/35 group-hover:opacity-100">
-        <span className="flex items-center gap-1.5 drop-shadow">
+      {/* Hover: soft scrim with counts */}
+      <span className="pointer-events-none absolute inset-0 z-[1] flex items-end gap-2 bg-gradient-to-t from-black/60 via-transparent to-transparent p-2.5 text-[13px] font-bold text-white opacity-0 transition duration-300 group-hover:opacity-100">
+        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
           <HeartGlyph />
           {compact.format(post.likes_count ?? 0)}
         </span>
-        <span className="flex items-center gap-1.5 drop-shadow">
-          <Icon name="comment" filled className="size-[19px]" />
+        <span className="flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
+          <Icon name="comment" filled className="size-[15px]" />
           {compact.format(post.comments_count ?? 0)}
         </span>
       </span>
 
       {pinned && (
         <Badge className="left-2 top-2">
-          <Icon name="pin" filled tone="none" className="size-[20px]" />
+          <Icon name="pin" filled tone="none" className="size-[15px]" />
         </Badge>
       )}
       {isListing && (
-        <Badge className={`${pinned ? "left-9" : "left-2"} top-2`}>
-          <BagGlyph className="size-[22px]" />
+        <Badge className={`${pinned ? "left-11" : "left-2"} top-2`}>
+          <BagGlyph className="size-[15px]" />
         </Badge>
       )}
       {structured ? (
         <Badge className="right-2 top-2">
-          <Icon name={KIND_META[structured.kind].icon} filled className="size-[22px]" />
+          <Icon name={KIND_META[structured.kind].icon} filled className="size-[15px]" />
         </Badge>
       ) : cover.isVideo ? (
         <Badge className="right-2 top-2">
-          {videoBadge === "clapper" ? <ClapperboardGlyph className="size-[22px]" /> : <PlayGlyph className="size-[22px]" />}
+          {videoBadge === "clapper" ? <ClapperboardGlyph className="size-[15px]" /> : <PlayGlyph className="size-[14px]" />}
         </Badge>
       ) : audioReel ? (
         <Badge className="right-2 top-2">
-          <Icon name="musicNote" filled className="size-[22px]" />
+          <Icon name="musicNote" filled className="size-[15px]" />
         </Badge>
       ) : (
         multi && (
           <Badge className="right-2 top-2">
-            <LayersGlyph className="size-[22px]" />
+            <LayersGlyph className="size-[15px]" />
           </Badge>
         )
       )}
 
       {isListing && price && (
-        <span className="absolute bottom-2 right-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-black/65 px-2.5 py-[3px] text-micro font-bold text-white">
+        <span className="absolute bottom-2 right-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-black/45 px-2.5 py-1 text-micro font-extrabold text-white backdrop-blur-md ring-1 ring-white/15">
           ₦{price}
         </span>
       )}
+      {airy && <span className="pointer-events-none absolute inset-0 z-[3] rounded-[18px] ring-1 ring-inset ring-white/[0.08]" />}
     </button>
   );
 }
