@@ -62,15 +62,15 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
       {cur && (
         <div className="fixed inset-0 z-[90] grid place-items-center px-6" role="alertdialog" aria-modal="true" aria-label={cur.title}>
           <button type="button" aria-label="Cancel" onClick={() => done(false)} className="sv-overlay absolute inset-0 cursor-default bg-black/60" />
-          <div className="sv-rise glass relative w-full max-w-[340px] rounded-floating p-6 text-center">
-            <p className="text-[18px] font-extrabold tracking-tight text-fg">{cur.title}</p>
+          <div className="zoom-in glass relative w-full max-w-[340px] rounded-[22px] p-6 text-center">
+            <p className="t-head text-fg">{cur.title}</p>
             {cur.message && <p className="mt-2 text-secondary leading-[1.45] text-muted">{cur.message}</p>}
             <div className="mt-6 flex flex-col gap-2">
               <button
                 type="button"
                 autoFocus={!cur.danger}
                 onClick={() => done(true)}
-                className={`h-11 rounded-full text-[15px] font-extrabold transition-transform active:scale-[0.98] ${
+                className={`press h-11 rounded-full text-[16px] font-semibold ${
                   cur.danger ? "bg-danger text-white" : "bg-brand text-brand-fg"
                 }`}
               >
@@ -80,7 +80,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 autoFocus={!!cur.danger}
                 onClick={() => done(false)}
-                className="h-11 rounded-full bg-surface-interactive text-[15px] font-bold text-fg transition-colors hover:bg-surface-elevated"
+                className="press h-11 rounded-full bg-surface-interactive text-[16px] font-medium text-fg transition-colors hover:bg-surface-elevated"
               >
                 {cur.cancelLabel ?? "Cancel"}
               </button>

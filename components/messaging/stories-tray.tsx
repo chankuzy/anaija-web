@@ -19,7 +19,7 @@ function Label({
   big?: boolean;
 }) {
   const tone = onDark ? `text-shadow-soft ${dim ? "text-fg/70" : "text-fg"}` : dim ? "text-muted" : "text-fg";
-  return <span className={`w-full truncate font-bold ${big ? "text-secondary" : "text-supporting"} ${tone}`}>{children}</span>;
+  return <span className={`w-full truncate font-medium ${big ? "text-secondary" : "text-supporting"} ${tone}`}>{children}</span>;
 }
 
 // Port of InboxStoriesRow: "Your story" first, then people with unwatched stories, then watched ones.
@@ -49,7 +49,7 @@ export function StoriesTray({
   const myName = me?.name ?? "You";
   const big = size > 60;
   const outer = size + 10; // ring footprint: size + (stroke + gap) * 2
-  const btn = "flex flex-col items-center gap-1.5 text-center outline-none transition-transform active:scale-95";
+  const btn = "press flex flex-col items-center gap-1.5 text-center outline-none";
   const btnStyle = { width: outer + 6 };
   const nameOf = (g: StoryGroup) => (usernames ? g.author.username || g.author.name : g.author.name || g.author.username);
 

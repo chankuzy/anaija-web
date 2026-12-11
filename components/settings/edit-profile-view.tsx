@@ -28,7 +28,7 @@ const SPECS: Record<Kind, CropSpec> = {
 };
 
 const areaCls =
-  "w-full resize-none rounded-input bg-surface-interactive px-5 py-4 text-[15px] font-medium leading-[1.4] text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60";
+  "w-full resize-none rounded-input bg-surface-interactive px-5 py-4 text-[16px] font-normal leading-[1.4] text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60";
 
 // Same key the profile page reads, so the page you return to already shows the new values.
 const profileKey = (username: string) => `profile:${username.toLowerCase()}`;
@@ -214,7 +214,7 @@ function EditForm({ profile }: { profile: UserProfile }) {
       type="button"
       onClick={() => void save()}
       disabled={!canSave}
-      className="h-9 min-w-[76px] rounded-full bg-brand px-5 text-[14px] font-extrabold text-brand-fg transition active:scale-97 disabled:opacity-40"
+      className="press h-9 min-w-[76px] rounded-full bg-brand px-5 text-[15px] font-semibold text-brand-fg disabled:opacity-40"
     >
       {busy ? "Saving…" : "Save"}
     </button>
@@ -324,7 +324,7 @@ function EditForm({ profile }: { profile: UserProfile }) {
             <button
               type="button"
               onClick={() => setLinks((p) => [...p, ""])}
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-surface-interactive px-4 text-secondary font-bold text-fg transition hover:bg-surface-elevated"
+              className="press mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-surface-interactive px-4 text-secondary font-medium text-fg transition-colors hover:bg-surface-elevated"
             >
               <Icon name="plus" className="size-5" />
               Add link

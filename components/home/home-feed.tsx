@@ -303,7 +303,7 @@ export function HomeFeed({
           <button
             type="button"
             onClick={applyFresh}
-            className="sv-rise pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-pill bg-fg px-4 text-xs font-bold text-bg shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition active:scale-95 motion-reduce:active:scale-100"
+            className="rise press pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-pill bg-fg px-4 text-[13px] font-semibold text-bg shadow-[var(--sh-float)]"
           >
             <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 19V5M5 12l7-7 7 7" />
@@ -314,7 +314,7 @@ export function HomeFeed({
       ) : (
         data?.notice && (
           <div role="status" className="pointer-events-none fixed inset-x-0 z-30 flex justify-center" style={pillPos}>
-            <span className="rounded-pill bg-black/75 px-3.5 py-2 text-xs font-semibold text-white">{data.notice}</span>
+            <span className="rounded-pill bg-black/55 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xl">{data.notice}</span>
           </div>
         )
       )}

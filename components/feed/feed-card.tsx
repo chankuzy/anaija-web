@@ -261,7 +261,7 @@ export function FeedCard({
           </div>
 
           {toast && (
-            <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white">
+            <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-full bg-black/50 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-xl">
               {toast}
             </div>
           )}

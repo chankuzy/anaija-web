@@ -85,13 +85,13 @@ export function ProfileMenu({
     }
   }
 
-  const row = "flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-semibold text-fg transition hover:bg-fg/10 active:bg-fg/15";
+  const row = "flex w-full items-center gap-3 px-4 py-3 text-left text-[16px] font-normal tracking-[-0.011em] text-fg transition-colors hover:bg-fg/8 active:bg-fg/12";
   return (
     <div className="fixed inset-0 z-50">
       <button type="button" aria-label="Close menu" onClick={onClose} className="absolute inset-0 cursor-default bg-black/40" />
       <div
         role="menu"
-        className="glass absolute right-3 w-[252px] overflow-hidden rounded-card py-1.5 shadow-2xl"
+        className="glass zoom-in absolute right-3 w-[252px] origin-top-right overflow-hidden rounded-[18px] py-1.5"
         style={{ top: "calc(60px + env(safe-area-inset-top))" }}
       >
         {following && (
@@ -111,8 +111,8 @@ export function ProfileMenu({
             <button type="button" role="menuitem" className={row} onClick={() => void toggleNotify()}>
               <Icon name="bell" filled={notify === true} className={`size-5 ${notify ? "text-brand" : "text-fg"}`} />
               <span className="flex-1">Notify me of posts</span>
-              <span className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-all ${notify ? "justify-end bg-brand" : "justify-start bg-fg/25"}`}>
-                <span className={`size-4 rounded-full ${notify ? "bg-brand-fg" : "bg-fg"}`} />
+              <span className={`flex h-[26px] w-[44px] items-center rounded-full p-[2px] transition-colors duration-300 ${notify ? "justify-end bg-success" : "justify-start bg-fg/25"}`}>
+                <span className={`size-[22px] rounded-full bg-white shadow-[0_2px_5px_rgba(0,0,0,0.3)]`} />
               </span>
             </button>
             <div className="my-1 h-1.5" />

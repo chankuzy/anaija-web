@@ -16,7 +16,7 @@ export function HomeSkeleton() {
               <Sk className="h-3 w-20 rounded-full" />
             </div>
           </div>
-          <Sk className="aspect-[4/5] w-full md:rounded-lg" />
+          <Sk className="aspect-[4/5] w-full md:rounded-[20px]" />
           <div className="mt-3 flex gap-3 px-3 md:px-0">
             <Sk className="h-6 w-14 rounded-full" />
             <Sk className="h-6 w-14 rounded-full" />
@@ -31,15 +31,15 @@ export function HomeSkeleton() {
 
 export function HomeMessage({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex min-h-[55dvh] flex-col items-center justify-center gap-2 px-9 text-center">
-      <h2 className="text-label font-bold text-fg">{title}</h2>
+    <div className="rise flex min-h-[55dvh] flex-col items-center justify-center gap-2 px-9 text-center">
+      <h2 className="t-head text-fg">{title}</h2>
       {sub && <p className="max-w-xs text-secondary leading-snug text-muted">{sub}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-const pill = "inline-flex h-11 items-center justify-center rounded-pill px-6 text-secondary font-bold";
+const pill = "press inline-flex h-11 items-center justify-center rounded-pill px-6 text-[15px] font-semibold";
 export const PRIMARY = `${pill} bg-brand text-brand-fg hover:bg-brand-hover`;
 export const QUIET = `${pill} bg-surface-interactive text-fg hover:bg-surface-elevated`;
 
@@ -88,8 +88,8 @@ export function HomeCaughtUp({ actions, isGuest, busy, onRefresh }: { actions: s
   const list = actions.filter((a) => a in ACTION_LABELS);
   if (list.length === 0) list.push("refresh");
   return (
-    <section className="mx-4 mb-8 rounded-image bg-surface-subtle px-6 py-8 text-center md:mx-0">
-      <h2 className="text-section font-extrabold text-fg">You&apos;re all caught up</h2>
+    <section className="ios-card rise mx-4 mb-8 px-6 py-8 text-center md:mx-0">
+      <h2 className="t-title text-fg">You&apos;re all caught up</h2>
       <p className="mx-auto mt-2 max-w-xs text-body leading-snug text-muted">
         {isGuest
           ? "That's everything public on Anaija right now. Sign up to follow people and get a feed built around you."

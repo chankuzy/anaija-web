@@ -77,9 +77,9 @@ export function Picker({
         aria-expanded={open}
         aria-label={`${label}: ${selected?.label ?? "not selected"}`}
         onClick={() => setOpen(true)}
-        className="flex h-14 w-full items-center gap-3 rounded-input bg-card px-5 text-left text-[15px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/60 enabled:hover:bg-card-elevated disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-[52px] w-full items-center gap-3 rounded-input bg-card px-4 text-left text-[16px] font-normal tracking-[-0.011em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand/60 enabled:hover:bg-card-elevated disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className={`min-w-0 flex-1 truncate ${selected ? "font-semibold text-fg" : "text-muted"}`}>{shown}</span>
+        <span className={`min-w-0 flex-1 truncate ${selected ? "text-fg" : "text-muted"}`}>{shown}</span>
         <Chevron />
       </button>
       {open &&
@@ -162,19 +162,19 @@ function Sheet({
     >
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="ob-fade absolute inset-0 cursor-default bg-black/65" />
       <div
-        className="ob-sheet relative flex max-h-[min(82dvh,640px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[var(--sheet-bg)] text-fg shadow-[0_-10px_36px_rgba(0,0,0,0.2)] md:rounded-[28px] md:shadow-[0_18px_48px_rgba(0,0,0,0.25)]"
+        className="sheet-up relative flex max-h-[min(82dvh,640px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[var(--sheet-bg)] text-fg shadow-[var(--sh-float)] md:rounded-[28px]"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-fg/20 md:hidden" />
         <div className="flex items-center justify-between px-6 pb-2 pt-4">
-          <h2 className="text-[18px] font-extrabold tracking-tight">{label}</h2>
+          <h2 className="t-head">{label}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="-mr-2 grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-fg/8 hover:text-fg">
             <Cross />
           </button>
         </div>
         {searchable && (
           <div className="px-5 pb-2 pt-1">
-            <div className="flex h-12 items-center gap-2.5 rounded-full bg-card px-4 focus-within:ring-2 focus-within:ring-brand/60">
+            <div className="flex h-11 items-center gap-2.5 rounded-[12px] bg-card px-3.5 transition-colors focus-within:bg-card-elevated">
               <Glass />
               <input
                 ref={search}
@@ -185,7 +185,7 @@ function Sheet({
                 }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-muted"
+                className="min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-muted"
               />
             </div>
           </div>
@@ -209,7 +209,7 @@ function Sheet({
                   className={`flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3.5 transition-colors ${k === at ? "bg-fg/8" : ""}`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className={`block text-[15px] leading-snug text-fg ${sel ? "font-extrabold" : "font-semibold"}`}>{o.label}</span>
+                    <span className={`block text-[16px] leading-snug tracking-[-0.011em] text-fg ${sel ? "font-semibold" : "font-normal"}`}>{o.label}</span>
                     {o.hint && <span className="mt-0.5 block text-supporting text-muted">{o.hint}</span>}
                   </span>
                   {sel && (

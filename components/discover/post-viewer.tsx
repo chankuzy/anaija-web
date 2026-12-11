@@ -86,7 +86,7 @@ export function PostViewer({
 
   return (
     <div
-      className="fixed inset-0 z-[45] bg-black"
+      className="sv-overlay fixed inset-0 z-[45] bg-black"
       role="dialog"
       aria-modal="true"
       style={{ "--nav-h": "0px" } as React.CSSProperties}
@@ -114,7 +114,7 @@ export function PostViewer({
         type="button"
         aria-label="Close"
         onClick={() => history.back()}
-        className="absolute left-3 z-10 grid size-10 place-items-center rounded-full bg-black/55 text-white"
+        className="press absolute left-3 z-10 grid size-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl"
         style={{ top: "calc(12px + env(safe-area-inset-top))" }}
       >
         <Icon name="close" className="size-5" />

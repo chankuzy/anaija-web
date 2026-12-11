@@ -12,19 +12,19 @@ export function FeedSkeleton() {
       <div className="feed-card relative overflow-hidden bg-[linear-gradient(to_bottom,#0c0c0c,#000)]">
         <div className="absolute bottom-6 right-3 flex flex-col gap-5" style={{ marginBottom: "var(--nav-h)" }}>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="size-[34px] animate-pulse rounded-full bg-fg/8" />
+            <div key={i} className="size-[34px] sk-block rounded-full" />
           ))}
         </div>
         <div className="absolute inset-x-4 bottom-5 flex flex-col gap-3" style={{ marginBottom: "var(--nav-h)" }}>
           <div className="flex items-center gap-2.5">
-            <div className="size-[38px] animate-pulse rounded-full bg-fg/8" />
+            <div className="size-[38px] sk-block rounded-full" />
             <div className="flex flex-col gap-1.5">
-              <div className="h-3 w-28 animate-pulse rounded-lg bg-fg/8" />
-              <div className="h-2.5 w-16 animate-pulse rounded-lg bg-fg/8" />
+              <div className="h-3 w-28 sk-block rounded-full" />
+              <div className="h-2.5 w-16 sk-block rounded-full" />
             </div>
           </div>
-          <div className="h-3 w-full animate-pulse rounded-lg bg-fg/8" />
-          <div className="h-3 w-44 animate-pulse rounded-lg bg-fg/8" />
+          <div className="h-3 w-full sk-block rounded-full" />
+          <div className="h-3 w-44 sk-block rounded-full" />
         </div>
       </div>
     </div>
@@ -35,7 +35,7 @@ export function FeedError({ message, onRetry }: { message: string; onRetry: () =
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-4 px-8 text-center">
       <p className="text-secondary text-muted">{message}</p>
-      <button type="button" onClick={onRetry} className="text-sm font-bold text-fg">
+      <button type="button" onClick={onRetry} className="press text-[15px] font-semibold text-fg">
         Try again
       </button>
     </div>
@@ -111,7 +111,7 @@ export function CaughtUp({
   return (
     <section className="relative flex h-dvh snap-start items-center justify-center">
       <div className={`feed-card relative flex flex-col items-center justify-center px-8 text-center ${pageBg}`}>
-        <h2 className="text-[22px] font-extrabold text-fg">You&apos;re all caught up</h2>
+        <h2 className="t-title text-fg">You&apos;re all caught up</h2>
         <p className="mb-6 mt-2 max-w-xs text-body leading-snug text-fg/60">
           {isGuest
             ? "That's everything public on Anaija right now. Sign up to follow people and get a feed built around you."
@@ -121,8 +121,8 @@ export function CaughtUp({
           {list.map((a, i) => {
             const cls =
               i === 0
-                ? "h-12 w-full rounded-full bg-brand text-[15px] font-extrabold text-brand-fg disabled:opacity-60 inline-flex items-center justify-center"
-                : "h-12 w-full rounded-full bg-fg/12 text-[15px] font-bold text-fg inline-flex items-center justify-center";
+                ? "press h-12 w-full rounded-full bg-brand text-[16px] font-semibold text-brand-fg disabled:opacity-60 inline-flex items-center justify-center"
+                : "press h-12 w-full rounded-full bg-fg/12 text-[16px] font-medium text-fg inline-flex items-center justify-center";
             return a === "refresh" ? (
               <button key={a} type="button" disabled={busy} onClick={onRefresh} className={cls}>
                 {busy ? "Refreshing…" : ACTION_LABELS[a]}

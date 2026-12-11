@@ -31,7 +31,7 @@ function RailButton({
         aria-label={aria}
         aria-pressed={pressed}
         onClick={onClick}
-        className="flex flex-col items-center gap-1 text-white transition-transform duration-150 active:scale-[0.82]"
+        className="press flex flex-col items-center gap-1 text-white active:!scale-[0.85]"
       >
         <span className="grid size-12 place-items-center rounded-full bg-surface-interactive transition-colors hover:bg-surface-elevated">
           {children}
@@ -46,10 +46,10 @@ function RailButton({
       aria-label={aria}
       aria-pressed={pressed}
       onClick={onClick}
-      className="flex flex-col items-center gap-[3px] text-white transition-transform duration-150 active:scale-[0.82]"
+      className="press flex flex-col items-center gap-[3px] text-white active:!scale-[0.85]"
     >
       <span className="icon-shadow">{children}</span>
-      {label ? <span className="text-shadow text-supporting font-bold">{label}</span> : null}
+      {label ? <span className="text-shadow text-supporting font-semibold">{label}</span> : null}
     </button>
   );
 }
@@ -94,7 +94,7 @@ export function ActionRail({
             type="button"
             aria-label={muted ? "Unmute" : "Mute"}
             onClick={toggleMute}
-            className="mb-1 grid size-[38px] place-items-center rounded-full bg-black/45 text-white"
+            className="press mb-1 grid size-[38px] place-items-center rounded-full bg-black/40 text-white backdrop-blur-xl"
           >
             <Icon name={muted ? "volumeOff" : "volumeOn"} className="size-[19px]" />
           </button>
