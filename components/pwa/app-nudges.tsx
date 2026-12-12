@@ -43,8 +43,8 @@ function snooze(k: Kind) {
   } catch {}
 }
 
-const BTN = "h-11 rounded-full bg-brand px-5 text-[14px] font-extrabold text-brand-fg transition active:scale-[0.97] disabled:opacity-50";
-const GHOST = "h-11 rounded-full px-4 text-[14px] font-semibold text-fg/70 transition-colors hover:bg-fg/8 hover:text-fg";
+const BTN = "press h-11 rounded-full bg-brand px-5 text-[15px] font-semibold text-brand-fg disabled:opacity-50";
+const GHOST = "press h-11 rounded-full px-4 text-[15px] font-medium text-fg/70 transition-colors hover:bg-fg/8 hover:text-fg";
 
 function ShareGlyph() {
   return (
@@ -200,7 +200,7 @@ export function AppNudges() {
     <div
       role="region"
       aria-label={card === "push" ? "Turn on notifications" : "Install Anaija"}
-      className="anaija-nudge fixed inset-x-3 z-50 mx-auto max-w-[440px] overflow-hidden rounded-3xl bg-surface-subtle p-4 shadow-[0_18px_50px_rgba(0,0,0,0.22)] ring-1 ring-line md:inset-x-auto md:left-24 md:mx-0 md:w-[400px]"
+      className="anaija-nudge fixed inset-x-3 z-50 mx-auto max-w-[440px] material ios-float overflow-hidden rounded-3xl p-4 md:inset-x-auto md:left-24 md:mx-0 md:w-[400px]"
       style={{ bottom: "calc(var(--nav-h, 0px) + env(safe-area-inset-bottom) + 12px)" }}
     >
       <button type="button" aria-label="Not now" onClick={later} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-muted hover:bg-fg/8 hover:text-fg">
@@ -219,7 +219,7 @@ export function AppNudges() {
               <span className="size-10 shrink-0 rounded-xl" style={{ background: "linear-gradient(135deg, var(--color-brand), var(--color-warm))" }} />
             </div>
           </div>
-          <h2 className="mt-3.5 pr-8 text-[17px] font-extrabold tracking-tight text-fg">{done ? "You're all set" : "Never miss a message"}</h2>
+          <h2 className="t-head mt-3.5 pr-8 text-fg">{done ? "You're all set" : "Never miss a message"}</h2>
           <p className="mt-1 text-[13.5px] leading-[1.4] text-fg/65">
             {done
               ? "We'll let you know when something happens."

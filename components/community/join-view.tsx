@@ -71,15 +71,15 @@ export function JoinView({ token }: { token: string }) {
         )
       ) : p.state !== "valid" || !p.community ? (
         <>
-          <p className="text-[20px] font-extrabold text-fg">Invitation unavailable</p>
+          <p className="t-title text-fg">Invitation unavailable</p>
           <p className="mt-2 text-secondary leading-[1.45] text-muted">{BAD[p.state] ?? BAD.invalid}</p>
           <Link href="/communities" className={buttonClass("outline", "mx-auto mt-6 h-11 px-6")}>Browse communities</Link>
         </>
       ) : (
-        <div className="sv-rise">
+        <div className="rise">
           <span className="mx-auto block w-fit"><Avatar url={p.community.avatar} name={p.community.name} size={96} /></span>
           <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">{desk ? "Course Desk" : "You're invited to join"}</p>
-          <h1 className="mt-1.5 text-[26px] font-extrabold leading-[1.15] tracking-tight text-fg">{desk ? desk.course_title : p.community.name}</h1>
+          <h1 className="t-hero mt-1.5 text-fg">{desk ? desk.course_title : p.community.name}</h1>
           {facts && <p className="mt-1.5 text-secondary leading-snug text-muted">{facts}</p>}
           {desk?.verified && (
             <p className="mt-2 inline-flex items-center gap-1 text-supporting font-semibold text-brand-ink">
@@ -120,7 +120,7 @@ export function JoinView({ token }: { token: string }) {
               <button type="button" onClick={() => openAuth({ mode: "join", next })} className={buttonClass("primary", "mt-7 h-12 w-full")}>
                 Create account to {request ? "request access" : "join"}
               </button>
-              <button type="button" onClick={() => openAuth({ mode: "signin", next, reason: "Sign in to continue to this invitation." })} className="mt-2 h-11 w-full rounded-full text-[15px] font-semibold text-muted transition-colors hover:text-fg">
+              <button type="button" onClick={() => openAuth({ mode: "signin", next, reason: "Sign in to continue to this invitation." })} className="press mt-2 h-11 w-full rounded-full text-[16px] font-medium text-muted transition-colors hover:text-fg">
                 I already have an account
               </button>
               <p className="mt-2 text-supporting leading-[1.4] text-muted">It takes a few seconds, and brings you straight back here.</p>

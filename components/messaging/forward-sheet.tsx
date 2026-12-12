@@ -141,15 +141,15 @@ export function ForwardSheet({ message, onClose }: { message: Message; onClose: 
       >
         <div {...handle} className="relative flex h-12 shrink-0 touch-none items-center justify-center">
           <span className="absolute top-2 h-1 w-9 rounded-full bg-fg/20 md:hidden" />
-          <h2 className="mt-1.5 text-[16px] font-bold tracking-tight text-fg md:mt-0">Forward to</h2>
+          <h2 className="t-head mt-1.5 text-fg md:mt-0">Forward to</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="absolute right-2 grid size-9 place-items-center rounded-full text-fg hover:bg-fg/8">
             <Icon name="close" className="size-5" />
           </button>
         </div>
         <div className="shrink-0 px-4 pb-2">
-          <label className="flex h-11 items-center gap-2.5 rounded-full bg-surface-interactive px-3.5">
+          <label className="flex h-11 items-center gap-2.5 rounded-[12px] bg-surface-subtle px-3.5">
             <Icon name="search" className="size-[18px] shrink-0 text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" autoComplete="off" className="min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-muted" />
           </label>
         </div>
         {error && <p role="alert" className="shrink-0 px-5 pb-2 text-[12.5px] font-medium text-danger">{error}</p>}
@@ -176,7 +176,7 @@ export function ForwardSheet({ message, onClose }: { message: Message; onClose: 
                     type="button"
                     disabled={sent || busyKey !== null}
                     onClick={() => void send(t)}
-                    className={`flex h-8 min-w-[76px] items-center justify-center gap-1 rounded-full px-4 text-[13px] font-bold transition-transform active:scale-90 ${sent ? "bg-surface-interactive text-muted" : "bg-brand text-brand-fg"}`}
+                    className={`flex h-8 min-w-[76px] items-center justify-center gap-1 press rounded-full px-4 text-[13px] font-semibold ${sent ? "bg-surface-interactive text-muted" : "bg-brand text-brand-fg"}`}
                   >
                     {sent ? (<><Icon name="check" weight="strong" className="size-3.5" />Sent</>) : busyKey === t.key ? <Spinner className="size-4" /> : "Send"}
                   </button>

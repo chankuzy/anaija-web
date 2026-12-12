@@ -118,7 +118,7 @@ export function MomentView({ code }: { code: string }) {
             <p className="text-supporting text-muted">{meta.tag}</p>
           </div>
         </div>
-        {v.can_view && <h1 className="mt-3 text-[26px] font-extrabold leading-[1.15] tracking-tight text-fg">{m.title}</h1>}
+        {v.can_view && <h1 className="t-title mt-3 !text-[26px] text-fg">{m.title}</h1>}
         {v.can_view && m.body && <p className="mt-2 whitespace-pre-wrap text-body leading-[1.5] text-fg/85">{m.body}</p>}
         {v.can_view && m.type !== "dept_war" && (
           <div className="mt-3 flex items-center gap-2 text-secondary text-muted">

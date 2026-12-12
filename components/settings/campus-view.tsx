@@ -43,8 +43,8 @@ function Chip({ label, selected, onClick }: { label: string; selected: boolean; 
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`rounded-full px-4 py-2 text-[14px] transition ${
-        selected ? "bg-brand font-extrabold text-brand-fg" : "bg-surface-interactive font-bold text-fg/70 hover:text-fg"
+      className={`press rounded-full px-4 py-2 text-[14px] transition-colors ${
+        selected ? "bg-brand font-semibold text-brand-fg" : "bg-surface-interactive font-medium text-fg/70 hover:text-fg"
       }`}
     >
       {label}
@@ -102,23 +102,23 @@ function InstitutionPicker({ onPick, onClose }: { onPick: (i: Institution) => vo
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label="Your institution">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/60" />
-      <div className="glass relative flex h-[min(78dvh,600px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] md:rounded-[28px]">
+      <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/60" />
+      <div className="glass sheet-up relative flex h-[min(78dvh,600px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] md:rounded-[28px]">
         <div className="flex items-center justify-between px-5 pb-2 pt-5">
-          <h2 className="text-[17px] font-bold tracking-tight text-fg">Your institution</h2>
+          <h2 className="t-head text-fg">Your institution</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="grid size-10 place-items-center rounded-full text-fg/60 hover:bg-fg/8 hover:text-fg">
             <Icon name="close" className="size-6" />
           </button>
         </div>
         <div className="px-4 pb-2">
-          <div className="flex h-11 items-center gap-2.5 rounded-full bg-surface-interactive px-4">
+          <div className="flex h-11 items-center gap-2.5 rounded-[12px] bg-surface-subtle px-4">
             <Icon name="search" className="size-5 shrink-0 text-muted" />
             <input
               autoFocus
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Search institutions"
-              className="min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-muted"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-fg outline-none placeholder:text-muted"
             />
           </div>
         </div>
@@ -343,7 +343,7 @@ function CampusForm({ initial, onSaved }: { initial: CampusFull; onSaved: () => 
         type="button"
         onClick={() => void save()}
         disabled={busy || (!!inst && !ready)}
-        className="mt-8 h-12 w-full rounded-full bg-brand text-[15px] font-extrabold text-brand-fg transition hover:bg-brand-hover active:scale-[0.99] disabled:opacity-50"
+        className="press mt-8 h-12 w-full rounded-full bg-brand text-[16px] font-semibold text-brand-fg hover:bg-brand-hover disabled:opacity-40"
       >
         {busy ? "Saving…" : "Save"}
       </button>
@@ -369,9 +369,9 @@ export function CampusView() {
     <SettingsPage title="Campus & Institution" backHref="/settings">
       {error ? (
         <div className="py-16 text-center">
-          <p className="text-[17px] font-bold text-fg">Couldn&apos;t load</p>
+          <p className="t-head text-fg">Couldn&apos;t load</p>
           <p className="mt-1 text-body text-muted">{error}</p>
-          <button type="button" onClick={() => void refresh()} className="mt-5 h-10 rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg">
+          <button type="button" onClick={() => void refresh()} className="press mt-5 h-10 rounded-full bg-brand px-5 text-[15px] font-semibold text-brand-fg">
             Try again
           </button>
         </div>

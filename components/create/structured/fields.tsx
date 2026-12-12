@@ -7,9 +7,9 @@ import { formatBytes } from "@/lib/feed/structured";
 import { Switch } from "../ui";
 
 export const INPUT =
-  "h-[52px] w-full rounded-input bg-surface-subtle px-5 text-[15px] text-fg outline-none placeholder:text-muted disabled:opacity-60 [color-scheme:dark]";
+  "h-[52px] w-full rounded-input bg-surface-subtle px-4 text-[16px] tracking-[-0.011em] text-fg transition-colors focus:bg-surface-interactive outline-none placeholder:text-muted disabled:opacity-60";
 export const AREA =
-  "w-full resize-none rounded-input bg-surface-subtle px-5 py-4 text-[15px] leading-[1.45] text-fg outline-none placeholder:text-muted disabled:opacity-60";
+  "w-full resize-none rounded-input bg-surface-subtle px-4 py-4 text-[16px] leading-[1.4] tracking-[-0.011em] text-fg transition-colors focus:bg-surface-interactive outline-none placeholder:text-muted disabled:opacity-60";
 
 export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
@@ -31,7 +31,7 @@ export function Chip({ on, onClick, disabled, children }: { on: boolean; onClick
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-full px-3.5 py-2 text-secondary disabled:opacity-60 ${on ? "bg-brand font-extrabold text-brand-fg" : "bg-surface-interactive font-bold text-fg"}`}
+      className={`press rounded-full px-3.5 py-2 text-secondary transition-colors disabled:opacity-60 ${on ? "bg-brand font-semibold text-brand-fg" : "bg-surface-interactive font-medium text-fg"}`}
     >
       {children}
     </button>

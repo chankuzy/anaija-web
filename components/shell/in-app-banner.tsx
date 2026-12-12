@@ -179,7 +179,7 @@ export function InAppBanner() {
         onPointerCancel={onUp}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => !press.current && setPaused(false)}
-        className={`anaija-banner group pointer-events-auto relative w-full max-w-[420px] cursor-pointer touch-none select-none overflow-hidden rounded-[22px] bg-[var(--sheet-bg)] ${
+        className={`anaija-banner group pointer-events-auto relative w-full max-w-[420px] cursor-pointer touch-none select-none material overflow-hidden rounded-[22px] ${
           leaving ? "anaija-banner-out" : ""
         }`}
         style={{
@@ -200,7 +200,7 @@ export function InAppBanner() {
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 block text-[14.5px] font-bold leading-[1.25] text-fg">{cur.title}</span>
+            <span className="line-clamp-2 block text-[15px] font-semibold leading-[1.25] tracking-[-0.011em] text-fg">{cur.title}</span>
             {cur.body && <span className="mt-0.5 line-clamp-2 block text-[13px] leading-[1.3] text-muted">{cur.body}</span>}
             {cur.more > 0 && <span className="mt-1 block text-micro font-bold text-brand">+{cur.more} more</span>}
           </span>

@@ -22,13 +22,13 @@ function HourRow({ label, value, disabled, onChange }: { label: string; value: n
   return (
     <div className={`flex items-center gap-3.5 px-4 py-3 ${disabled ? "opacity-50" : ""}`}>
       <Icon name="clockCircle" tone="sky" className="size-6 shrink-0" />
-      <span className="min-w-0 flex-1 text-[15px] font-semibold text-fg">{label}</span>
+      <span className="min-w-0 flex-1 text-[16px] font-normal tracking-[-0.011em] text-fg">{label}</span>
       <select
         aria-label={label}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-10 rounded-full bg-surface-interactive px-3 text-secondary font-bold text-fg outline-none"
+        className="h-10 rounded-[10px] bg-surface-interactive px-3 text-[16px] font-medium text-fg outline-none"
       >
         {Array.from({ length: 24 }, (_, h) => (
           <option key={h} value={h} className="bg-card-elevated">
@@ -76,9 +76,9 @@ export function NotificationsView() {
   if (!p) {
     body = error ? (
       <div className="py-16 text-center">
-        <p className="text-[17px] font-bold text-fg">Couldn&apos;t load</p>
+        <p className="t-head text-fg">Couldn&apos;t load</p>
         <p className="mt-1 text-body text-muted">{error}</p>
-        <button type="button" onClick={() => void refresh()} className="mt-5 h-10 rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg">
+        <button type="button" onClick={() => void refresh()} className="press mt-5 h-10 rounded-full bg-brand px-5 text-[15px] font-semibold text-brand-fg">
           Try again
         </button>
       </div>

@@ -238,7 +238,7 @@ export function EntryCard({ code, e, big = false, animate = null, delay = 0, can
     }
   }
   return (
-    <div id={`r${e.id}`} className={`rounded-[22px] bg-surface-subtle p-4 ${animate === "reveal" ? "mo-reveal" : animate === "in" ? "mo-in" : ""}`} style={delay ? { animationDelay: `${delay}ms` } : undefined}>
+    <div id={`r${e.id}`} className={`ios-card p-4 ${animate === "reveal" ? "mo-reveal" : animate === "in" ? "mo-in" : ""}`} style={delay ? { animationDelay: `${delay}ms` } : undefined}>
       <div className="flex items-center gap-2.5">
         <Byline e={e} />
         {e.is_mine && <span className="rounded-pill bg-brand/15 px-2 py-0.5 text-micro font-bold text-brand">You</span>}
@@ -343,7 +343,7 @@ export function MomentCard({ c, compact = false }: { c: MomentCardData; compact?
   else if (c.type === "confession_drop" && c.reveal_at && c.status !== "completed") meta = `Reveal ${fmtWhen(c.reveal_at)}`;
   else if (c.status === "draft") meta = "Waiting for a response";
   return (
-    <Link href={c.path} className={`mo-in block rounded-[22px] bg-surface-subtle p-4 transition-colors hover:bg-surface-interactive active:scale-[0.99] ${compact ? "w-[250px] shrink-0" : ""}`}>
+    <Link href={c.path} className={`mo-in ios-card press-card block p-4 ${compact ? "w-[250px] shrink-0" : ""}`}>
       <div className="flex items-start gap-3">
         <TypeIcon type={c.type} size={40} />
         <div className="min-w-0 flex-1">

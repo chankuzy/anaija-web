@@ -39,7 +39,7 @@ function Row({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className={`flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left text-[15px] font-semibold transition-colors hover:bg-fg/5 active:bg-fg/8 disabled:opacity-50 ${
+      className={`press flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left text-[16px] font-normal tracking-[-0.011em] transition-colors hover:bg-fg/5 disabled:opacity-50 ${
         danger ? "text-danger" : "text-fg"
       }`}
     >
@@ -184,7 +184,7 @@ export function PersonSheet({ conv, onClose }: { conv: Conversation; onClose: ()
     <div className="fixed inset-0 z-[55] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" onClick={onClose} className="sv-overlay absolute inset-0 cursor-default bg-black/55" />
       <div
-        className="sv-rise relative w-full max-w-md overflow-hidden rounded-t-sheet bg-[var(--sheet-bg)] md:rounded-floating"
+        className="sheet-up relative w-full max-w-md overflow-hidden rounded-t-sheet bg-[var(--sheet-bg)] shadow-[var(--sh-float)] md:rounded-floating"
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
       >
         <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-fg/20 md:hidden" />
@@ -194,11 +194,11 @@ export function PersonSheet({ conv, onClose }: { conv: Conversation; onClose: ()
             aria-label={hasStory ? "View story" : "Profile picture"}
             disabled={!hasStory}
             onClick={viewStory}
-            className="rounded-full transition-transform active:scale-95 disabled:active:scale-100"
+            className="press rounded-full"
           >
             <StoryRingAvatar url={convAvatar(conv)} name={name} size={96} ring={ring} />
           </button>
-          <p className="mt-4 max-w-full truncate text-[19px] font-extrabold tracking-tight text-fg">{name}</p>
+          <p className="t-title mt-4 max-w-full truncate text-fg">{name}</p>
           {username && <p className="mt-0.5 max-w-full truncate text-secondary text-muted">@{username}</p>}
           {seen && <p className="mt-1 text-supporting text-muted">{seen}</p>}
         </div>

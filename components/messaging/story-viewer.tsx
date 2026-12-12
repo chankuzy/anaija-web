@@ -39,7 +39,7 @@ function HeaderBtn({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`grid size-8 place-items-center rounded-full text-white transition-[background,transform] hover:bg-white/15 active:scale-90 ${className}`}
+      className={`press grid size-8 place-items-center rounded-full text-white transition-colors hover:bg-white/15 ${className}`}
     >
       {children}
     </button>
@@ -397,7 +397,7 @@ function ReplyBar({
           placeholder={`Reply to ${username}...`}
           maxLength={500}
           enterKeyHint="send"
-          className="h-11 min-w-0 flex-1 rounded-full bg-black/40 px-4 text-[14px] font-medium text-white outline-none transition-colors placeholder:text-white/70 focus:bg-black/55 focus-visible:ring-2 focus-visible:ring-brand/60"
+          className="h-11 min-w-0 flex-1 rounded-full bg-black/40 px-4 text-[16px] font-normal text-white outline-none transition-colors placeholder:text-white/70 focus:bg-black/55 focus-visible:ring-2 focus-visible:ring-brand/60"
         />
         {has ? (
           <button type="button" onClick={() => void submit(text)} className="text-[14px] font-extrabold text-brand">
@@ -443,7 +443,7 @@ function OwnBar({ like, hidden, onCreate }: { like: Like; hidden: boolean; onCre
       <button
         type="button"
         onClick={onCreate}
-        className="ml-auto flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-extrabold text-brand-fg transition-[background,transform] hover:bg-brand-hover active:scale-95"
+        className="ml-auto flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-extrabold text-brand-fg press transition-colors hover:bg-brand-hover"
       >
         <Icon name="plus" weight="regular" className="size-[18px]" />
         Add to story
@@ -723,7 +723,7 @@ export function StoryViewer({
         <div
           key={toast.id}
           role="status"
-          className="sv-toast pointer-events-none fixed left-1/2 z-[70] max-w-[85vw] truncate rounded-full bg-surface-elevated px-4 py-2 text-secondary font-bold text-white shadow-lg"
+          className="sv-toast pointer-events-none fixed left-1/2 z-[70] max-w-[85vw] truncate rounded-full bg-black/55 px-4 py-2 text-secondary font-medium text-white backdrop-blur-xl"
           style={{ bottom: "calc(28px + env(safe-area-inset-bottom))" }}
         >
           {toast.text}

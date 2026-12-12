@@ -121,7 +121,7 @@ export function MediaPicker({ max, onClose, onDone }: { max: number; onClose: ()
 
   return (
     <div className="fixed inset-0 z-[75] flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Add photos and videos">
-      <header className="flex items-center gap-2 px-2 pb-1" style={{ paddingTop: "max(8px, env(safe-area-inset-top))" }}>
+      <header className="material relative z-10 flex items-center gap-2 px-2 pb-1" style={{ paddingTop: "max(8px, env(safe-area-inset-top))" }}>
         <button type="button" aria-label="Close" onClick={onClose} className="grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-fg/8">
           <Icon name="close" className="size-6" />
         </button>
@@ -159,12 +159,12 @@ export function MediaPicker({ max, onClose, onDone }: { max: number; onClose: ()
         )}
       </div>
 
-      <div className="flex items-center gap-2 bg-bg px-4 pt-2.5" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>
+      <div className="material flex items-center gap-2 px-4 pt-2.5" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom))" }}>
         <p className="flex-1 text-[13.5px] font-bold text-fg">{sel.length > 0 ? `${sel.length} selected` : `Up to ${max}`}</p>
-        <button type="button" disabled={images.length === 0 || busy} onClick={() => setEditItems(images)} className="h-11 rounded-full bg-card px-5 text-[14px] font-bold text-fg disabled:opacity-40">
+        <button type="button" disabled={images.length === 0 || busy} onClick={() => setEditItems(images)} className="press h-11 rounded-full bg-card px-5 text-[15px] font-medium text-fg disabled:opacity-40">
           Edit
         </button>
-        <button type="button" disabled={selected.length === 0 || busy} onClick={() => onDone(selected)} className="h-11 rounded-full bg-brand px-6 text-[14px] font-extrabold text-brand-fg disabled:opacity-40">
+        <button type="button" disabled={selected.length === 0 || busy} onClick={() => onDone(selected)} className="press h-11 rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-fg disabled:opacity-40">
           {selected.length > 0 ? `Add (${selected.length})` : "Add"}
         </button>
       </div>

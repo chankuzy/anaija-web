@@ -80,7 +80,7 @@ export function PickStep({ c, onNext, onClose }: { c: Composer; onNext: () => vo
       <div className="flex h-[42px] items-center px-3.5 pb-1.5 pt-2" style={{ boxSizing: "content-box" }}>
         <RoundButton icon="close" label="Close" onClick={onClose} />
         <div className="flex flex-1 justify-center">
-          <button type="button" onClick={browse} className="flex items-center gap-0.5 rounded-full bg-card px-3.5 py-2 text-[14.5px] font-bold text-fg">
+          <button type="button" onClick={browse} className="press flex items-center gap-0.5 rounded-full bg-card px-3.5 py-2 text-[15px] font-medium text-fg">
             Browse files
             <Icon name="chevronDown" className="size-[19px]" />
           </button>
@@ -108,11 +108,11 @@ export function PickStep({ c, onNext, onClose }: { c: Composer; onNext: () => vo
       {/* grid */}
       <div className="no-scrollbar relative mt-1.5 min-h-0 flex-1 overflow-y-auto">
         {n === 0 ? (
-          <button type="button" onClick={browse} className="group mx-3.5 mb-3 flex h-[calc(100%-12px)] w-[calc(100%-28px)] flex-col items-center justify-center gap-3 rounded-[22px] bg-surface-subtle text-center transition-colors hover:bg-surface-interactive">
+          <button type="button" onClick={browse} className="press-card group mx-3.5 mb-3 flex h-[calc(100%-12px)] w-[calc(100%-28px)] flex-col items-center justify-center gap-3 rounded-[22px] bg-surface-subtle text-center transition-colors hover:bg-surface-interactive">
             <span className="grid size-16 place-items-center rounded-full bg-card">
               <Icon name="gallery" tone="mint" className="size-7" />
             </span>
-            <span className="text-[17px] font-bold text-fg">Choose photos or videos</span>
+            <span className="t-head text-fg">Choose photos or videos</span>
             <span className="max-w-[260px] text-[12.5px] leading-[1.4] text-muted">
               Drop them here, paste, or browse. {kind === "story" ? "A story takes one item." : kind === "listing" ? "Up to 5 photos." : kind === "photo" ? "Up to 10 photos." : "Up to 10 photos, or videos up to 3 minutes."}
             </span>
@@ -145,14 +145,14 @@ export function PickStep({ c, onNext, onClose }: { c: Composer; onNext: () => vo
           </div>
         )}
         {dragging && (
-          <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-[22px] bg-black/70 ring-2 ring-brand/70 text-[15px] font-bold text-white">
+          <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-[22px] bg-black/70 text-[15px] font-semibold text-white backdrop-blur-xl">
             Drop to add
           </div>
         )}
       </div>
 
       {/* bottom bar */}
-      <div className="flex items-center justify-between bg-bg px-4 pb-3 pt-2.5">
+      <div className="material flex items-center justify-between px-4 pb-3 pt-2.5">
         <p className="text-[13.5px] font-bold text-fg">
           {n > 0 ? `${n} selected` : `Up to ${max}`}
           {totalVideo > 0 && <span className="ml-1 text-[12px] font-normal text-muted"> · {fmt(totalVideo)}</span>}

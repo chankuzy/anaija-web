@@ -11,8 +11,8 @@ const REPEAT_MS = 90_000; // and again this long after each "Not now"
 const NO_BAR = [/^\/login/, /^\/setup/, /^\/create/, /^\/watch/, /^\/messages\/\d+/, /^\/c\/[^/]+\/chat/];
 const NO_SHEET = [/^\/login/, /^\/setup/, /^\/create/, /^\/messages\/\d+/, /^\/c\/[^/]+\/chat/];
 
-const PRIMARY = "h-12 w-full rounded-full bg-brand px-5 text-[15px] font-extrabold text-brand-fg transition active:scale-[0.98] disabled:opacity-60";
-const GHOST = "h-11 w-full rounded-full text-[14px] font-semibold text-fg/70 transition-colors hover:bg-fg/8 hover:text-fg";
+const PRIMARY = "press h-12 w-full rounded-full bg-brand px-5 text-[16px] font-semibold text-brand-fg disabled:opacity-60";
+const GHOST = "press h-11 w-full rounded-full text-[15px] font-medium text-fg/70 transition-colors hover:bg-fg/8 hover:text-fg";
 
 const BENEFITS: [IconName, string][] = [
   ["bell", "Instant notifications for messages and likes"],
@@ -76,7 +76,7 @@ function Bar({ info, busy, onInstall, onHow }: { info: InstallInfo; busy: boolea
     <div
       role="region"
       aria-label="Install Anaija"
-      className="fixed inset-x-3 z-[55] mx-auto flex max-w-[440px] items-center gap-3 rounded-2xl bg-surface-subtle p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.2)] ring-1 ring-line md:inset-x-auto md:right-6 md:mx-0 md:w-[420px]"
+      className="fixed inset-x-3 z-[55] mx-auto material ios-float flex max-w-[440px] items-center gap-3 rounded-2xl p-2.5 md:inset-x-auto md:right-6 md:mx-0 md:w-[420px]"
       style={{ bottom: "calc(var(--nav-h, 0px) + env(safe-area-inset-bottom) + 10px)" }}
     >
       <img src="/icons/icon-192.png" alt="" className="size-10 shrink-0 rounded-[10px]" />
@@ -85,7 +85,7 @@ function Bar({ info, busy, onInstall, onHow }: { info: InstallInfo; busy: boolea
         <p className="text-[12px] leading-[1.35] text-muted">{sub}</p>
       </div>
       {m !== "has-app" && (
-        <button type="button" disabled={busy} onClick={m === "native" ? onInstall : onHow} className="h-9 shrink-0 rounded-full bg-brand px-4 text-[13px] font-extrabold text-brand-fg transition active:scale-95 disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={m === "native" ? onInstall : onHow} className="press h-9 shrink-0 rounded-full bg-brand px-4 text-[13px] font-semibold text-brand-fg disabled:opacity-60">
           {label}
         </button>
       )}
@@ -130,10 +130,10 @@ function Sheet({ info, busy, onInstall, onLater }: { info: InstallInfo; busy: bo
 
   return (
     <div data-install-sheet role="dialog" aria-modal="true" aria-label="Install Anaija" className="fixed inset-0 z-[85] flex items-end justify-center md:items-center">
-      <button type="button" aria-label="Not now" onClick={onLater} className="absolute inset-0 cursor-default bg-black/70" />
-      <div className="relative w-full max-w-[440px] rounded-t-[30px] bg-surface-subtle px-5 pt-6 md:rounded-[30px]" style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}>
+      <button type="button" aria-label="Not now" onClick={onLater} className="sv-overlay absolute inset-0 cursor-default bg-black/70" />
+      <div className="sheet-up relative w-full max-w-[440px] rounded-t-[30px] bg-[var(--sheet-bg)] px-5 pt-6 shadow-[var(--sh-float)] md:rounded-[30px]" style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}>
         <img src="/icons/icon-192.png" alt="" className="mx-auto size-16 rounded-[18px]" />
-        <h2 className="mt-4 text-center text-[20px] font-extrabold tracking-tight text-fg">{title}</h2>
+        <h2 className="t-title mt-4 text-center text-fg">{title}</h2>
         <p className="mx-auto mt-1.5 max-w-[320px] text-center text-[14px] leading-[1.4] text-fg/65">{sub}</p>
 
         {m === "native" && (

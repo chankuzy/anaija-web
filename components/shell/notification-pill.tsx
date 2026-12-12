@@ -272,14 +272,14 @@ function MiniChat({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && submit()}
           placeholder="Message…"
-          className="h-11 min-w-0 flex-1 rounded-full bg-surface-interactive px-4 text-body text-fg outline-none placeholder:text-muted focus:bg-surface-elevated"
+          className="h-11 min-w-0 flex-1 rounded-full bg-surface-interactive px-4 text-[16px] text-fg outline-none placeholder:text-muted focus:bg-surface-elevated"
         />
         <button
           type="button"
           aria-label="Send"
           disabled={!text.trim()}
           onClick={submit}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition active:scale-95 disabled:opacity-35"
+          className="press grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg disabled:opacity-35"
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -522,7 +522,7 @@ export function NotificationPill() {
       {open && (
         <section
           aria-label="Messages and activity"
-          className="pill-card w-[392px] max-w-[calc(100vw-48px)] overflow-hidden rounded-[28px] bg-surface-subtle shadow-[0_18px_50px_rgba(0,0,0,0.22)] ring-1 ring-line"
+          className="pill-card w-[392px] max-w-[calc(100vw-48px)] material ios-float overflow-hidden rounded-[28px]"
         >
           {active ? (
             <MiniChat
@@ -543,7 +543,7 @@ export function NotificationPill() {
           ) : (
             <>
               <div className="p-3 pb-2">
-                <div className="flex gap-1 rounded-full bg-surface-interactive p-1">
+                <div className="flex gap-0.5 rounded-[12px] bg-surface-subtle p-[3px]">
                   {(["chats", "activity"] as Tab[]).map((t) => {
                     const n = t === "chats" ? chatUnread + reqUnread : unseen;
                     const on = tab === t;
@@ -552,8 +552,8 @@ export function NotificationPill() {
                         key={t}
                         type="button"
                         onClick={() => pickTab(t)}
-                        className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-full text-secondary font-semibold transition-colors ${
-                          on ? "bg-brand font-extrabold text-brand-fg" : "text-fg/60 hover:text-fg"
+                        className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-[10px] text-secondary font-medium transition-colors duration-200 ${
+                          on ? "seg-thumb font-semibold text-fg" : "text-fg/60 hover:text-fg"
                         }`}
                       >
                         {t === "chats" ? "Chats" : "Activity"}
@@ -659,7 +659,7 @@ export function NotificationPill() {
             if (p.conv) openChat(p.conv);
             else if (p.act) openAct(p.act, p.act.destination);
           }}
-          className="pill-card flex w-[320px] max-w-[calc(100vw-48px)] items-center gap-3 rounded-2xl bg-surface-subtle p-3 text-left ring-1 ring-line shadow-[0_12px_32px_rgba(0,0,0,0.2)] transition-colors hover:bg-surface-interactive"
+          className="pill-card flex w-[320px] max-w-[calc(100vw-48px)] items-center gap-3 press material ios-float rounded-2xl p-3 text-left"
         >
           <Avatar url={peek.avatar} name={peek.name} size={42} />
           <span className="min-w-0 flex-1">
@@ -675,7 +675,7 @@ export function NotificationPill() {
         onClick={toggle}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`relative flex h-14 items-center gap-3 rounded-full bg-surface-interactive pl-2 pr-5 text-fg shadow-[0_10px_28px_rgba(0,0,0,0.2)] transition hover:bg-surface-elevated active:scale-[0.97] ${
+        className={`press material ios-float relative flex h-14 items-center gap-3 rounded-full pl-2 pr-5 text-fg ${
           badge > 0 && !open ? "pill-glow" : ""
         }`}
       >

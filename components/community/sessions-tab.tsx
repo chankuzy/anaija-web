@@ -20,13 +20,13 @@ const when = (s: SessionCard) =>
 // The signature surface: an ink-dark card with the yellow mask. Counts are the server's, never decorative.
 function InkCard({ s }: { s: SessionCard }) {
   return (
-    <Link href={`/s/${s.code}`} className="block rounded-[20px] border border-line bg-surface-subtle p-4 text-fg transition-transform active:scale-[0.99]">
+    <Link href={`/s/${s.code}`} className="ios-card press-card block p-4 text-fg">
       <div className="flex items-center gap-2.5">
         <span className="grid size-9 place-items-center rounded-full bg-brand text-brand-fg"><Icon name="eyeClosed" filled className="size-5" /></span>
         <StatusChip status={s.status} />
         <span className="ml-auto text-supporting text-muted">{when(s)}</span>
       </div>
-      <p className="mt-3.5 line-clamp-2 text-[18px] font-extrabold leading-[1.2] tracking-tight">{s.title}</p>
+      <p className="t-head mt-3.5 line-clamp-2 !text-[18px] leading-[1.2]">{s.title}</p>
       <p className="mt-2 text-supporting text-muted">
         Anonymous · {plural(s.posts_count, "post", "posts")} · {plural(s.participants_count, "participant", "participants")}
       </p>
@@ -87,7 +87,7 @@ export function SessionsTab({ c, seg0, onJoin }: { c: CommunityDetail; seg0: "se
               {ended.length > 0 && (
                 <>
                   <p className="px-1 pb-2 pt-6 text-micro font-bold uppercase tracking-[0.1em] text-muted">Earlier</p>
-                  <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-subtle">
+                  <div className="ios-card overflow-hidden">
                     {ended.map((s) => (
                       <Link key={s.id} href={`/s/${s.code}`} className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-surface-interactive">
                         <span className="min-w-0 flex-1">

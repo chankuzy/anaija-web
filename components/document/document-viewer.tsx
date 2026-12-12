@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Icon } from "@/components/ui/icon";
+import { Spinner } from "@/components/ui/spinner";
 import { acquirePdf, lowMemory } from "@/lib/documents/pdf";
 import { PdfPageCanvas } from "./pdf-page";
 
@@ -325,7 +326,7 @@ export function DocumentViewer({ url, title, startPage = 0, onClose }: { url: st
   const go = (d: number) => scroller.current?.scrollBy({ left: d * scroller.current.clientWidth, behavior: "smooth" });
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[70] bg-black text-white">
+    <div role="dialog" aria-modal="true" aria-label={title} className="sv-overlay fixed inset-0 z-[70] bg-black text-white">
       {ready && (
         <div
           ref={scroller}
@@ -344,7 +345,7 @@ export function DocumentViewer({ url, title, startPage = 0, onClose }: { url: st
 
       {!ready && !failed && (
         <div className="absolute inset-0 grid place-items-center">
-          <span aria-hidden className="size-7 animate-spin rounded-full border-2 border-fg/25 border-t-white" />
+          <Spinner className="size-7 text-white" />
         </div>
       )}
       {failed && (
@@ -369,11 +370,11 @@ export function DocumentViewer({ url, title, startPage = 0, onClose }: { url: st
         className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-3 bg-gradient-to-b from-black/70 to-transparent px-3 pb-6"
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}
       >
-        <button type="button" aria-label="Close" onClick={onClose} className="pointer-events-auto grid size-10 shrink-0 place-items-center rounded-full bg-black/55">
+        <button type="button" aria-label="Close" onClick={onClose} className="press pointer-events-auto grid size-10 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-xl">
           <Icon name="close" className="size-5" />
         </button>
         <span className="min-w-0 flex-1 truncate text-secondary font-semibold">{title}</span>
-        {pages > 0 && <span className="shrink-0 rounded-pill bg-black/55 px-2.5 py-1 text-micro font-semibold">{cur + 1} / {pages}</span>}
+        {pages > 0 && <span className="shrink-0 rounded-pill bg-white/15 px-2.5 py-1 text-micro font-semibold backdrop-blur-xl">{cur + 1} / {pages}</span>}
       </div>
 
       {pages > 1 && !zoomed && (

@@ -75,10 +75,10 @@ function ToggleRow({
         <span className="block text-[15px] font-medium text-fg">{label}</span>
         {hint && <span className="block truncate text-supporting text-muted">{hint}</span>}
       </span>
-      <span aria-hidden="true" className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-surface-elevated"}`}>
+      <span aria-hidden="true" className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-300 ${on ? "bg-success" : "bg-surface-elevated"}`}>
         <span
-          className={`absolute left-[3px] top-[3px] size-5 rounded-full transition-transform duration-200 ${
-            on ? "translate-x-5 bg-brand-fg" : "translate-x-0 bg-fg/80"
+          className={`absolute left-[2px] top-[2px] size-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)] ${
+            on ? "translate-x-5" : "translate-x-0"
           }`}
         />
       </span>
@@ -95,7 +95,7 @@ function Tile({ it }: { it: SharedItem }) {
         {it.thumb ? (
           <img src={it.thumb} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         ) : (
-          <span className="absolute inset-0" style={{ background: "linear-gradient(160deg,#1d1d24 0%,#0b0b0f 100%)" }} />
+          <span className="absolute inset-0 bg-card-elevated" />
         )}
         {it.postIsVideo && (
           <span className="icon-shadow absolute inset-0 grid place-items-center text-fg">
@@ -256,7 +256,7 @@ export function ConversationDetails({
     <>
       <div className="flex flex-col items-center pt-6 text-center">
         <RingAvatar url={convAvatar(conv)} name={name} size={96} ring={ring} />
-        <p className="mt-4 max-w-full truncate text-[19px] font-bold tracking-tight text-fg">{name}</p>
+        <p className="t-title mt-4 max-w-full truncate text-fg">{name}</p>
         {username && <p className="mt-0.5 max-w-full truncate text-secondary text-muted">@{username}</p>}
         <p className="mt-1.5 text-supporting text-muted">{seen || kind}</p>
         {community && (
@@ -277,7 +277,7 @@ export function ConversationDetails({
         )}
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-[20px] bg-surface-subtle">
+      <div className="ios-card mt-6 overflow-hidden">
         <ToggleRow
           icon={conv.is_muted ? "bellOff" : "bell"}
           label="Mute messages"
@@ -378,7 +378,7 @@ export function ConversationDetails({
       {confirm && (
         <div className="fixed inset-0 z-[70] grid place-items-center px-6" role="alertdialog" aria-modal="true" aria-label="Block">
           <button type="button" aria-label="Cancel" onClick={() => setConfirm(false)} className="absolute inset-0 cursor-default bg-black/60" />
-          <div className="glass relative w-full max-w-sm rounded-floating p-5">
+          <div className="glass zoom-in relative w-full max-w-sm rounded-[22px] p-5">
             <p className="text-base font-bold text-fg">Block {handle}?</p>
             <p className="mt-1 text-sm text-muted">You can undo this any time from Settings.</p>
             <div className="mt-5 flex justify-end gap-2">
@@ -405,7 +405,7 @@ export function ConversationDetails({
     return (
       <aside className="flex w-[340px] shrink-0 flex-col" aria-label="Conversation details">
         <div className="flex items-center gap-2 px-4 py-3.5">
-          <h2 className="flex-1 text-[15px] font-bold text-fg">Details</h2>
+          <h2 className="t-head flex-1 text-fg">Details</h2>
           <button type="button" aria-label="Close details" onClick={onClose} className="grid size-9 place-items-center rounded-full text-fg/60 hover:bg-fg/8 hover:text-fg">
             <Icon name="close" className="size-[18px]" />
           </button>
@@ -422,7 +422,7 @@ export function ConversationDetails({
         <button type="button" aria-label="Back" onClick={onClose} className="grid size-10 place-items-center rounded-full text-fg hover:bg-fg/8">
           <Icon name="back" className="size-6" />
         </button>
-        <h2 className="text-[16px] font-bold text-fg">Details</h2>
+        <h2 className="t-head text-fg">Details</h2>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5" style={{ paddingBottom: "calc(32px + env(safe-area-inset-bottom))" }}>
         {content}

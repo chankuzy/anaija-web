@@ -6,14 +6,14 @@ import type { Composer } from "@/lib/create/use-composer";
 import { Switch } from "./ui";
 import { LocationSelector, LocationFieldTrigger } from "@/components/location/location-selector";
 
-const inputCls = "h-12 w-full rounded-input bg-surface-interactive px-4 text-[15px] font-medium text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60";
+const inputCls = "h-[52px] w-full rounded-input bg-surface-interactive px-4 text-[16px] font-normal tracking-[-0.011em] text-fg outline-none transition-colors placeholder:text-muted focus:bg-surface-elevated";
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3.5 py-2 text-secondary ${on ? "bg-brand font-extrabold text-brand-fg" : "bg-surface-interactive font-bold text-fg"}`}
+      className={`press rounded-full px-3.5 py-2 text-secondary transition-colors ${on ? "bg-brand font-semibold text-brand-fg" : "bg-surface-interactive font-medium text-fg"}`}
     >
       {children}
     </button>

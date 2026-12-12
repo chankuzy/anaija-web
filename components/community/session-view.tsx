@@ -145,7 +145,7 @@ function PostCard({ s, code, post, onChanged, onReport, onModerate, reply = fals
   }
 
   return (
-    <div className={reply ? "flex gap-3 py-2" : "rounded-[22px] bg-surface-subtle p-4"}>
+    <div className={reply ? "flex gap-3 py-2" : "ios-card rise p-4"}>
       {reply && <AliasDot alias={post.alias} />}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2.5">
@@ -353,13 +353,13 @@ export function SessionView({ code }: { code: string }) {
 
   return (
     <div className="mx-auto w-full max-w-[640px] px-4 pb-12 pt-3 md:pt-8">
-      <div className="rounded-[24px] bg-surface-subtle p-5">
+      <div className="ios-card rise p-5">
         <Link href={`/c/${s.community.slug}`} className="flex items-center gap-2.5">
           <Avatar url={s.community.avatar} name={s.community.name} size={28} />
           <span className="truncate text-secondary font-bold text-muted hover:text-fg">{s.community.name}</span>
           <span className="ml-auto"><StatusChip status={s.status} /></span>
         </Link>
-        <h1 className="mt-3 text-[24px] font-extrabold leading-[1.15] tracking-tight text-fg">{s.title}</h1>
+        <h1 className="t-title mt-3 !text-[24px] text-fg">{s.title}</h1>
         {s.description && <p className="mt-1.5 whitespace-pre-wrap text-body leading-[1.5] text-fg/80">{s.description}</p>}
         <p className="mt-3 text-supporting text-muted">
           {s.posts_count} {s.posts_count === 1 ? "post" : "posts"} · {s.participants_count} {s.participants_count === 1 ? "participant" : "participants"}

@@ -6,12 +6,13 @@ import type { ToastMsg } from "@/lib/create/use-composer";
 
 export function Spinner({ dark = false, size = 20 }: { dark?: boolean; size?: number }) {
   return (
-    <span
-      role="status"
-      aria-label="Loading"
-      className={`inline-block animate-spin rounded-full border-2 ${dark ? "border-black/25 border-t-black" : "border-fg/25 border-t-white"}`}
-      style={{ width: size, height: size }}
-    />
+    <span role="status" aria-label="Loading" className={`inline-block ${dark ? "text-brand-fg" : "text-fg"}`} style={{ width: size, height: size }}>
+      <svg viewBox="0 0 24 24" className="ap-spin size-full" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        {Array.from({ length: 12 }, (_, i) => (
+          <line key={i} x1="12" y1="2.5" x2="12" y2="6.5" opacity={0.15 + (i / 11) * 0.85} transform={`rotate(${i * 30} 12 12)`} />
+        ))}
+      </svg>
+    </span>
   );
 }
 
@@ -22,7 +23,7 @@ export function RoundButton({ icon, label, onClick, disabled }: { icon: IconName
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-[38px] shrink-0 place-items-center rounded-full bg-card text-fg transition active:scale-95 disabled:opacity-50"
+      className="press grid size-[38px] shrink-0 place-items-center rounded-full bg-card text-fg disabled:opacity-50"
     >
       <Icon name={icon} className="size-[18px]" />
     </button>
@@ -35,7 +36,7 @@ export function WhitePill({ label, onClick, enabled = true, loading = false }: {
       type="button"
       disabled={!enabled || loading}
       onClick={onClick}
-      className={`inline-flex min-w-[96px] items-center justify-center rounded-full bg-brand px-6 py-3 text-[14px] font-extrabold text-brand-fg transition-opacity ${enabled ? "" : "opacity-30"}`}
+      className={`press inline-flex min-w-[96px] items-center justify-center rounded-full bg-brand px-6 py-3 text-[15px] font-semibold text-brand-fg transition-opacity ${enabled ? "" : "opacity-30"}`}
     >
       {loading ? <Spinner dark size={14} /> : label}
     </button>
@@ -48,7 +49,7 @@ export function PrimaryButton({ label, onClick, loading = false, disabled = fals
       type="button"
       disabled={disabled || loading}
       onClick={onClick}
-      className={`flex h-[50px] items-center justify-center rounded-full bg-brand text-[15px] font-extrabold text-brand-fg transition active:scale-[0.99] disabled:opacity-50 ${className}`}
+      className={`press flex h-[50px] items-center justify-center rounded-full bg-brand text-[16px] font-semibold text-brand-fg disabled:opacity-40 ${className}`}
     >
       {loading ? <Spinner dark /> : label}
     </button>
@@ -61,7 +62,7 @@ export function GhostButton({ label, icon, onClick, disabled }: { label: string;
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex h-[50px] shrink-0 items-center gap-2 rounded-full bg-card px-5 text-[14.5px] font-bold text-fg transition active:scale-[0.99] disabled:opacity-50"
+      className="press flex h-[50px] shrink-0 items-center gap-2 rounded-full bg-card px-5 text-[15px] font-medium text-fg disabled:opacity-50"
     >
       <Icon name={icon} filled className="size-[18px]" />
       {label}
@@ -80,9 +81,9 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
         e.stopPropagation();
         onChange(!on);
       }}
-      className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-surface-elevated"}`}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-300 ${on ? "bg-success" : "bg-surface-elevated"}`}
     >
-      <span className={`absolute top-[3px] size-6 rounded-full transition-[left] duration-150 ${on ? "left-[23px] bg-brand-fg" : "left-[3px] bg-fg/80"}`} />
+      <span className={`absolute left-[2px] top-[2px] size-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)] ${on ? "translate-x-5" : ""}`} />
     </button>
   );
 }
@@ -136,7 +137,7 @@ export function Toast({ toast }: { toast: ToastMsg | null }) {
     <div
       key={toast.id}
       role="status"
-      className={`pointer-events-none fixed left-1/2 z-[80] max-w-[90vw] -translate-x-1/2 rounded-full bg-card-elevated px-4 py-2.5 text-secondary font-semibold shadow-[0_8px_28px_rgba(0,0,0,0.5)] ${
+      className={`pointer-events-none fixed left-1/2 z-[80] max-w-[90vw] -translate-x-1/2 material ios-float rounded-full px-4 py-2.5 text-secondary font-medium ${
         toast.kind === "err" ? "text-danger" : "text-fg"
       }`}
       style={{ bottom: "calc(96px + env(safe-area-inset-bottom))" }}
@@ -167,10 +168,10 @@ export function Sheet({ onClose, children }: { onClose: () => void; children: Re
         className={`absolute inset-0 cursor-default bg-black/55 transition-opacity duration-200 ${shown ? "opacity-100" : "opacity-0"}`}
       />
       <div
-        className={`glass absolute inset-x-0 bottom-0 mx-auto w-full max-w-[520px] rounded-t-sheet transition-transform duration-300 ease-out ${shown ? "translate-y-0" : "translate-y-full"}`}
+        className={`glass absolute inset-x-0 bottom-0 mx-auto w-full max-w-[520px] rounded-t-sheet transition-transform duration-[420ms] [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] ${shown ? "translate-y-0" : "translate-y-full"}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-line" />
+        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-fg/20" />
         {children}
       </div>
     </div>
@@ -196,8 +197,8 @@ export function Dialog({
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center p-5" role="dialog" aria-modal="true">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-black/60" />
-      <div className="relative w-full max-w-sm rounded-floating bg-[var(--sheet-bg)] p-5">
-        <p className="text-[17px] font-bold text-fg">{title}</p>
+      <div className="zoom-in relative w-full max-w-sm rounded-[22px] bg-[var(--sheet-bg)] p-5 shadow-[var(--sh-float)]">
+        <p className="t-head text-fg">{title}</p>
         <div className="mt-4">{children}</div>
         <div className="mt-5 flex justify-end gap-1">
           <button type="button" onClick={onClose} className="h-10 rounded-full px-4 text-sm font-semibold text-muted hover:bg-fg/8">
@@ -214,7 +215,7 @@ export function Dialog({
 
 export function ExitSheet({ onSave, onDiscard, onKeep }: { onSave: () => void; onDiscard: () => void; onKeep: () => void }) {
   const opt = (label: string, cls: string, fn: () => void) => (
-    <button type="button" onClick={fn} className={`w-full py-4 text-[15px] hover:bg-fg/4 ${cls}`}>
+    <button type="button" onClick={fn} className={`press w-full py-4 text-[16px] hover:bg-fg/4 ${cls}`}>
       {label}
     </button>
   );

@@ -42,12 +42,12 @@ export function BlockedView() {
   if (!users && error) {
     body = (
       <div className="py-16 text-center">
-        <p className="text-[17px] font-bold text-fg">Couldn&apos;t load</p>
+        <p className="t-head text-fg">Couldn&apos;t load</p>
         <p className="mt-1 text-body text-muted">{error}</p>
         <button
           type="button"
           onClick={() => void refresh()}
-          className="mt-5 h-10 rounded-full bg-brand px-5 text-secondary font-extrabold text-brand-fg"
+          className="press mt-5 h-10 rounded-full bg-brand px-5 text-[15px] font-semibold text-brand-fg"
         >
           Try again
         </button>
@@ -58,7 +58,7 @@ export function BlockedView() {
   } else if (users.length === 0) {
     body = (
       <div className="py-16 text-center">
-        <p className="text-[17px] font-bold text-fg">No blocked accounts</p>
+        <p className="t-head text-fg">No blocked accounts</p>
         <p className="mt-1 text-body text-muted">People you block will show up here</p>
       </div>
     );
@@ -76,7 +76,7 @@ export function BlockedView() {
               type="button"
               disabled={busy.has(u.id)}
               onClick={() => void unblock(u)}
-              className="h-9 rounded-full bg-surface-interactive px-4 text-supporting font-bold text-fg transition hover:bg-surface-elevated disabled:opacity-50"
+              className="press h-9 rounded-full bg-surface-interactive px-4 text-[13px] font-medium text-fg transition-colors hover:bg-surface-elevated disabled:opacity-50"
             >
               {busy.has(u.id) ? "…" : "Unblock"}
             </button>

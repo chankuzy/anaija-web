@@ -38,7 +38,7 @@ export function PhotoStep({ onContinue }: { onContinue: (action: "done" | "skip"
   return (
     <>
       <div className="flex flex-1 flex-col items-center justify-center">
-        <div className={`rounded-full p-1.5 ring-2 ${avatar ? "ring-fg/80" : "ring-surface-elevated"} ${busy ? "animate-pulse" : ""}`}>
+        <div className={`rounded-full bg-surface-subtle p-1.5 transition-opacity duration-300 ${busy ? "opacity-60" : ""}`}>
           <Avatar url={avatar} name={user?.name ?? user?.username} size={136} />
         </div>
         {busy && <p role="status" className="mt-4 text-secondary text-muted">Uploading…</p>}

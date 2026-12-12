@@ -39,10 +39,10 @@ function fitRatio(ratio: number, s: Size): Crop {
 
 function RailButton({ icon, label, active, onClick }: { icon: IconName; label: string; active: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="mb-3.5 flex flex-col items-center">
+    <button type="button" onClick={onClick} className="press mb-3.5 flex flex-col items-center">
       <span
         className={`grid size-11 place-items-center rounded-full transition-colors duration-150 ${
-          active ? "bg-brand text-brand-fg" : "bg-black/45 text-white"
+          active ? "bg-brand text-brand-fg" : "bg-black/40 text-white backdrop-blur-xl"
         }`}
       >
         <Icon name={icon} filled className="size-[19px]" />
@@ -176,7 +176,7 @@ export function EditorStep({ c, onBack, onNext }: { c: Composer; onBack: () => v
                     key={r.label}
                     type="button"
                     onClick={() => selectRatio(i)}
-                    className={`shrink-0 rounded-full px-3.5 text-[12px] font-bold ${
+                    className={`press shrink-0 rounded-full px-3.5 text-[12px] font-semibold ${
                       curEdit.ratioIdx === i ? "bg-brand text-brand-fg" : "bg-fg/12 text-fg"
                     }`}
                   >

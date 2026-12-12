@@ -35,7 +35,7 @@ export function PublishSheet({ c, onClose }: { c: CommunityDetail; onClose: () =
             key={k}
             type="button"
             onClick={() => router.push(publishHref(c, k))}
-            className="flex flex-col items-start gap-3 rounded-2xl border border-line p-4 text-left transition-colors hover:bg-surface-interactive active:scale-[0.98]"
+            className="press flex flex-col items-start gap-3 rounded-2xl bg-surface-subtle p-4 text-left transition-colors hover:bg-surface-interactive"
           >
             <Icon name={KIND_META[k].icon} filled tone={KIND_TONE[k]} className="size-6" />
             <span>

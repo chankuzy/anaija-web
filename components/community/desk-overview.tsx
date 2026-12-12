@@ -74,7 +74,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
     <div className="space-y-6">
       <section className="px-1">
         {id.description ? <p className="whitespace-pre-wrap text-body leading-[1.6] text-fg/90">{id.description}</p> : null}
-        <dl className="mt-3 divide-y divide-line">
+        <dl className="mt-3 space-y-0.5">
           {facts.map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
               <dt className="text-secondary text-muted">{k}</dt>
@@ -93,7 +93,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
       {d.leaders.length > 0 && (
         <section>
           <Label>Course team</Label>
-          <div className="divide-y divide-line">
+          <div className="space-y-0.5">
             {d.leaders.map((l) => (
               <div key={l.id} className="flex items-center gap-3 px-1 py-3">
                 <Avatar url={l.avatar} name={l.name} size={40} />
@@ -112,7 +112,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
 
       {d.perms.insights && (
         <section>
-          <button type="button" onClick={() => setInsights(true)} className="flex w-full items-center gap-3 rounded-2xl bg-surface-interactive px-4 py-3.5 text-left transition-colors hover:bg-surface-elevated">
+          <button type="button" onClick={() => setInsights(true)} className="ios-card press-card flex w-full items-center gap-3 px-4 py-3.5 text-left">
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-bold text-fg">Course insights</span>
               <span className="block text-supporting text-muted">Who is opening materials, announcements, questions and polls</span>
@@ -125,7 +125,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
       {d.announcements.length > 0 && (
         <section>
           <Label>Latest announcements</Label>
-          <div className="divide-y divide-line">
+          <div className="space-y-0.5">
             {d.announcements.map((a) => (
               <button key={a.id} type="button" onClick={() => onTab("posts")} className="flex w-full items-center gap-3 px-1 py-3.5 text-left">
                 <span className="min-w-0 flex-1">
@@ -153,7 +153,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
           {d.upcoming.length === 0 ? (
             <p className="px-1 text-secondary text-muted">Nothing scheduled yet.</p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="space-y-0.5">
               {d.upcoming.map((u) => (
                 <div key={u.id} className="px-1 py-3">
                   <p className="text-micro font-bold uppercase tracking-wide text-muted">{KIND_LABEL[u.kind]}</p>
@@ -172,7 +172,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
           {d.materials.length === 0 ? (
             <p className="px-1 text-secondary text-muted">No materials yet.{d.can.library ? " Add the first from the Materials tab." : ""}</p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="space-y-0.5">
               {d.materials.map((m) => (
                 <button key={m.id} type="button" onClick={() => onTab("materials")} className="flex w-full items-center gap-3 px-1 py-3.5 text-left">
                   <Icon name="copy" className="size-5 shrink-0 text-muted" />
@@ -192,7 +192,7 @@ export function DeskOverview({ c, onTab }: { c: CommunityDetail; onTab: (id: str
       {related.length > 0 && (
         <section>
           <Label>More for you on campus</Label>
-          <div className="divide-y divide-line">
+          <div className="space-y-0.5">
             {related.map((r) => (
               <Link key={r.id} href={`/c/${r.slug}`} className="flex items-center gap-3 px-1 py-3">
                 <Avatar url={r.avatar} name={r.name} size={40} />

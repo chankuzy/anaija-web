@@ -48,7 +48,7 @@ function Tile({ code, fav, onPick, onToggleFav }: { code: string; fav: boolean; 
           }
           onPick();
         }}
-        className="grid aspect-square w-full place-items-center rounded-2xl p-1 transition [-webkit-touch-callout:none] hover:bg-fg/8 active:scale-95"
+        className="press grid aspect-square w-full place-items-center rounded-2xl p-1 [-webkit-touch-callout:none] hover:bg-fg/8"
       >
         <StickerView code={code} size={72} />
       </button>

@@ -123,17 +123,17 @@ export function ImageCropper({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label={spec.title}>
+    <div className="sv-overlay fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label={spec.title}>
       <div className="flex items-center justify-between px-4 py-3">
-        <button type="button" onClick={onCancel} disabled={busy} className="h-10 w-20 text-left text-[15px] font-semibold text-white/70 hover:text-white">
+        <button type="button" onClick={onCancel} disabled={busy} className="press h-10 w-20 text-left text-[16px] font-normal text-white/70 hover:text-white">
           Cancel
         </button>
-        <h2 className="text-[15px] font-bold text-white">{spec.title}</h2>
+        <h2 className="t-head text-white">{spec.title}</h2>
         <button
           type="button"
           onClick={confirm}
           disabled={!img || busy}
-          className="h-9 w-20 rounded-full bg-brand text-[14px] font-extrabold text-brand-fg transition disabled:opacity-40"
+          className="press h-9 w-20 rounded-full bg-brand text-[15px] font-semibold text-brand-fg disabled:opacity-40"
         >
           {busy ? "…" : "Done"}
         </button>

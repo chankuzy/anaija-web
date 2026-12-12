@@ -23,7 +23,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-10 rounded-full px-4 text-[14px] transition-colors ${on ? "bg-brand font-extrabold text-brand-fg" : "bg-card font-semibold text-fg hover:bg-card-elevated"}`}
+      className={`press h-10 rounded-full px-4 text-[14px] transition-colors ${on ? "bg-brand font-semibold text-brand-fg" : "bg-card font-medium text-fg hover:bg-card-elevated"}`}
     >
       {children}
     </button>
@@ -48,7 +48,7 @@ const VIS: { v: Visibility; l: string }[] = [
 ];
 function VisPicker({ value, onChange }: { value: Visibility; onChange: (v: Visibility) => void }) {
   return (
-    <div role="radiogroup" aria-label="Who can see this" className="flex gap-1 rounded-full bg-card p-1">
+    <div role="radiogroup" aria-label="Who can see this" className="flex gap-0.5 rounded-[12px] bg-surface-subtle p-[3px]">
       {VIS.map((o) => (
         <button
           key={o.v}
@@ -56,7 +56,7 @@ function VisPicker({ value, onChange }: { value: Visibility; onChange: (v: Visib
           role="radio"
           aria-checked={value === o.v}
           onClick={() => onChange(o.v)}
-          className={`h-10 flex-1 rounded-full text-[14px] transition-colors ${value === o.v ? "bg-fg font-extrabold text-bg" : "font-semibold text-muted hover:text-fg"}`}
+          className={`h-9 flex-1 rounded-[9px] text-[14px] transition-colors duration-200 ${value === o.v ? "seg-thumb font-semibold text-fg" : "font-medium text-muted hover:text-fg"}`}
         >
           {o.l}
         </button>
@@ -140,7 +140,7 @@ export function SkillsStep({ pz, busy, err, onSave, onSkip }: StepProps) {
       </div>
       <div className="mt-3 flex gap-2">
         <input className={inputClass} value={text} maxLength={60} placeholder="Something else? Type a skill" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }} />
-        <button type="button" onClick={addCustom} disabled={text.trim().length < 2} className="h-14 shrink-0 rounded-full bg-fg px-5 text-[14px] font-extrabold text-bg disabled:opacity-40">Add</button>
+        <button type="button" onClick={addCustom} disabled={text.trim().length < 2} className="press h-14 shrink-0 rounded-full bg-fg px-5 text-[15px] font-semibold text-bg disabled:opacity-40">Add</button>
       </div>
 
       {rows.length > 0 && (
@@ -256,7 +256,7 @@ export function OffersStep({ pz, busy, err, onSave, onSkip }: StepProps) {
               <input className={inputClass} value={desc} maxLength={500} placeholder="A line about it (optional)" onChange={(e) => setDesc(e.target.value)} />
               <p className={LABEL}>Who can see it</p>
               <VisPicker value={vis} onChange={setVis} />
-              <button type="button" onClick={add} disabled={!draft()} className="mt-3 h-11 rounded-full bg-fg px-5 text-[14px] font-extrabold text-bg disabled:opacity-40">Add offer</button>
+              <button type="button" onClick={add} disabled={!draft()} className="press mt-3 h-11 rounded-full bg-fg px-5 text-[15px] font-semibold text-bg disabled:opacity-40">Add offer</button>
             </div>
           )}
         </>

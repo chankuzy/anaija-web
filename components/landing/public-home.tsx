@@ -15,7 +15,7 @@ const CHIP = `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-sur
 
 function PublicNav() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="material sticky top-0 z-30" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="mx-auto flex h-14 w-full max-w-[1080px] items-center justify-between px-4">
         <Link href="/" aria-label="Anaija home" className={`rounded-md ${FOCUS}`}>
           <Wordmark />
@@ -28,7 +28,7 @@ function PublicNav() {
           <button type="button" onClick={() => openAuth({ mode: "signin" })} className={`h-11 rounded-full px-3.5 text-[14px] font-semibold text-fg transition-colors hover:bg-surface-interactive ${FOCUS}`}>
             Sign in
           </button>
-          <button type="button" onClick={() => openAuth({ mode: "join" })} className={`h-10 rounded-full bg-fg px-4 text-[14px] font-bold text-bg transition-transform active:scale-[0.97] ${FOCUS}`}>
+          <button type="button" onClick={() => openAuth({ mode: "join" })} className={`press h-10 rounded-full bg-fg px-4 text-[14px] font-semibold text-bg ${FOCUS}`}>
             Join
           </button>
         </div>
@@ -39,8 +39,8 @@ function PublicNav() {
 
 function Intro() {
   return (
-    <section className="px-4 pb-4 pt-5 md:px-0 md:pt-8">
-      <h1 className="text-[22px] font-bold leading-tight tracking-[-0.015em] md:text-[26px]">Welcome to Anaija</h1>
+    <section className="rise px-4 pb-4 pt-5 md:px-0 md:pt-8">
+      <h1 className="t-hero">Welcome to Anaija</h1>
       <p className="mt-1 max-w-[44ch] text-[15px] leading-snug text-muted">
         See what&apos;s happening on campus. Find your community, your people and your next hustle.
       </p>

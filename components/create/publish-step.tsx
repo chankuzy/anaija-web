@@ -144,11 +144,11 @@ export function PublishStep({ c, onBack, onDone }: { c: Composer; onBack: () => 
         />
 
         <div className="mt-3 flex gap-2.5 px-5">
-          <button type="button" onClick={() => caption.current?.insertAtCaret("#")} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-[9px] text-[13.5px] font-semibold text-fg">
+          <button type="button" onClick={() => caption.current?.insertAtCaret("#")} className="press inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-[9px] text-[13.5px] font-medium text-fg">
             <Icon name="hashtag" className="size-4" />
             Hashtags
           </button>
-          <button type="button" onClick={() => caption.current?.insertAtCaret("@")} className="inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-[9px] text-[13.5px] font-semibold text-fg">
+          <button type="button" onClick={() => caption.current?.insertAtCaret("@")} className="press inline-flex items-center gap-1.5 rounded-full bg-card px-3.5 py-[9px] text-[13.5px] font-medium text-fg">
             <span className="text-[15px] leading-none">@</span>
             {d.taggedUsernames.length ? `Mention · ${d.taggedUsernames.length}` : "Mention"}
           </button>
@@ -163,7 +163,7 @@ export function PublishStep({ c, onBack, onDone }: { c: Composer; onBack: () => 
         </div>
       </div>
 
-      <div className="flex gap-2.5 bg-bg px-4 pb-3 pt-2.5">
+      <div className="material flex gap-2.5 px-4 pb-3 pt-2.5">
         <GhostButton label="Save draft" icon="notebookMinimalistic" disabled={c.busy} onClick={() => void save()} />
         <PrimaryButton label={postLabel} loading={c.busy} onClick={() => void post()} className="flex-1" />
       </div>

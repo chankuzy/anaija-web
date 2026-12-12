@@ -51,7 +51,7 @@ export function MembersTab({ c, onJoin }: { c: CommunityDetail; onJoin: () => vo
           <SectionHead title="Leadership" />
           <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3">
             {c.staff.map((s) => (
-              <Link key={s.id} href={s.username ? `/u/${encodeURIComponent(s.username)}` : "#"} className="flex w-[148px] shrink-0 flex-col items-start rounded-2xl border border-line bg-surface-subtle p-3 transition-colors active:bg-surface-interactive">
+              <Link key={s.id} href={s.username ? `/u/${encodeURIComponent(s.username)}` : "#"} className="ios-card press-card flex w-[148px] shrink-0 flex-col items-start p-3">
                 <Avatar url={s.avatar} name={s.name} size={44} />
                 <span className="mt-2.5 block w-full truncate text-[14px] font-bold text-fg">{s.name}</span>
                 <span className="block w-full truncate text-supporting text-muted">{ROLE_LABEL[s.role]}</span>
@@ -79,7 +79,7 @@ export function MembersTab({ c, onJoin }: { c: CommunityDetail; onJoin: () => vo
         ) : shown.length === 0 ? (
           <Empty title="No one matches" body="Try another name or username." />
         ) : (
-          <div className="divide-y divide-line">
+          <div>
             {shown.map((m) => {
               const canAct = c.can.moderate && ROLE_RANK[m.role] < ROLE_RANK[c.my_role ?? "member"];
               return (

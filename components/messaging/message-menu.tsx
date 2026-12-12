@@ -65,7 +65,7 @@ export function MessageMenu({
       ref={menuRef}
       role="menu"
       aria-label="Message options"
-      className="glass z-50 flex min-w-[180px] flex-col overflow-hidden rounded-[20px] p-1.5 shadow-2xl border border-fg/10 text-fg animate-in fade-in zoom-in-95 duration-100"
+      className="glass zoom-in z-50 flex min-w-[200px] flex-col overflow-hidden rounded-[18px] p-1.5 text-fg"
       style={
         position
           ? {
@@ -84,7 +84,7 @@ export function MessageMenu({
           onReply();
           onClose();
         }}
-        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-fg hover:bg-fg/10 active:bg-fg/15 transition text-left"
+        className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-fg hover:bg-fg/8 transition-colors text-left"
       >
         <Icon name="reply" tone="sky" className="size-4" />
         <span>Reply</span>
@@ -99,7 +99,7 @@ export function MessageMenu({
             onEdit();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-fg hover:bg-fg/10 active:bg-fg/15 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-fg hover:bg-fg/8 transition-colors text-left"
         >
           <Icon name="pen" tone="amber" className="size-4" />
           <span>Edit</span>
@@ -115,7 +115,7 @@ export function MessageMenu({
             onCopy();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-fg hover:bg-fg/10 active:bg-fg/15 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-fg hover:bg-fg/8 transition-colors text-left"
         >
           <Icon name="copy" tone="mint" className="size-4" />
           <span>Copy text</span>
@@ -131,7 +131,7 @@ export function MessageMenu({
             onForward();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-fg hover:bg-fg/10 active:bg-fg/15 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-fg hover:bg-fg/8 transition-colors text-left"
         >
           <Icon name="shareArrow" filled tone="violet" className="size-4" />
           <span>Forward</span>
@@ -147,7 +147,7 @@ export function MessageMenu({
             onSaveSticker();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-fg hover:bg-fg/10 active:bg-fg/15 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-fg hover:bg-fg/8 transition-colors text-left"
         >
           <Icon name="plus" tone="gold" className="size-4" />
           <span>Save to favourites</span>
@@ -163,14 +163,14 @@ export function MessageMenu({
             onRetry();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-brand hover:bg-fg/10 active:bg-fg/15 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-brand hover:bg-fg/8 transition-colors text-left"
         >
           <Icon name="refresh" className="size-4 text-brand" />
           <span>Retry sending</span>
         </button>
       )}
 
-      <div className="my-1 h-px bg-fg/10" />
+      <div className="my-1 h-1" />
 
       {/* Delete for me */}
       <button
@@ -180,7 +180,7 @@ export function MessageMenu({
           onDeleteForMe();
           onClose();
         }}
-        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-danger hover:bg-danger/10 active:bg-danger/20 transition text-left"
+        className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-danger hover:bg-danger/10 transition-colors text-left"
       >
         <Icon name="trash" className="size-4 text-danger" />
         <span>Delete for me</span>
@@ -195,7 +195,7 @@ export function MessageMenu({
             onDeleteEveryone();
             onClose();
           }}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] font-semibold text-danger hover:bg-danger/10 active:bg-danger/20 transition text-left"
+          className="press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-normal text-danger hover:bg-danger/10 transition-colors text-left"
         >
           <Icon name="trash" filled className="size-4 text-danger" />
           <span>Delete for everyone</span>

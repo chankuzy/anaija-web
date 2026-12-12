@@ -344,7 +344,7 @@ export function LibraryTab({ c, onJoin }: { c: CommunityDetail; onJoin: () => vo
           <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
           <input className={`${inputClass} h-11 pl-11`} placeholder="Search the library" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <button type="button" aria-label="Filters" onClick={() => setFilters(true)} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface-interactive text-fg">
+        <button type="button" aria-label="Filters" onClick={() => setFilters(true)} className="press relative grid size-11 shrink-0 place-items-center rounded-full bg-surface-interactive text-fg">
           <Icon name="filters" className="size-5" />
           {activeLabels.length > 0 && <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-brand" />}
         </button>
@@ -378,7 +378,7 @@ export function LibraryTab({ c, onJoin }: { c: CommunityDetail; onJoin: () => vo
             <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3">
               {items.map((r) => (
                 <button key={r.id} type="button" onClick={() => setOpen(r)} className="group text-left">
-                  <span className="block aspect-[3/4] overflow-hidden rounded-[14px] ring-1 ring-line transition-transform group-active:scale-[0.98]"><Cover r={r} /></span>
+                  <span className="block aspect-[3/4] overflow-hidden rounded-[16px] shadow-[var(--sh-card)] transition-transform duration-300 group-active:scale-[0.97]"><Cover r={r} /></span>
                   <span className="mt-2 line-clamp-2 block text-[14px] font-semibold leading-[1.25] text-fg">{r.title}</span>
                   <span className="mt-0.5 block truncate text-supporting text-muted">{[r.course_code, r.academic_session].filter(Boolean).join(" · ") || timeAgo(r.created_at)}</span>
                 </button>

@@ -25,7 +25,7 @@ export function AboutTab({ c }: { c: CommunityDetail }) {
       {c.rules.length > 0 && (
         <section>
           <Label>Rules</Label>
-          <ol className="divide-y divide-line">
+          <ol className="space-y-0.5">
             {c.rules.map((r, i) => (
               <li key={i} className="flex gap-4 px-1 py-3 text-body leading-[1.45] text-fg/90">
                 <span className="w-4 shrink-0 text-muted">{i + 1}</span>
@@ -39,7 +39,7 @@ export function AboutTab({ c }: { c: CommunityDetail }) {
       {c.staff.length > 0 && (
         <section>
           <Label>Leadership</Label>
-          <div className="divide-y divide-line">
+          <div className="space-y-0.5">
             {c.staff.map((s) => (
               <div key={s.id} className="flex items-center gap-3 px-1 py-3">
                 <Avatar url={s.avatar} name={s.name} size={40} />
@@ -58,9 +58,9 @@ export function AboutTab({ c }: { c: CommunityDetail }) {
       {c.links.length > 0 && (
         <section>
           <Label>Links</Label>
-          <div className="divide-y divide-line">
+          <div className="space-y-0.5">
             {c.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer noopener" className="flex items-center gap-3 px-1 py-3.5 text-[15px] font-semibold text-fg transition-opacity active:opacity-60">
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer noopener" className="press flex items-center gap-3 px-1 py-3.5 text-[16px] text-fg">
                 <Icon name="link" tone="mint" className="size-5" />
                 <span className="truncate">{l.label}</span>
               </a>

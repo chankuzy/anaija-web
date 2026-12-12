@@ -34,13 +34,13 @@ export function FormFrame({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center px-3.5 pb-1.5 pt-2">
         <RoundButton icon="close" label="Close" disabled={pub.busy} onClick={close} />
-        <p className="flex-1 text-center text-[17px] font-extrabold tracking-tight text-fg">{title}</p>
+        <p className="t-head flex-1 text-center text-fg">{title}</p>
         <span className="size-[38px]" />
       </div>
 
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pb-6">{children}</div>
 
-      <div className="bg-bg px-4 pb-3 pt-2.5">
+      <div className="material px-4 pb-3 pt-2.5">
         {pub.stage === "uploading" && (
           <div className="mb-2.5 h-1 overflow-hidden rounded bg-fg/10">
             <div className="h-full bg-brand transition-[width]" style={{ width: `${Math.round(pub.progress * 100)}%` }} />

@@ -48,8 +48,8 @@ export function ReportView() {
   return (
     <SettingsPage title="Report a problem" backHref="/settings">
       {sent ? (
-        <div className="py-16 text-center">
-          <p className="text-[20px] font-bold text-fg">Thanks, we got your report</p>
+        <div className="rise py-16 text-center">
+          <p className="t-title text-fg">Thanks, we got your report</p>
           <p className="mt-1 text-body text-muted">We&apos;ll look into it.</p>
           <LinkButton href="/settings" className="mt-6 px-8">
             Back to settings
@@ -64,8 +64,8 @@ export function ReportView() {
                 key={value}
                 type="button"
                 onClick={() => setCat(value)}
-                className={`rounded-full px-4 py-2 text-[14px] transition ${
-                  cat === value ? "bg-brand font-extrabold text-brand-fg" : "bg-surface-interactive font-bold text-fg/70 hover:text-fg"
+                className={`press rounded-full px-4 py-2 text-[14px] transition-colors ${
+                  cat === value ? "bg-brand font-semibold text-brand-fg" : "bg-surface-interactive font-medium text-fg/70 hover:text-fg"
                 }`}
               >
                 {label}
@@ -80,7 +80,7 @@ export function ReportView() {
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
             placeholder={cat === "safety" ? "Include their username and what happened" : "What happened? What did you expect?"}
-            className="min-h-[160px] w-full resize-none rounded-input bg-surface-interactive px-5 py-4 text-[15px] font-medium leading-[1.4] text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60"
+            className="min-h-[160px] w-full resize-none rounded-input bg-surface-interactive px-5 py-4 text-[16px] font-normal leading-[1.4] text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand/60"
           />
           <p className="mt-1 px-1 text-right text-supporting text-muted">{text.length}/1000</p>
 

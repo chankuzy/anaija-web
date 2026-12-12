@@ -47,10 +47,10 @@ function Faq({ q, a }: { q: string; a: string }) {
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center gap-2 px-4 py-4 text-left transition-colors hover:bg-fg/5"
       >
-        <span className="flex-1 text-[15px] font-semibold text-fg">{q}</span>
-        <Icon name="chevronRight" className={`size-5 shrink-0 text-muted transition-transform ${open ? "rotate-90" : ""}`} />
+        <span className="flex-1 text-[16px] font-normal tracking-[-0.011em] text-fg">{q}</span>
+        <Icon name="chevronRight" className={`size-5 shrink-0 text-muted transition-transform duration-300 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] ${open ? "rotate-90" : ""}`} />
       </button>
-      {open && <p className="px-4 pb-4 pr-10 text-body leading-[1.45] text-muted">{a}</p>}
+      {open && <p className="rise px-4 pb-4 pr-10 text-[15px] leading-[1.45] text-muted">{a}</p>}
     </div>
   );
 }
