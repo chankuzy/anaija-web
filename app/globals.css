@@ -727,3 +727,13 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: no-preference) {
   .zoom-in { animation: ap-zoom 320ms var(--ease-ios) both; }
 }
+
+/* ───── Shishi identity ───── */
+@theme {
+  --color-shishi: #6652d8;
+  --color-shishi-lilac: #8a78ff;
+  --color-shishi-blue: #299dce;
+  --color-shishi-ink: #17152a;
+  --color-shishi-cloud: #f5f4fc;
+}
+.shishi-surface { background: linear-gradient(135deg, #6652d8 0%, #8a78ff 100%); color: #fff; }

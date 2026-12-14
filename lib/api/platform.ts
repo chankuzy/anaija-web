@@ -47,8 +47,8 @@ export interface AuditRow {
   actor: { id: number; name: string | null; username: string | null } | null;
 }
 
-export const STAFF_ROLES = ["super_admin", "comms_admin", "editor", "moderator", "analyst"] as const;
-export const roleLabel = (r: string) => r.replace("_", " ");
+export const STAFF_ROLES = ["super_admin", "comms_admin", "editor", "moderator", "analyst", "economy_manager", "verified_ops", "vendor_manager", "support"] as const;
+export const roleLabel = (r: string) => r.replaceAll("_", " ");
 
 /** Field-level validation text when the server sent it, else the general message. */
 export function errMsg(e: unknown): string {
