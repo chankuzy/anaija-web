@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { Group, SectionLabel, SettingsPage } from "./settings-kit";
+import { WelcomeTour } from "@/components/onboarding/welcome-tour";
+import { Group, SectionLabel, SettingsPage, Tile } from "./settings-kit";
 
 const SECTIONS: { title: string; items: [string, string][] }[] = [
   {
@@ -10,6 +11,16 @@ const SECTIONS: { title: string; items: [string, string][] }[] = [
     items: [
       ["How do I sign in?", "Anaija uses Google sign-in. Tap Continue with Google and pick your account. There is no password to remember."],
       ["How do I change my name, bio or photo?", "Open your profile and tap Edit Profile. You can update your name, username, tagline, bio, location, links, avatar and cover there."],
+    ],
+  },
+  {
+    title: "Shishi",
+    items: [
+      ["What is Shishi?", "Shishi is Anaija's reward currency. You earn it for real contribution and spend it on eligible boosts and products. It is not cash."],
+      ["How do I earn Shishi?", "By contributing, such as publishing something real or joining a conversation. Likes, views and opening the app don't earn Shishi."],
+      ["What does Pending mean?", "A reward can be held for a check before it is approved. Pending Shishi moves to Available once it is approved."],
+      ["How does the weekly leaderboard work?", "It ranks the Shishi you earned this week, not your balance. Spending Shishi never lowers your score."],
+      ["Can I withdraw or send Shishi?", "No. Shishi can't be withdrawn or sent to other people."],
     ],
   },
   {
@@ -58,6 +69,13 @@ function Faq({ q, a }: { q: string; a: string }) {
 export function HelpView() {
   return (
     <SettingsPage title="Help Center" backHref="/settings">
+      <div className="mb-6">
+        <SectionLabel>Explore Anaija</SectionLabel>
+        <Group>
+          <Tile icon="stars" label="Replay the welcome tour" onClick={() => window.dispatchEvent(new Event("anaija:welcome"))} />
+          <Tile icon="gift" label="Your Shishi wallet" href="/wallet" />
+        </Group>
+      </div>
       {SECTIONS.map((sec) => (
         <div key={sec.title} className="mb-6">
           <SectionLabel>{sec.title}</SectionLabel>
@@ -68,6 +86,7 @@ export function HelpView() {
           </Group>
         </div>
       ))}
+      <WelcomeTour />
     </SettingsPage>
   );
 }

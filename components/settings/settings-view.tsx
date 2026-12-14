@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { isPlatformStaff } from "@/lib/api/platform-me";
 import { settingsApi, type ContentSettings } from "@/lib/api/settings";
+import { walletApi, type Wallet } from "@/lib/api/wallet";
 import { usePlayback } from "@/components/feed/playback-context";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useCached } from "@/lib/cache/swr";
@@ -31,6 +32,13 @@ export function SettingsView() {
     ready ? "settings:platform-staff" : null,
     () => isPlatformStaff(),
     { staleMs: 10 * 60_000 },
+  );
+
+  // Same cache key the wallet and home pill use; backend-owned, display only.
+  const { data: wallet } = useCached<Wallet>(
+    ready ? "wallet:me" : null,
+    () => walletApi.me(),
+    { staleMs: 10_000 },
   );
 
   useEffect(() => {
@@ -64,6 +72,18 @@ export function SettingsView() {
 
   return (
     <SettingsPage title="Settings" backHref="/me">
+      <SectionLabel>Shishi</SectionLabel>
+      <Group>
+        <Tile
+          icon="gift"
+          label="Shishi wallet"
+          href="/wallet"
+          trailing={wallet ? `${wallet.available.toLocaleString("en-NG")} available` : undefined}
+        />
+      </Group>
+      <Footnote>Your balance, weekly top contributors and how to earn and spend Shishi.</Footnote>
+
+      <div className="h-6" />
       <SectionLabel>Account</SectionLabel>
       <Group>
         <Tile icon="user" label="Edit profile" href="/settings/edit" />
