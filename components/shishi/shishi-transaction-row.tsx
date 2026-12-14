@@ -14,7 +14,7 @@ export function ShishiTransactionRow({ e }: { e: WalletEntry }) {
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-fg">{e.label ?? KIND[e.kind] ?? e.kind}</p>
-        <p className="truncate text-supporting text-muted">{KIND[e.kind] ?? e.kind} · {date}{e.reason ? ` · ${e.reason}` : ""}</p>
+        <p className="truncate text-supporting text-muted">{KIND[e.kind] ?? e.kind} · {date}</p>
       </div>
       <div className={pending ? "opacity-60" : ""}>
         <ShishiAmount value={value} signed size="md" />
