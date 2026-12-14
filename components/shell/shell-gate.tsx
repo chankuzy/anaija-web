@@ -9,7 +9,7 @@ import { AppShell } from "@/components/shell/app-shell";
 export function ShellGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { status } = useAuth();
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) return <>{children}</>;
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/admin-login") return <>{children}</>;
   if (pathname === "/" && status === "guest") return <>{children}</>;
   return <AppShell>{children}</AppShell>;
 }

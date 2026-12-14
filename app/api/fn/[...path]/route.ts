@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callFunction, clientIp, sameOrigin } from "@/lib/server/upstream";
 import { resolveFn } from "@/lib/server/fn-routes";
-import { clearTokenCookie, readToken } from "@/lib/server/session";
+import { clearAdminCookie, clearTokenCookie, readAdminToken, readToken } from "@/lib/server/session";
 
 
 const FN_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -32,7 +32,12 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     return NextResponse.json({ message: "Forbidden." }, { status: 403 });
   }
 
-  const token = NEVER_AUTHENTICATED.has(head) ? null : await readToken();
+  const isPlatform = head === "platform";
+  const token = NEVER_AUTHENTICATED.has(head)
+    ? null
+    : isPlatform
+      ? ((await readAdminToken()) ?? (await readToken()))
+      : await readToken();
 
   let up: Response;
   try {
@@ -59,8 +64,12 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   });
 
   if (up.status === 401 && token) {
-    clearTokenCookie(res);
-    res.headers.set("X-Session-Expired", "1");
+    if (isPlatform) {
+      clearAdminCookie(res); // an expired control-room session must never log the person out of the app
+    } else {
+      clearTokenCookie(res);
+      res.headers.set("X-Session-Expired", "1");
+    }
   }
   return res;
 }

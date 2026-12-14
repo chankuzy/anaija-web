@@ -22,3 +22,16 @@ export function setTokenCookie(res: NextResponse, token: string) {
 export function clearTokenCookie(res: NextResponse) {
   res.cookies.set(TOKEN_COOKIE, "", { ...base, maxAge: 0 });
 }
+
+export const ADMIN_COOKIE = "anaija_admin";
+const ADMIN_MAX_AGE_SECONDS = 60 * 60 * 8; // matches ADMIN_TTL_MS in platform/admin-auth.ts
+
+export async function readAdminToken(): Promise<string | null> {
+  return (await cookies()).get(ADMIN_COOKIE)?.value ?? null;
+}
+export function setAdminCookie(res: NextResponse, token: string) {
+  res.cookies.set(ADMIN_COOKIE, token, { ...base, sameSite: "strict", maxAge: ADMIN_MAX_AGE_SECONDS });
+}
+export function clearAdminCookie(res: NextResponse) {
+  res.cookies.set(ADMIN_COOKIE, "", { ...base, sameSite: "strict", maxAge: 0 });
+}

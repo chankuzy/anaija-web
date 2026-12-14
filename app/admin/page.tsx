@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { AdminHome } from "@/components/admin/admin-home";
 
 export default function AdminIndex() {
-  redirect("/admin/accounts");
+  return <AdminHome />;
 }
