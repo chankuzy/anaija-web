@@ -1,13 +1,15 @@
 "use client";
 
 import { Avatar } from "@/components/ui/avatar";
-import { Icon } from "@/components/ui/icon";
 import { SettingsGroupsSkeleton } from "@/components/ui/skeleton";
 import { Footnote, Group, SectionLabel, SettingsPage, useRequireAuth, useToast } from "@/components/settings/settings-kit";
 import { ShishiAmount } from "@/components/shishi/shishi-amount";
 import { InviteCodeField } from "@/components/invite/invite-code-field";
+import { InvitePreview } from "@/components/invite/invite-preview";
 import { walletApi, type InviteSummary } from "@/lib/api/wallet";
 import { useCached } from "@/lib/cache/swr";
+import { copyText } from "@/lib/share/external";
+import { inviteWhatsappUrl } from "@/lib/share/invite";
 
 const STAGE: Record<string, string> = { registered: "Joined", activated: "Set up", retained: "Stayed active" };
 
@@ -16,23 +18,18 @@ export function InviteView() {
   const { toast, show } = useToast();
   const d = useCached<InviteSummary>(ready ? "wallet:invite" : null, () => walletApi.invite(), { staleMs: 15_000 });
 
-  async function share(link: string) {
-    try {
-      if (navigator.share) await navigator.share({ title: "Join me on Anaija", text: "Hustle. Flex. Earn. Join me on Anaija.", url: link });
-      else {
-        await navigator.clipboard.writeText(link);
-        show("Link copied");
-      }
-    } catch {
-      /* cancelled */
-    }
+  // Opens WhatsApp with the exact message shown in the preview. Must run inside the click handler.
+  function whatsapp(link: string) {
+    window.open(inviteWhatsappUrl(link), "_blank", "noopener,noreferrer");
   }
   async function copy(link: string) {
+    show((await copyText(link)) ? "Link copied" : "Couldn't copy");
+  }
+  async function more(link: string) {
     try {
-      await navigator.clipboard.writeText(link);
-      show("Link copied");
+      await navigator.share({ title: "Join me on Anaija", text: "Hustle. Flex. Earn. Join me on Anaija.", url: link });
     } catch {
-      show("Couldn't copy");
+      /* cancelled */
     }
   }
 
@@ -43,36 +40,36 @@ export function InviteView() {
       ) : (
         (() => {
           const s = d.data;
-          const link = `${window.location.origin}/r/${s.code}`;
+          const base = (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "");
+          const link = `${base}/r/${s.code}`;
+          const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
           return (
             <>
-              <div className="shishi-surface rounded-[26px] p-5">
-                <p className="text-secondary font-semibold opacity-80">Your invite link</p>
-                <p className="mt-1 break-all text-[17px] font-extrabold tracking-tight">{link.replace(/^https?:\/\//, "")}</p>
-                <p className="mt-1 text-secondary opacity-80">Code: <span className="font-extrabold tracking-[0.12em]">{s.code}</span></p>
-                <div className="mt-4 flex gap-2">
-                  <button type="button" onClick={() => void share(link)} className="press h-11 flex-1 rounded-full bg-white text-[15px] font-extrabold text-[#17152A]">
-                    Share link
+              <div className="px-1 pb-4">
+                <h2 className="text-[26px] font-extrabold leading-[1.1] tracking-tight text-fg">Introduce a friend to Anaija.</h2>
+                <p className="mt-1.5 text-body text-muted">This is exactly what they&apos;ll get on WhatsApp, with your photo and name on it.</p>
+              </div>
+
+              <InvitePreview code={s.code} link={link} />
+
+              <div className="mt-4 flex flex-col gap-2.5">
+                <button type="button" onClick={() => whatsapp(link)} className="press h-12 w-full rounded-full bg-[#6652D8] text-[16px] font-extrabold text-white">
+                  Share on WhatsApp
+                </button>
+                <div className="flex gap-2.5">
+                  <button type="button" onClick={() => void copy(link)} className="press h-11 flex-1 rounded-full bg-surface-interactive text-[15px] font-bold text-fg">
+                    Copy link
                   </button>
-                  <button type="button" onClick={() => void copy(link)} aria-label="Copy link" className="press grid size-11 place-items-center rounded-full bg-white/20 text-white">
-                    <Icon name="copy" tone="none" className="size-5" />
-                  </button>
+                  {canShare && (
+                    <button type="button" onClick={() => void more(link)} className="press h-11 flex-1 rounded-full bg-surface-interactive text-[15px] font-bold text-fg">
+                      More options
+                    </button>
+                  )}
                 </div>
               </div>
               <Footnote>
-                Rewards come from friends who join, set up their profile and stay active, never from shares or signups alone. {s.economy_enabled ? "" : "Referral rewards aren't live yet."}
+                Your code: <span className="font-extrabold tracking-[0.12em]">{s.code}</span>. Rewards come from friends who join, set up their profile and stay active, never from shares or signups alone. {s.economy_enabled ? "" : "Referral rewards aren't live yet."}
               </Footnote>
-
-              {s.can_claim && (
-                <>
-                  <div className="h-6" />
-                  <SectionLabel>Did a friend invite you?</SectionLabel>
-                  <div className="ios-card p-4">
-                    <InviteCodeField />
-                  </div>
-                  <Footnote>Enter their code within your first few days. You can only add one.</Footnote>
-                </>
-              )}
 
               <div className="h-6" />
               <SectionLabel>Your invites</SectionLabel>
@@ -85,6 +82,17 @@ export function InviteView() {
                 ))}
               </div>
               <Footnote>{s.opens.toLocaleString("en-NG")} {s.opens === 1 ? "person has" : "people have"} opened your link.</Footnote>
+
+              {s.can_claim && (
+                <>
+                  <div className="h-6" />
+                  <SectionLabel>Did a friend invite you?</SectionLabel>
+                  <div className="ios-card p-4">
+                    <InviteCodeField />
+                  </div>
+                  <Footnote>Enter their code within your first few days. You can only add one.</Footnote>
+                </>
+              )}
 
               {(s.approved > 0 || s.pending > 0) && (
                 <>

@@ -47,6 +47,11 @@ export function ListingBody({ post, index, active, paused, onOpen, onLike }: Bod
             <Icon name="bag" filled className="size-10" />
           </span>
         )}
+        {post.hot_deal && !closed && (
+          <span className="pointer-events-none absolute right-3 top-3 rounded-lg bg-[#6652D8] px-2.5 py-1 text-micro font-bold uppercase tracking-wide text-white">
+            Hot deal
+          </span>
+        )}
         {closed && (
           <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/70 px-2.5 py-1 text-micro font-bold uppercase tracking-wide text-white">
             {sold ? "Sold" : "Reserved"}

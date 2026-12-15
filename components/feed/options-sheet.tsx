@@ -160,6 +160,7 @@ export function OptionsSheet({
             <Insights post={post} />
             {download}
             {isListing && <Tile icon="bag" label="View listing" href={`/l/${post.id}`} />}
+            <Tile icon="star" label="Promote with Shishi" href={`/promote/${post.id}`} />
             {extras}
             <Tile icon="trash" label={isListing ? "Delete listing" : "Delete post"} destructive onClick={() => setConfirming(true)} />
           </>

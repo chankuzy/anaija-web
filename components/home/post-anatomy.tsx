@@ -49,7 +49,9 @@ export function PostHeader({
   const when = timeAgo(post.created_at);
   const sound = post.audio?.enabled ? (post.audio.name ?? "").trim() : "";
   // The backend does not send a verified flag for authors yet, so no badge is drawn.
-  const lead = sound ? (
+  const lead = post.sponsored ? (
+    <span className="shrink-0 rounded-full bg-brand/15 px-2 py-px text-micro font-semibold text-brand-ink">Promoted</span>
+  ) : sound ? (
     <span className="flex min-w-0 items-center gap-1">
       <Icon name="musicNote" filled className="size-3.5 shrink-0" />
       <span className="truncate">{sound}</span>

@@ -82,6 +82,10 @@ export interface Post {
   listing?: ListingDetail | null;
   /** Structured payload (poll / document / article / announcement). See lib/feed/structured.ts. */
   content?: unknown;
+  /** True while the post carries a live Shishi promotion. Always rendered as a visible "Promoted" label. */
+  sponsored?: boolean;
+  /** True while a listing carries a live Hot deal badge. */
+  hot_deal?: boolean;
 }
 
 export interface PostItem {
