@@ -118,7 +118,7 @@ export function WalletView() {
           <div className="h-6" />
           <SectionLabel>Ways to spend</SectionLabel>
           <Group>
-            <InfoRow icon="fire" tone="fire" title="Boost a post or listing" sub="Extra exposure for something you made." tag="Coming soon" />
+            <InfoRow icon="fire" tone="fire" title="Boost a post or listing" sub="Open the menu on your post or listing and tap Promote with Shishi." />
             <InfoRow icon="shop" tone="orange" title="Anaija Verified products" sub="Eligible items, fully or partly with Shishi." tag="Coming soon" />
           </Group>
           <Footnote>Shishi can&apos;t be withdrawn or sent to other people.</Footnote>
