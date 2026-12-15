@@ -22,10 +22,11 @@ export interface PublicProfile {
   counts: { posts: number; listings: number; followers: number };
   tiles: PublicTile[];
 }
-/** Link-card data for a community post guests cannot read. Caption only when the community previews publicly. */
+/** Link-card data for a community post guests cannot read. Caption and image only when the community previews publicly. */
 export interface PostPreview {
   community: { name: string; slug: string };
   caption: string | null;
+  image: string | null;
 }
 
 // Cached reads shared by generateMetadata and the page, so one request hits upstream once.
@@ -47,9 +48,12 @@ async function fetchPostPreview(id: number): Promise<PostPreview | null> {
   cacheTag(`public-post:${id}`);
   const res = await callFunction(`public-post/${id}`);
   if (res.status !== 404) return null;
-  const j = (await res.json().catch(() => null)) as { share_preview?: PostPreview } | null;
+  const j = (await res.json().catch(() => null)) as { share_preview?: Partial<PostPreview> } | null;
   const p = j?.share_preview;
-  return p?.community?.name && p.community.slug ? { community: p.community, caption: p.caption ?? null } : null;
+  const https = (u: unknown) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : null);
+  return p?.community?.name && p.community.slug
+    ? { community: p.community, caption: p.caption ?? null, image: https(p.image) }
+    : null;
 }
 
 async function fetchProfile(username: string): Promise<PublicProfile | null> {

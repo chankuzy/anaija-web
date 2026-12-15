@@ -71,7 +71,8 @@ export const unavailable = (what: string): Metadata => ({
   robots: { index: false, follow: false },
 });
 
-// Community post guests cannot open: the card shows the community (cover/avatar), plus the caption only when the community previews publicly.
+// Community post guests cannot open. Image: the post's own picture when it has one (only exposed for publicly
+// previewed communities), otherwise the community cover/avatar. Caption only when the community previews publicly.
 export function communityPostMetadata(id: number, pv: PostPreview): Metadata {
   const name = pv.community.name;
   const caption = (pv.caption ?? "").trim();
@@ -80,7 +81,7 @@ export function communityPostMetadata(id: number, pv: PostPreview): Metadata {
       title: caption ? clip(caption, 70) : `A post in ${name}`,
       description: clip(caption ? `In ${name} on Anaija: ${caption}` : `Shared from ${name} on Anaija. Tap to open.`, 200),
       url: abs(`/p/${id}`),
-      image: abs(`/og/c/${encodeURIComponent(pv.community.slug)}`),
+      image: pv.image ? abs(`/og/${id}`) : abs(`/og/c/${encodeURIComponent(pv.community.slug)}`),
       wide: true,
     }),
     robots: { index: false, follow: false },

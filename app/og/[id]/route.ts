@@ -1,12 +1,14 @@
 import sharp from "sharp";
-import { getPublicPost } from "@/lib/server/public";
+import { getPostPreview, getPublicPost } from "@/lib/server/public";
 import { postImage } from "@/lib/share/meta";
 
 // 1200x630 JPEG under ~250 KB: WhatsApp drops previews for heavy images.
+// Posts guests cannot read (community posts) fall back to the share preview's image, which the API only sets for publicly previewed communities.
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const post = await getPublicPost(Number(id));
-  const src = post ? postImage(post) : null;
+  const n = Number(id);
+  const post = await getPublicPost(n);
+  const src = post ? postImage(post) : post === null ? ((await getPostPreview(n))?.image ?? null) : null;
   if (!src) return new Response("Not found", { status: 404 });
   try {
     const up = await fetch(src, { signal: AbortSignal.timeout(8000) });
