@@ -8,23 +8,45 @@ import { walletApi, type WalletEntry } from "@/lib/api/wallet";
 import { useAuth } from "@/lib/auth/auth-context";
 
 const SHOW_MS = 6000;
+const MILESTONE_MS = 9000;
 const POLL_MS = 45_000;
 const GOOD = new Set(["credit", "hold", "release"]);
+const MILESTONE = /^referral\.milestone_(\d+)$/;
 
-type Toast = { key: number; title: string; sub: string; amount: number; pending: boolean };
+type Toast = { key: number; title: string; sub: string; amount: number; pending: boolean; milestone: boolean; ms: number };
 
 function describe(rows: WalletEntry[]): Toast {
   const key = rows[0].id;
+  const m = rows.find((r) => r.rule_key && MILESTONE.test(r.rule_key) && GOOD.has(r.kind));
+  if (m) {
+    const n = MILESTONE.exec(m.rule_key!)![1];
+    const pending = m.kind === "hold";
+    const approved = m.kind === "release";
+    return {
+      key,
+      title: approved ? "Milestone bonus approved" : "Milestone reached",
+      sub: pending
+        ? `${n} friends stayed active. Your bonus is being checked first.`
+        : approved
+          ? `${n} friends stayed active. Bonus moved to Available.`
+          : `${n} friends stayed active. Bonus added.`,
+      amount: pending ? m.pending_change : m.available_change,
+      pending,
+      milestone: true,
+      ms: MILESTONE_MS,
+    };
+  }
   if (rows.length === 1) {
     const e = rows[0];
     const pending = e.kind === "hold";
     const amount = pending ? e.pending_change : e.available_change;
-    if (e.kind === "release") return { key, title: "Reward approved", sub: e.label ?? "Moved to your available balance", amount, pending: false };
-    if (pending) return { key, title: "Reward pending review", sub: e.label ?? "It will move to Available once approved", amount, pending: true };
-    return { key, title: "You earned Shishi", sub: e.label ?? "For your contribution on Anaija", amount, pending: false };
+    const base = { key, amount, milestone: false, ms: SHOW_MS };
+    if (e.kind === "release") return { ...base, title: "Reward approved", sub: e.label ?? "Moved to your available balance", pending: false };
+    if (pending) return { ...base, title: "Reward pending review", sub: e.label ?? "It will move to Available once approved", pending: true };
+    return { ...base, title: "You earned Shishi", sub: e.label ?? "For your contribution on Anaija", pending: false };
   }
   const amount = rows.reduce((s, e) => s + (e.kind === "hold" ? e.pending_change : e.available_change), 0);
-  return { key, title: "New Shishi rewards", sub: `${rows.length} updates on your wallet`, amount, pending: rows.every((e) => e.kind === "hold") };
+  return { key, title: "New Shishi rewards", sub: `${rows.length} updates on your wallet`, amount, pending: rows.every((e) => e.kind === "hold"), milestone: false, ms: SHOW_MS };
 }
 
 // Read-only: watches the backend ledger and celebrates new rewards. It never changes a balance.
@@ -63,12 +85,13 @@ export function EarnWatcher() {
       if (last === null || !Number.isFinite(last)) return; // first run: baseline only
       const fresh = rows.filter((r) => r.id > last! && GOOD.has(r.kind) && (r.available_change > 0 || r.pending_change > 0));
       if (fresh.length === 0) return;
-      setToast(describe(fresh));
+      const t = describe(fresh);
+      setToast(t);
       setShrink(false);
       requestAnimationFrame(() => requestAnimationFrame(() => setShrink(true)));
-      try { navigator.vibrate?.(12); } catch { /* unsupported */ }
+      try { navigator.vibrate?.(t.milestone ? [12, 60, 18] : 12); } catch { /* unsupported */ }
       if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(dismiss, SHOW_MS);
+      timer.current = window.setTimeout(dismiss, t.ms);
     } catch {
       /* quiet: the next poll retries */
     } finally {
@@ -93,32 +116,33 @@ export function EarnWatcher() {
   }, [who, check]);
 
   if (!toast) return null;
+  const ms = toast.milestone;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[75] flex justify-center px-3" style={{ paddingTop: "calc(env(safe-area-inset-top) + 10px)" }}>
       <Link
         key={toast.key}
-        href="/wallet"
+        href={ms ? "/invite" : "/wallet"}
         onClick={dismiss}
         role="status"
-        className="rise pointer-events-auto relative block w-full max-w-md overflow-hidden rounded-[22px] bg-surface-elevated shadow-[var(--sh-float)]"
+        className={`rise pointer-events-auto relative block w-full max-w-md overflow-hidden rounded-[22px] shadow-[var(--sh-float)] ${ms ? "shishi-surface" : "bg-surface-elevated"}`}
       >
         <div className="flex items-center gap-3 p-3.5">
-          <span className="relative grid size-11 shrink-0 place-items-center">
-            {!toast.pending && <span className="absolute inset-0 animate-ping rounded-full bg-[#8A78FF]/40 motion-reduce:hidden" />}
-            <ShishiIcon className="relative size-11" />
+          <span className={`relative grid size-11 shrink-0 place-items-center rounded-full ${ms ? "bg-white/20 text-white" : ""}`}>
+            {!toast.pending && <span className={`absolute inset-0 animate-ping rounded-full motion-reduce:hidden ${ms ? "bg-white/30" : "bg-[#8A78FF]/40"}`} />}
+            <ShishiIcon mono={ms} className={ms ? "relative size-7" : "relative size-11"} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-extrabold uppercase tracking-[0.16em] text-muted">{toast.title}</span>
-            <span className="mt-0.5 block truncate text-[15px] font-semibold text-fg">{toast.sub}</span>
+            <span className={`block text-[12px] font-extrabold uppercase tracking-[0.16em] ${ms ? "text-white/80" : "text-muted"}`}>{toast.title}</span>
+            <span className={`mt-0.5 block text-[15px] font-semibold leading-snug ${ms ? "text-white" : "truncate text-fg"}`}>{toast.sub}</span>
           </span>
-          <span className={toast.pending ? "opacity-70" : ""}>
-            <ShishiAmount value={toast.amount} signed size="lg" />
+          <span className={`${toast.pending ? "opacity-70" : ""} ${ms ? "text-white [&_span]:text-white" : ""}`}>
+            <ShishiAmount value={toast.amount} signed size="lg" mono={ms} />
           </span>
         </div>
-        <span className="block h-[3px] w-full bg-fg/10">
+        <span className={`block h-[3px] w-full ${ms ? "bg-white/25" : "bg-fg/10"}`}>
           <span
-            className="block h-full bg-[#6652D8]"
-            style={{ width: shrink ? "0%" : "100%", transition: `width ${SHOW_MS}ms linear` }}
+            className={`block h-full ${ms ? "bg-white" : "bg-[#6652D8]"}`}
+            style={{ width: shrink ? "0%" : "100%", transition: `width ${toast.ms}ms linear` }}
           />
         </span>
       </Link>

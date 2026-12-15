@@ -14,6 +14,7 @@ export interface WalletEntry {
   source: string;
   available_change: number;
   pending_change: number;
+  rule_key?: string | null;
   label: string | null;
   reason: string | null;
   created_at: string;
@@ -42,6 +43,7 @@ export interface InviteSummary {
   retained: number;
   approved: number;
   pending: number;
+  can_claim: boolean;
   milestones: { retained: number; items: { threshold: number; amount: number | null; reached: boolean }[] };
   invitees: { name: string | null; username: string | null; avatar: string | null; stage: "registered" | "activated" | "retained" }[];
 }
@@ -60,4 +62,5 @@ export const walletApi = {
     return { ...r, invitees: (r.invitees ?? []).map((i) => ({ ...i, avatar: mediaUrl(i.avatar) })) };
   },
   inviteOpen: (code: string) => api.get<{ valid: boolean }>("wallet/invite/open", { code }),
+  claimInvite: (code: string) => api.post<{ claimed: boolean }>("wallet/invite/claim", { code }),
 };

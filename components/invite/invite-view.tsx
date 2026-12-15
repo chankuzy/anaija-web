@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { SettingsGroupsSkeleton } from "@/components/ui/skeleton";
 import { Footnote, Group, SectionLabel, SettingsPage, useRequireAuth, useToast } from "@/components/settings/settings-kit";
 import { ShishiAmount } from "@/components/shishi/shishi-amount";
+import { InviteCodeField } from "@/components/invite/invite-code-field";
 import { walletApi, type InviteSummary } from "@/lib/api/wallet";
 import { useCached } from "@/lib/cache/swr";
 
@@ -48,6 +49,7 @@ export function InviteView() {
               <div className="shishi-surface rounded-[26px] p-5">
                 <p className="text-secondary font-semibold opacity-80">Your invite link</p>
                 <p className="mt-1 break-all text-[17px] font-extrabold tracking-tight">{link.replace(/^https?:\/\//, "")}</p>
+                <p className="mt-1 text-secondary opacity-80">Code: <span className="font-extrabold tracking-[0.12em]">{s.code}</span></p>
                 <div className="mt-4 flex gap-2">
                   <button type="button" onClick={() => void share(link)} className="press h-11 flex-1 rounded-full bg-white text-[15px] font-extrabold text-[#17152A]">
                     Share link
@@ -60,6 +62,17 @@ export function InviteView() {
               <Footnote>
                 Rewards come from friends who join, set up their profile and stay active, never from shares or signups alone. {s.economy_enabled ? "" : "Referral rewards aren't live yet."}
               </Footnote>
+
+              {s.can_claim && (
+                <>
+                  <div className="h-6" />
+                  <SectionLabel>Did a friend invite you?</SectionLabel>
+                  <div className="ios-card p-4">
+                    <InviteCodeField />
+                  </div>
+                  <Footnote>Enter their code within your first few days. You can only add one.</Footnote>
+                </>
+              )}
 
               <div className="h-6" />
               <SectionLabel>Your invites</SectionLabel>
