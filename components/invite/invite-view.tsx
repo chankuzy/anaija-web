@@ -84,6 +84,29 @@ export function InviteView() {
                 </>
               )}
 
+              {(s.milestones?.items ?? []).length > 0 && (
+                <>
+                  <div className="h-6" />
+                  <SectionLabel>Milestones</SectionLabel>
+                  <Group>
+                    {s.milestones.items.map((m) => (
+                      <div key={m.threshold} className="flex items-center gap-3 px-4 py-3.5">
+                        <span className={`grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-extrabold tabular-nums ${m.reached ? "bg-[#6652D8] text-white" : "bg-fg/[0.07] text-muted"}`}>
+                          {m.reached ? "✓" : m.threshold}
+                        </span>
+                        <span className="min-w-0 flex-1 text-[15px] text-fg">{m.threshold} friends who stay active</span>
+                        {m.amount !== null ? (
+                          <ShishiAmount value={m.amount} size="sm" />
+                        ) : (
+                          <span className="shrink-0 rounded-full bg-surface-interactive px-2.5 py-1 text-[11px] font-bold text-muted">Not live yet</span>
+                        )}
+                      </div>
+                    ))}
+                  </Group>
+                  <Footnote>{s.milestones.retained} of your invited friends have stayed active so far. Each milestone is a one-time bonus.</Footnote>
+                </>
+              )}
+
               <div className="h-6" />
               <SectionLabel>People you invited</SectionLabel>
               <Group>

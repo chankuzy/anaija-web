@@ -644,6 +644,12 @@ export function ProfileView({ username }: { username: string }) {
           {/* Bio spans the full width, like TikTok: it is not boxed into the stats column. */}
           {bio && <p className="mt-1 line-clamp-4 whitespace-pre-line break-words text-[15px] leading-[1.25] text-fg/90">{bio}</p>}
           <BioLink links={profile.links} onMore={goInfo} />
+          {own && (
+            <Link href="/invite" className="press mt-2 inline-flex h-9 items-center gap-2 rounded-full bg-surface-interactive px-4 text-[14px] font-bold text-fg">
+              <Icon name="userPlus" tone="mint" className="size-5" />
+              Invite friends
+            </Link>
+          )}
 
           {!own && (
             <button
@@ -714,6 +720,12 @@ export function ProfileView({ username }: { username: string }) {
 
             {bio && <p className="mt-4 max-w-[620px] whitespace-pre-line text-[15px] leading-[1.45] text-fg/90">{bio}</p>}
             <BioLink links={profile.links} onMore={goInfo} />
+            {own && (
+              <Link href="/invite" className="press mt-2 inline-flex h-9 items-center gap-2 rounded-full bg-surface-interactive px-4 text-[14px] font-bold text-fg">
+                <Icon name="userPlus" tone="mint" className="size-5" />
+                Invite friends
+              </Link>
+            )}
           </div>
         </div>
       </section>

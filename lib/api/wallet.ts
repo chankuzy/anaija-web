@@ -42,6 +42,7 @@ export interface InviteSummary {
   retained: number;
   approved: number;
   pending: number;
+  milestones: { retained: number; items: { threshold: number; amount: number | null; reached: boolean }[] };
   invitees: { name: string | null; username: string | null; avatar: string | null; stage: "registered" | "activated" | "retained" }[];
 }
 
