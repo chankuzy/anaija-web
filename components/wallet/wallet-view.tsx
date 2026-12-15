@@ -7,6 +7,7 @@ import { SettingsGroupsSkeleton } from "@/components/ui/skeleton";
 import { Footnote, Group, SectionLabel, SettingsPage } from "@/components/settings/settings-kit";
 import { ShishiAmount } from "@/components/shishi/shishi-amount";
 import { ShishiIntro } from "@/components/shishi/shishi-intro";
+import { StreakCard } from "@/components/shishi/streak-card";
 import { ShishiTransactionRow } from "@/components/shishi/shishi-transaction-row";
 import { ShishiWalletBalance } from "@/components/shishi/shishi-wallet-balance";
 import { walletApi, type Wallet, type WalletEntry, type LeaderRow } from "@/lib/api/wallet";
@@ -95,6 +96,15 @@ export function WalletView() {
             <Footnote>Shishi rewards aren&apos;t live yet. Your wallet will update as soon as they are.</Footnote>
           )}
           <ShishiIntro open={(intro.show && !!w.data) || replay} live={w.data.economy_enabled} onClose={() => { intro.dismiss(); setReplay(false); }} />
+
+          <div className="h-6" />
+          <StreakCard />
+
+          <div className="h-6" />
+          <SectionLabel>Invite</SectionLabel>
+          <Group>
+            <InfoRow icon="userPlus" tone="mint" title="Invite friends" sub="Earn when friends join and stay active." onClick={() => (window.location.href = "/invite")} />
+          </Group>
 
           <div className="h-6" />
           <SectionLabel>Ways to earn</SectionLabel>

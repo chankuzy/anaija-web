@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { callFunction, clientIp, sameOrigin } from "@/lib/server/upstream";
 import { setTokenCookie } from "@/lib/server/session";
 
+const REF_COOKIE = "anaija_ref";
+
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return NextResponse.json({ message: "Forbidden." }, { status: 403 });
 
@@ -15,11 +17,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: "Invalid request." }, { status: 422 });
   }
 
+  // Invite code from the /r/<code> landing page. Validated here; the backend re-validates and only attaches it to a
+  // brand-new account, so a stale or forged cookie cannot do anything for an existing user.
+  const rawRef = req.cookies.get(REF_COOKIE)?.value ?? "";
+  const ref = /^[A-Z0-9]{4,16}$/.test(rawRef) ? rawRef : undefined;
+
   let up: Response;
   try {
     up = await callFunction("social-auth", {
       method: "POST",
-      body: JSON.stringify({ provider: "google", token: input.token }),
+      body: JSON.stringify({ provider: "google", token: input.token, ...(ref ? { ref } : {}) }),
       contentType: "application/json",
       ip: clientIp(req),
     });
@@ -41,5 +48,6 @@ export async function POST(req: NextRequest) {
   const { token, ...rest } = data;
   const res = NextResponse.json(rest);
   setTokenCookie(res, token);
+  if (rawRef) res.cookies.set(REF_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }

@@ -26,6 +26,24 @@ export interface LeaderRow {
   avatar: string | null;
   earned: number;
 }
+export interface Streak {
+  economy_enabled: boolean;
+  current: number;
+  best: number;
+  today_done: boolean;
+  week: { date: string; done: boolean }[];
+}
+export interface InviteSummary {
+  economy_enabled: boolean;
+  code: string;
+  opens: number;
+  registered: number;
+  activated: number;
+  retained: number;
+  approved: number;
+  pending: number;
+  invitees: { name: string | null; username: string | null; avatar: string | null; stage: "registered" | "activated" | "retained" }[];
+}
 
 export const walletApi = {
   me: (signal?: AbortSignal) => api.get<Wallet>("wallet", undefined, signal),
@@ -35,4 +53,10 @@ export const walletApi = {
     const r = await api.get<{ economy_enabled: boolean; data: LeaderRow[] }>("wallet/leaderboard", undefined, signal);
     return { ...r, data: (r.data ?? []).map((x) => ({ ...x, avatar: mediaUrl(x.avatar) })) };
   },
+  streak: (signal?: AbortSignal) => api.get<Streak>("wallet/streak", undefined, signal),
+  invite: async (signal?: AbortSignal) => {
+    const r = await api.get<InviteSummary>("wallet/invite", undefined, signal);
+    return { ...r, invitees: (r.invitees ?? []).map((i) => ({ ...i, avatar: mediaUrl(i.avatar) })) };
+  },
+  inviteOpen: (code: string) => api.get<{ valid: boolean }>("wallet/invite/open", { code }),
 };

@@ -17,6 +17,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { NotificationsView } from "@/components/notifications/notifications-view";
 import { CreateSheet } from "@/components/create/create-sheet";
 import { PublishShare } from "@/components/create/publish-share";
+import { EarnWatcher } from "@/components/shishi/earn-watcher";
 
 type NavItem = { href: string; label: string; icon: IconName; auth?: boolean; mobile?: "tab" | "create" };
 
@@ -328,6 +329,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
 
       {createOpen && <CreateSheet onClose={() => setCreateOpen(false)} />}
       <PublishShare />
+      {status === "authed" && <EarnWatcher />}
 
       {/* Mobile: the same panel as a full-screen sheet. */}
       {panelOpen && !desktop && (
