@@ -22,6 +22,11 @@ export interface PublicProfile {
   counts: { posts: number; listings: number; followers: number };
   tiles: PublicTile[];
 }
+/** Link-card data for a community post guests cannot read. Caption only when the community previews publicly. */
+export interface PostPreview {
+  community: { name: string; slug: string };
+  caption: string | null;
+}
 
 // Cached reads shared by generateMetadata and the page, so one request hits upstream once.
 // 404 -> null (cached); any other failure throws, so a transient error is never cached as "gone".
@@ -33,6 +38,18 @@ async function fetchPost(id: number): Promise<Post | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`public-post ${res.status}`);
   return normPost((await res.json()) as Post);
+}
+
+// Only called after fetchPost came back null. The 404 body carries `share_preview` for community posts.
+async function fetchPostPreview(id: number): Promise<PostPreview | null> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
+  cacheTag(`public-post:${id}`);
+  const res = await callFunction(`public-post/${id}`);
+  if (res.status !== 404) return null;
+  const j = (await res.json().catch(() => null)) as { share_preview?: PostPreview } | null;
+  const p = j?.share_preview;
+  return p?.community?.name && p.community.slug ? { community: p.community, caption: p.caption ?? null } : null;
 }
 
 async function fetchProfile(username: string): Promise<PublicProfile | null> {
@@ -52,6 +69,15 @@ export async function getPublicPost(id: number): Promise<Post | null | undefined
     return await fetchPost(id);
   } catch {
     return undefined;
+  }
+}
+
+export async function getPostPreview(id: number): Promise<PostPreview | null> {
+  if (!Number.isInteger(id) || id <= 0) return null;
+  try {
+    return await fetchPostPreview(id);
+  } catch {
+    return null;
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Post } from "@/lib/api/feed-types";
-import type { PublicProfile } from "@/lib/server/public";
+import type { PostPreview, PublicProfile } from "@/lib/server/public";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/+$/, "");
 export const abs = (path: string) => (SITE ? `${SITE}${path}` : path);
@@ -70,6 +70,22 @@ export const unavailable = (what: string): Metadata => ({
   title: `${what} unavailable`,
   robots: { index: false, follow: false },
 });
+
+// Community post guests cannot open: the card shows the community (cover/avatar), plus the caption only when the community previews publicly.
+export function communityPostMetadata(id: number, pv: PostPreview): Metadata {
+  const name = pv.community.name;
+  const caption = (pv.caption ?? "").trim();
+  return {
+    ...card({
+      title: caption ? clip(caption, 70) : `A post in ${name}`,
+      description: clip(caption ? `In ${name} on Anaija: ${caption}` : `Shared from ${name} on Anaija. Tap to open.`, 200),
+      url: abs(`/p/${id}`),
+      image: abs(`/og/c/${encodeURIComponent(pv.community.slug)}`),
+      wide: true,
+    }),
+    robots: { index: false, follow: false },
+  };
+}
 
 export function listingMetadata(p: Post): Metadata {
   const d = p.listing;
