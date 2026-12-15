@@ -7,6 +7,7 @@ import { useStaff } from "./staff-context";
 const TILES = [
   { href: "/admin/economy", label: "Shishi economy", note: "Rules, pending rewards, adjustments", cap: "economy.view" },
   { href: "/admin/promotions", label: "Promotions", note: "Products, running promotions, cancellations", cap: "economy.view" },
+  { href: "/admin/verified", label: "Anaija Verified", note: "Orders, products, vendors, Shishi offers", cap: "orders.view" },
   { href: "/admin/accounts", label: "Official accounts", note: "Anaija accounts and their admins", cap: "accounts.view" },
   { href: "/admin/communities", label: "Communities", note: "Platform-owned communities", cap: "communities.manage" },
   { href: "/admin/content", label: "Content studio", note: "Drafts, scheduling, publishing", cap: "content.write" },
