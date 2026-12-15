@@ -27,6 +27,18 @@ export interface LeaderRow {
   avatar: string | null;
   earned: number;
 }
+export interface MyRank {
+  economy_enabled: boolean;
+  size: number;
+  rank: number | null;
+  earned: number | null;
+  total: number;
+}
+export interface WinnerWeek {
+  week_start: string;
+  week_end: string;
+  winners: LeaderRow[];
+}
 export interface Streak {
   economy_enabled: boolean;
   current: number;
@@ -55,6 +67,14 @@ export const walletApi = {
   leaderboard: async (signal?: AbortSignal) => {
     const r = await api.get<{ economy_enabled: boolean; data: LeaderRow[] }>("wallet/leaderboard", undefined, signal);
     return { ...r, data: (r.data ?? []).map((x) => ({ ...x, avatar: mediaUrl(x.avatar) })) };
+  },
+  myRank: (signal?: AbortSignal) => api.get<MyRank>("wallet/leaderboard/me", undefined, signal),
+  winnersHistory: async (cursor?: string | null) => {
+    const r = await api.get<{ economy_enabled: boolean; data: WinnerWeek[]; next_cursor: string | null }>("wallet/leaderboard/history", { cursor });
+    return {
+      ...r,
+      data: (r.data ?? []).map((w) => ({ ...w, winners: (w.winners ?? []).map((x) => ({ ...x, avatar: mediaUrl(x.avatar) })) })),
+    };
   },
   streak: (signal?: AbortSignal) => api.get<Streak>("wallet/streak", undefined, signal),
   invite: async (signal?: AbortSignal) => {

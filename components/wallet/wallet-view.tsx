@@ -8,6 +8,7 @@ import { Footnote, Group, SectionLabel, SettingsPage } from "@/components/settin
 import { ShishiAmount } from "@/components/shishi/shishi-amount";
 import { ShishiIntro } from "@/components/shishi/shishi-intro";
 import { StreakCard } from "@/components/shishi/streak-card";
+import { PastWinners, YourRank } from "@/components/wallet/leaderboard-extras";
 import { ShishiTransactionRow } from "@/components/shishi/shishi-transaction-row";
 import { ShishiWalletBalance } from "@/components/shishi/shishi-wallet-balance";
 import { walletApi, type Wallet, type WalletEntry, type LeaderRow } from "@/lib/api/wallet";
@@ -141,7 +142,9 @@ export function WalletView() {
               })
             )}
           </Group>
+          <YourRank />
           <Footnote>Ranked by Shishi earned this week, not by balance. Spending doesn&apos;t lower your score.</Footnote>
+          <PastWinners />
 
           <div className="h-6" />
           <SectionLabel>History</SectionLabel>
