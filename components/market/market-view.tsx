@@ -277,6 +277,23 @@ function SectionHead({ icon, title, onSeeAll }: { icon: IconName; title: string;
   );
 }
 
+function VerifiedStrip() {
+  return (
+    <Link href="/verified" className="press-card ios-card flex w-full items-center gap-3.5 p-4 text-left">
+      <span className="grid size-12 shrink-0 place-items-center rounded-[16px] bg-[#6652D8]/15">
+        <Icon name="verifiedCheck" tone="violet" filled className="size-6" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-extrabold tracking-tight text-fg">Anaija Verified</span>
+        <span className="block truncate text-[12px] text-muted">Curated products, delivered by Anaija. Pay with naira or Shishi.</span>
+      </span>
+      <span className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-4 text-[13px] font-bold ${BTN_WHITE}`}>
+        Shop <span aria-hidden>→</span>
+      </span>
+    </Link>
+  );
+}
+
 function ServicesStrip({ onExplore }: { onExplore: () => void }) {
   return (
     <button
@@ -545,6 +562,7 @@ export function MarketView() {
       bodyKey = "home";
       body = (
         <div className="space-y-7">
+          <VerifiedStrip />
           {home.trending.length === 0 ? (
             <Message title="No listings on your campus yet" body="Be the first to sell something." action={{ label: "Sell something", onClick: sell }} />
           ) : (

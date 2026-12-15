@@ -17,6 +17,7 @@ export interface ActivityDest {
   conversation_id?: number | null;
   user_id?: number | null;
   item_id?: number | null;
+  order_id?: number | null;
   username?: string | null;
   slug?: string | null;
   code?: string | null;

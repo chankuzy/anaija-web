@@ -43,6 +43,8 @@ function direct(it: ActivityItem, d: ActivityDest, me?: string | null): Target |
       return d.code ? { type: "url", url: `/s/${encodeURIComponent(d.code)}` } : null;
     case "moment":
       return d.code ? { type: "url", url: `/m/${encodeURIComponent(d.code)}` } : null;
+    case "order":
+      return d.order_id ? { type: "url", url: `/verified/orders/${d.order_id}` } : null;
     case "discoveries":
       return { type: "url", url: "/discoveries" };
     case "none":

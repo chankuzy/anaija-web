@@ -69,6 +69,7 @@ const GLYPH: Record<string, { icon: IconName | null; color: string; shape: Shape
   community_moderation: { icon: "forbidden", color: "#ff5c5c", shape: "circle" },
   session_live: { icon: "eyeClosed", color: "#9b8cff", shape: "circle" },
   discovery: { icon: "star", color: "#ffb340", shape: "circle" },
+  order: { icon: "bag", color: "#6652D8", shape: "circle" },
 };
 const FALLBACK = { icon: "bell" as IconName, color: "#71717A", shape: "circle" as Shape };
 
