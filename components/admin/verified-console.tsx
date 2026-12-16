@@ -9,6 +9,8 @@ import {
   type OrderDetail, type OrderRow, type VOption, type VProduct, type Vendor,
 } from "@/lib/api/platform-verified";
 import { useCached } from "@/lib/cache/swr";
+import { prepareImage } from "@/lib/admin/prepare-image";
+import { uploadBlob } from "@/lib/api/upload";
 import { useStaff } from "./staff-context";
 
 const field = "h-11 w-full rounded-[18px] bg-surface-interactive px-4 text-[15px] text-fg outline-none placeholder:text-muted";
@@ -219,8 +221,30 @@ function ProductsTab({ canVendors, canEconomy, show }: { canVendors: boolean; ca
   const [of, setOf] = useState(blankOption);
   const [optFor, setOptFor] = useState<VProduct | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const setP = (k: keyof typeof blankProduct, v: string | boolean) => setPf((f) => ({ ...f, [k]: v }));
   const setO = (k: keyof typeof blankOption, v: string | boolean) => setOf((f) => ({ ...f, [k]: v }));
+
+  const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+  async function addImages(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const room = 8 - lines(pf.images).length;
+    if (room <= 0) return show("Up to 8 images.");
+    setUploading(true);
+    try {
+      const added: string[] = [];
+      for (const f of Array.from(files).slice(0, room)) {
+        const { blob } = await prepareImage(f);
+        added.push(await uploadBlob(blob, "product.jpg", "image/jpeg"));
+      }
+      setPf((x) => ({ ...x, images: [...lines(x.images), ...added].join("\n") }));
+      show(`${added.length} image${added.length === 1 ? "" : "s"} added. The first one is the cover.`);
+    } catch (e) {
+      show(e instanceof Error ? e.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function run(fn: () => Promise<unknown>, done: string, reset: () => void) {
     setBusy(true);
@@ -295,7 +319,11 @@ function ProductsTab({ canVendors, canEconomy, show }: { canVendors: boolean; ca
             <input className={field} placeholder="Title" value={pf.title} onChange={(e) => setP("title", e.target.value)} />
             <textarea className={area} rows={3} placeholder="Description" value={pf.description} onChange={(e) => setP("description", e.target.value)} />
             <input className={field} placeholder="Category" value={pf.category} onChange={(e) => setP("category", e.target.value)} />
-            <textarea className={area} rows={3} placeholder="Image URLs or storage keys, one per line (up to 8)" value={pf.images} onChange={(e) => setP("images", e.target.value)} />
+            <label className={`${btn} inline-flex cursor-pointer items-center bg-surface-interactive text-fg ${uploading ? "opacity-40" : ""}`}>
+              {uploading ? "Uploading…" : "Upload images"}
+              <input type="file" accept="image/*" multiple hidden disabled={uploading} onChange={(e) => { void addImages(e.target.files); e.target.value = ""; }} />
+            </label>
+            <textarea className={area} rows={3} placeholder="Uploaded image keys appear here, one per line (up to 8). Delete a line to remove an image. First line is the cover." value={pf.images} onChange={(e) => setP("images", e.target.value)} />
             <div className="grid grid-cols-3 gap-2.5">
               <input className={field} inputMode="decimal" placeholder="Cost ₦" value={pf.cost} onChange={(e) => setP("cost", e.target.value)} />
               <input className={field} inputMode="decimal" placeholder="Price ₦" value={pf.price} onChange={(e) => setP("price", e.target.value)} />
@@ -331,7 +359,7 @@ function ProductsTab({ canVendors, canEconomy, show }: { canVendors: boolean; ca
               <button type="button" onClick={() => { setOptFor(null); setOf(blankOption); }} className={`${btn} bg-surface-interactive text-fg`}>Close</button>
             </div>
           </div>
-          <Footnote>There is no global Shishi-to-naira rate: each offer is its own funded policy. Offers only work while the economy switch is on. The cash part must be below the product price.</Footnote>
+          <Footnote>There is no global Shishi-to-naira rate: each offer is its own funded policy. Offers only work while the economy switch is on. The cash part must be below the product price. Turn the economy on in Admin → Economy, and always set a total Shishi budget so the offer has a cap.</Footnote>
         </>
       )}
     </>
