@@ -766,3 +766,12 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .lp-marquee { width: auto; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem; }
   .lp-dup { display: none; }
 }
+
+/* Guest landing, softer pass (overrides the block above) */
+.landing-dark {
+  --c-bg: #15131f; --c-card: #1e1b2c; --c-card-elevated: #28243a; --c-line: #2a2640; --c-elevated: #342f4a;
+  --c-fg: #eeedf6; --c-text2: #b0aec2; --c-muted: #a5a3b8;
+  --c-brand: #a9a3ff; --c-brand-hover: #bfbaff; --c-brand-soft: #dcd9ff; --c-brand-fg: #17143a;
+  --c-brand-ink: #bfbaff; --c-brand-glow: rgba(169, 163, 255, 0.24);
+  background: linear-gradient(180deg, #181526 0%, #14121e 60%, #12101a 100%);
+}

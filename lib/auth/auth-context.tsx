@@ -9,7 +9,7 @@ import { clearCache } from "@/lib/cache/swr";
 type Status = "loading" | "authed" | "guest";
 type AuthState = { status: Status; user: AuthUser | null };
 type AuthContextValue = AuthState & {
-  refresh: () => Promise<void>;
+  refresh: () => Promise<boolean>;
   signOut: () => Promise<void>;
 };
 
@@ -49,12 +49,16 @@ export function AuthProvider({ children, initial }: { children: React.ReactNode;
   );
 
   // Event-handler use only (e.g. after OTP verify). Never called from an effect body.
-  const refresh = useCallback(async () => {
-    try {
-      setState(toState(await authApi.session()));
-    } catch {
-      // Network failure: keep what we had.
+  const refresh = useCallback(async (): Promise<boolean> => {
+    for (let i = 0; i < 2; i++) {
+      try {
+        setState(toState(await authApi.session()));
+        return true;
+      } catch {
+        if (i === 0) await new Promise((r) => setTimeout(r, 700));
+      }
     }
+    return false; // network failure: keep what we had
   }, []);
 
   const signOut = useCallback(async () => {

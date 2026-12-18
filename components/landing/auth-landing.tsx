@@ -55,8 +55,8 @@ function useTypewriter(phrases: string[]) {
 function Chip({ icon, label, className, delay }: { icon: IconName; label: string; className: string; delay: string }) {
   return (
     <span
-      className={`lp-float absolute z-20 inline-flex items-center gap-2 rounded-full bg-fg/10 py-2 pl-2.5 pr-4 text-[13px] font-semibold text-fg ring-1 ring-fg/15 backdrop-blur-md ${className}`}
-      style={{ animationDelay: delay, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.6)" }}
+      className={`lp-float absolute z-20 inline-flex items-center gap-2 rounded-full bg-fg/7 py-2 pl-2.5 pr-4 text-[13px] font-semibold text-fg ring-1 ring-fg/10 backdrop-blur-md ${className}`}
+      style={{ animationDelay: delay, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.35)" }}
     >
       <span className="grid size-7 place-items-center rounded-full bg-brand text-brand-fg">
         <Icon name={icon} tone="none" className="size-4" />
@@ -68,7 +68,7 @@ function Chip({ icon, label, className, delay }: { icon: IconName; label: string
 
 function Phone({ src, className, style, eager }: { src: string; className: string; style?: React.CSSProperties; eager?: boolean }) {
   return (
-    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 40px 80px -24px rgba(0,0,0,0.75)", ...style }}>
+    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 40px 80px -24px rgba(0,0,0,0.4)", ...style }}>
       <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="size-full object-cover" draggable={false} />
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-white/10" />
     </div>
@@ -88,9 +88,9 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
       {/* ambient light: one brand bloom top-right, one cool bloom left, a soft floor glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10"
         style={{ background:
-          "radial-gradient(55% 45% at 85% 8%, color-mix(in srgb, var(--c-brand) 34%, transparent), transparent 70%)," +
-          "radial-gradient(40% 35% at 0% 38%, color-mix(in srgb, var(--color-shishi-blue) 20%, transparent), transparent 70%)," +
-          "radial-gradient(60% 30% at 50% 105%, color-mix(in srgb, var(--c-brand) 16%, transparent), transparent 70%)" }} />
+          "radial-gradient(55% 45% at 85% 8%, color-mix(in srgb, var(--c-brand) 17%, transparent), transparent 70%)," +
+          "radial-gradient(40% 35% at 0% 38%, color-mix(in srgb, var(--color-shishi-blue) 11%, transparent), transparent 70%)," +
+          "radial-gradient(60% 30% at 50% 105%, color-mix(in srgb, var(--c-brand) 8%, transparent), transparent 70%)" }} />
 
       <header className="mx-auto flex h-16 w-full max-w-[1160px] items-center justify-between px-5" style={{ paddingTop: "env(safe-area-inset-top)" }}>
         <Wordmark />
@@ -112,7 +112,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
             <span aria-hidden className="grid">
               {PHRASES.map((p) => <span key={p} className="invisible col-start-1 row-start-1">{p}</span>)}
               <span className="col-start-1 row-start-1">
-                <span className="bg-gradient-to-br from-fg via-fg to-brand-soft bg-clip-text text-transparent">{text}</span>
+                <span className="bg-gradient-to-br from-fg via-fg to-brand bg-clip-text text-transparent">{text}</span>
                 <span className="tw-caret ml-[3px] inline-block h-[0.88em] w-[3px] translate-y-[0.1em] rounded-full bg-brand" />
               </span>
             </span>
@@ -148,7 +148,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
 
         {/* collage: real app screens, tilted and layered, with floating chips */}
         <section aria-hidden className="rise relative mx-auto h-[400px] w-full max-w-[460px] sm:h-[520px] lg:h-[580px]" style={{ ["--i" as string]: 3 }}>
-          <div className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/30 blur-[90px]" />
+          <div className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/14 blur-[110px]" />
           <Phone src="/brand/auth/feed.jpg" className="left-[2%] top-[14%] aspect-[9/19] w-[40%]" style={{ transform: "rotate(-7deg)" }} />
           <Phone src="/brand/auth/profile.jpg" className="right-[2%] top-[4%] aspect-[9/19] w-[40%]" style={{ transform: "rotate(7deg)" }} />
           <Phone src="/brand/auth/reel.jpg" eager className="left-1/2 top-[8%] z-10 aspect-[9/19] w-[46%] -translate-x-1/2" />

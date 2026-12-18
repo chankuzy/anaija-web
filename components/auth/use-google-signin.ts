@@ -47,10 +47,10 @@ export function useGoogleSignIn(o: { theme?: "outline" | "filled_white"; maxWidt
       authApi
         .socialLogin(credential)
         .then(async (r) => {
-          await refresh();
+          if (!(await refresh())) throw new Error("Signed in, but we couldn't load your account. Please try again.");
           onSuccessRef.current?.(r.user);
         })
-        .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Something went wrong."))
+        .catch((e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong."))
         .finally(() => setBusy(false));
     };
   });
