@@ -737,3 +737,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   --color-shishi-cloud: #f5f4fc;
 }
 .shishi-surface { background: linear-gradient(135deg, #6652d8 0%, #8a78ff 100%); color: #fff; }
+
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .tw-caret { animation: tw-blink 1.05s steps(1) infinite; } }
+@media (prefers-reduced-motion: reduce) { .tw-caret { display: none; } }

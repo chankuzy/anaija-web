@@ -3,7 +3,7 @@ import { mediaUrl } from "./feed";
 import { communitiesApi, type Community, type CommunityKind, type InvitePreview } from "./communities";
 
 export type OnboardingSource = "direct" | "invite_desk" | "invite_community";
-export type OnboardingStep = "profile" | "photo" | "campus" | "discovery";
+export type OnboardingStep = "profile" | "photo" | "campus" | "intent" | "discovery";
 export interface OnboardingEvent {
   kind: "start" | "step_done" | "step_skip" | "discovery_shown" | "complete" | "first_action";
   step?: OnboardingStep;
@@ -78,6 +78,8 @@ const space = (c: Suggestion): Suggestion => ({ ...c, avatar: mediaUrl(c.avatar)
 const person = (p: Person): Person => ({ ...p, avatar: mediaUrl(p.avatar) });
 
 export const onboardingApi = {
+  complete: (b: OnboardInput) =>
+    api.post<{ ok: true; primary_intent: IntentKey; signals: { listings: number } }>("users/me/onboard", b),
   options: async (institutionId: number): Promise<OnboardingOptions> => {
     const r = await api.get<Partial<OnboardingOptions>>("communities/onboarding-options", { institution_id: institutionId });
     return {
@@ -112,3 +114,17 @@ export const onboardingApi = {
 
   invitePeek: (token: string) => communitiesApi.invitePreview(token) as unknown as Promise<InvitePeek>,
 };
+
+// ---- intent onboarding additions ----
+export type IntentKey = "academic" | "communities" | "market" | "entertainment" | "create" | "opportunities";
+export type OnboardStep = OnboardingStep | "intent";
+export interface OnboardInput {
+  name?: string;
+  institution_id?: number;
+  academic_unit_id?: number;
+  academic_programme_id?: number | null;
+  level?: string | null;
+  campus_role?: string;
+  intents: IntentKey[];
+  primary_intent: IntentKey;
+}
