@@ -584,8 +584,8 @@ body {
 :root[data-theme="dark"] .text-shadow-soft { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 
 /* Sheets, menus, dialogs: ONE solid soft-black surface. No transparency, no blur. */
-:root { --sheet-bg: #141417; }
-:root[data-theme="light"] { --sheet-bg: #ffffff; }
+:root { --sheet-bg: #ffffff; }
+:root[data-theme="dark"] { --sheet-bg: #141417; }
 .glass {
   background: var(--sheet-bg);
   backdrop-filter: none;
