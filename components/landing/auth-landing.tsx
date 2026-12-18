@@ -28,11 +28,12 @@ const TOPICS: { icon: IconName; label: string }[] = [
 
 export type LandingSpace = { slug: string; name: string; avatar: string | null };
 
+// Floats over dark app screenshots, so it is always dark glass with white text, in any theme.
 function Chip({ icon, label, className, delay }: { icon: IconName; label: string; className: string; delay: string }) {
   return (
     <span
-      className={`lp-float absolute z-20 inline-flex items-center gap-2 rounded-full bg-fg/7 py-2 pl-2.5 pr-4 text-[13px] font-semibold text-fg ring-1 ring-fg/10 backdrop-blur-md ${className}`}
-      style={{ animationDelay: delay, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.35)" }}
+      className={`lp-float absolute z-20 inline-flex items-center gap-2 rounded-full bg-black/45 py-2 pl-2.5 pr-4 text-[13px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md ${className}`}
+      style={{ animationDelay: delay, boxShadow: "0 12px 32px -10px rgba(0,0,0,0.5)" }}
     >
       <span className="grid size-7 place-items-center rounded-full bg-brand text-brand-fg">
         <Icon name={icon} tone="none" className="size-4" />
@@ -44,9 +45,25 @@ function Chip({ icon, label, className, delay }: { icon: IconName; label: string
 
 function Phone({ src, className, style, eager }: { src: string; className: string; style?: React.CSSProperties; eager?: boolean }) {
   return (
-    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 36px 70px -26px rgba(40,30,90,0.4)", ...style }}>
+    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-white/15 ${className}`} style={{ boxShadow: "0 36px 70px -26px rgba(0,0,0,0.55)", ...style }}>
       <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="size-full object-cover" draggable={false} />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-fg/10" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-white/10" />
+    </div>
+  );
+}
+
+function Rotator() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((n) => (n + 1) % PHRASES.length), 3400);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="mt-4 min-h-[56px] sm:min-h-[32px]" aria-live="off">
+      <p key={i} className="rise text-[17px] font-medium leading-snug text-muted sm:text-[19px]">
+        {PHRASES[i]}
+      </p>
     </div>
   );
 }
@@ -59,7 +76,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
   const faces = spaces.filter((s) => s.avatar).slice(0, 5);
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-clip bg-bg text-fg">
+    <div className="landing-dark relative isolate min-h-dvh overflow-x-clip bg-bg text-fg">
       {/* ambient light: one brand bloom top-right, one cool bloom left, a soft floor glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10"
         style={{ background:
@@ -67,9 +84,22 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
           "radial-gradient(40% 35% at 0% 38%, color-mix(in srgb, var(--color-shishi-blue) 11%, transparent), transparent 70%)," +
           "radial-gradient(60% 30% at 50% 105%, color-mix(in srgb, var(--c-brand) 8%, transparent), transparent 70%)" }} />
 
+      <header className="mx-auto flex w-full max-w-[1160px] items-center px-5 pb-1" style={{ paddingTop: "max(env(safe-area-inset-top), 18px)" }}>
+        <Wordmark size={34} />
+      </header>
+
       <main className="mx-auto grid w-full max-w-[1160px] items-center gap-6 px-5 pb-28 pt-2 md:pb-14 lg:min-h-[calc(100dvh-10rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         <section>
           {inviter && <p className="rise mb-4 text-[14px] font-semibold text-muted">{inviter} invited you to Anaija</p>}
+
+          <h1 className="rise text-[40px] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-[52px] lg:text-[64px]" style={{ ["--i" as string]: 1 }}>
+            Your campus.
+            <br />
+            A whole world inside.
+          </h1>
+          <div className="rise" style={{ ["--i" as string]: 2 }}>
+            <Rotator />
+          </div>
 
           <div className="rise mt-8 hidden flex-col gap-3 sm:flex-row md:flex" style={{ ["--i" as string]: 4 }}>
             <button type="button" onClick={go("join")} className="press h-14 rounded-full bg-gradient-to-r from-brand to-brand-hover px-9 text-[16px] font-extrabold text-brand-fg sm:min-w-[210px]" style={{ boxShadow: "0 14px 44px -10px var(--color-brand-glow)" }}>
@@ -109,7 +139,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
         <div className="lp-marquee">
           {[0, 1].map((copy) =>
             TOPICS.map((t) => (
-              <span key={`${copy}-${t.label}`} aria-hidden={copy === 1} className={`${copy === 1 ? "lp-dup" : ""} mr-3 inline-flex shrink-0 items-center gap-2 rounded-full bg-fg/6 px-4 py-2.5 text-[14px] font-semibold text-fg ring-1 ring-fg/10`}>
+              <span key={`${copy}-${t.label}`} aria-hidden={copy === 1} className={`${copy === 1 ? "lp-dup" : ""} mr-3 inline-flex shrink-0 items-center gap-2 rounded-full bg-white/8 px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/12`}>
                 <Icon name={t.icon} tone="none" className="size-[18px] text-brand-ink" />
                 {t.label}
               </span>
