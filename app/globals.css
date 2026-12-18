@@ -741,3 +741,28 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @keyframes tw-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { .tw-caret { animation: tw-blink 1.05s steps(1) infinite; } }
 @media (prefers-reduced-motion: reduce) { .tw-caret { display: none; } }
+
+/* ───── Guest landing: always dark, whatever the visitor's theme ───── */
+.landing-dark {
+  color-scheme: dark;
+  --c-bg: #09090b; --c-card: #19191d; --c-card-elevated: #26262b; --c-line: #26262b; --c-elevated: #34343a;
+  --c-fg: #f4f4f6; --c-text2: #a1a1aa; --c-muted: #9a9aa6;
+  --c-brand: #8b84ff; --c-brand-hover: #a39eff; --c-brand-soft: #c9c5ff; --c-brand-fg: #0d0b24;
+  --c-brand-ink: #a9a3ff; --c-brand-glow: rgba(139, 132, 255, 0.45);
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+@keyframes tw-blink { 50% { opacity: 0; } }
+@keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+.lp-marquee { display: flex; width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .tw-caret { animation: tw-blink 1.05s steps(1) infinite; }
+  .lp-float { animation: lp-float 5.5s ease-in-out infinite; }
+  .lp-marquee { animation: lp-marquee 42s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-caret { display: none; }
+  .lp-marquee { width: auto; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem; }
+  .lp-dup { display: none; }
+}
