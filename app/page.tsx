@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { HomeSwitch } from "@/components/landing/home-switch";
 import { abs, card } from "@/lib/share/meta";
 
-const TITLE = "Anaija — Your campus. A whole world inside.";
+const TITLE = "Anaija — Where opportunity finds you.";
 const DESCRIPTION =
   "The social home for campus life. Class libraries, anonymous discussions, a campus marketplace, reels and everything happening around you.";
 export const metadata: Metadata = {

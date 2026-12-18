@@ -28,7 +28,7 @@ const TOPICS: { icon: IconName; label: string }[] = [
 
 export type LandingSpace = { slug: string; name: string; avatar: string | null };
 
-// Floats over dark app screenshots, so it is always dark glass with white text, in any theme.
+// Floats over dark app screenshots, so it is dark glass with white text in every theme.
 function Chip({ icon, label, className, delay }: { icon: IconName; label: string; className: string; delay: string }) {
   return (
     <span
@@ -45,7 +45,7 @@ function Chip({ icon, label, className, delay }: { icon: IconName; label: string
 
 function Phone({ src, className, style, eager }: { src: string; className: string; style?: React.CSSProperties; eager?: boolean }) {
   return (
-    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-white/15 ${className}`} style={{ boxShadow: "0 36px 70px -26px rgba(0,0,0,0.55)", ...style }}>
+    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 36px 70px -26px rgba(40,30,90,0.45)", ...style }}>
       <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="size-full object-cover" draggable={false} />
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-white/10" />
     </div>
@@ -76,8 +76,8 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
   const faces = spaces.filter((s) => s.avatar).slice(0, 5);
 
   return (
-    <div className="landing-dark relative isolate min-h-dvh overflow-x-clip bg-bg text-fg">
-      {/* ambient light: one brand bloom top-right, one cool bloom left, a soft floor glow */}
+    <div className="landing relative isolate min-h-dvh overflow-x-clip bg-bg text-fg">
+      {/* ambient light: one brand bloom top-right, one cool bloom left, a soft floor glow (all follow the theme tokens) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10"
         style={{ background:
           "radial-gradient(55% 45% at 85% 8%, color-mix(in srgb, var(--c-brand) 17%, transparent), transparent 70%)," +
@@ -92,17 +92,17 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
         <section>
           {inviter && <p className="rise mb-4 text-[14px] font-semibold text-muted">{inviter} invited you to Anaija</p>}
 
-          <h1 className="rise text-[40px] font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-[52px] lg:text-[64px]" style={{ ["--i" as string]: 1 }}>
-            Your campus.
+          <h1 className="rise text-[44px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[58px] lg:text-[72px]" style={{ ["--i" as string]: 1 }}>
+            Where opportunity
             <br />
-            A whole world inside.
+            <span className="text-brand-ink">finds you.</span>
           </h1>
           <div className="rise" style={{ ["--i" as string]: 2 }}>
             <Rotator />
           </div>
 
           <div className="rise mt-8 hidden flex-col gap-3 sm:flex-row md:flex" style={{ ["--i" as string]: 4 }}>
-            <button type="button" onClick={go("join")} className="press h-14 rounded-full bg-gradient-to-r from-brand to-brand-hover px-9 text-[16px] font-extrabold text-brand-fg sm:min-w-[210px]" style={{ boxShadow: "0 14px 44px -10px var(--color-brand-glow)" }}>
+            <button type="button" onClick={go("join")} className="press h-14 rounded-full bg-gradient-to-r from-brand to-brand-hover px-9 text-[16px] font-extrabold text-brand-fg sm:min-w-[210px]" style={{ boxShadow: "0 14px 44px -10px var(--c-brand-glow)" }}>
               Create account
             </button>
             <button type="button" onClick={go("signin")} className="press h-14 rounded-full bg-fg/8 px-9 text-[16px] font-semibold text-fg ring-1 ring-fg/15 backdrop-blur transition-colors hover:bg-fg/14 sm:min-w-[160px]">
@@ -134,12 +134,12 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
         </section>
       </main>
 
-      {/* topics strip */}
+      {/* topics strip: sits on the page background, so it uses theme tokens */}
       <div className="relative pb-24 md:pb-14" style={{ maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)" }}>
         <div className="lp-marquee">
           {[0, 1].map((copy) =>
             TOPICS.map((t) => (
-              <span key={`${copy}-${t.label}`} aria-hidden={copy === 1} className={`${copy === 1 ? "lp-dup" : ""} mr-3 inline-flex shrink-0 items-center gap-2 rounded-full bg-white/8 px-4 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/12`}>
+              <span key={`${copy}-${t.label}`} aria-hidden={copy === 1} className={`${copy === 1 ? "lp-dup" : ""} mr-3 inline-flex shrink-0 items-center gap-2 rounded-full bg-fg/6 px-4 py-2.5 text-[14px] font-semibold text-fg ring-1 ring-fg/10`}>
                 <Icon name={t.icon} tone="none" className="size-[18px] text-brand-ink" />
                 {t.label}
               </span>
@@ -152,7 +152,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
       {/* mobile: the action is always one thumb away */}
       <div className="fixed inset-x-0 bottom-0 z-30 md:hidden" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)", background: "linear-gradient(to top, var(--c-bg) 55%, transparent)" }}>
         <div className="mx-auto flex max-w-[480px] gap-2.5 px-5 pt-6">
-          <button type="button" onClick={go("join")} className="press h-14 flex-1 rounded-full bg-gradient-to-r from-brand to-brand-hover text-[16px] font-extrabold text-brand-fg" style={{ boxShadow: "0 12px 36px -10px var(--color-brand-glow)" }}>
+          <button type="button" onClick={go("join")} className="press h-14 flex-1 rounded-full bg-gradient-to-r from-brand to-brand-hover text-[16px] font-extrabold text-brand-fg" style={{ boxShadow: "0 12px 36px -10px var(--c-brand-glow)" }}>
             Create account
           </button>
           <button type="button" onClick={go("signin")} className="press h-14 rounded-full bg-fg/10 px-6 text-[15px] font-semibold text-fg ring-1 ring-fg/15 backdrop-blur">

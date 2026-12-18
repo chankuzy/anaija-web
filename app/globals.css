@@ -775,3 +775,23 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   --c-brand-ink: #bfbaff; --c-brand-glow: rgba(169, 163, 255, 0.24);
   background: linear-gradient(180deg, #181526 0%, #14121e 60%, #12101a 100%);
 }
+
+/* ───── Guest landing: dark is the base, light follows the visitor's theme. Only --c-* tokens change, so text-fg / text-muted flip with them. ───── */
+:root[data-theme="dark"] .landing {
+  color-scheme: dark;
+  --c-bg: #15131f; --c-card: #1e1b2c; --c-card-elevated: #28243a; --c-line: #2a2640; --c-elevated: #342f4a;
+  --c-fg: #eeedf6; --c-text2: #b0aec2; --c-muted: #a5a3b8;
+  --c-brand: #a9a3ff; --c-brand-hover: #bfbaff; --c-brand-soft: #dcd9ff; --c-brand-fg: #17143a;
+  --c-brand-ink: #bfbaff; --c-brand-glow: rgba(169, 163, 255, 0.24);
+  background: linear-gradient(180deg, #181526 0%, #14121e 60%, #12101a 100%);
+  color: var(--c-fg);
+}
+:root[data-theme="light"] .landing {
+  color-scheme: light;
+  --c-bg: #fbfaff; --c-card: #f2f0fc; --c-card-elevated: #e9e6f8; --c-line: #e3e0f3; --c-elevated: #ded9f2;
+  --c-fg: #16142a; --c-text2: #4d4a66; --c-muted: #66627f;
+  --c-brand: #5b5bf0; --c-brand-hover: #4a4ae2; --c-brand-soft: #c9c9ff; --c-brand-fg: #ffffff;
+  --c-brand-ink: #4338ca; --c-brand-glow: rgba(91, 91, 240, 0.3);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f6ff 60%, #f1eeff 100%);
+  color: var(--c-fg);
+}
