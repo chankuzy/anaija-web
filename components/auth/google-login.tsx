@@ -29,65 +29,93 @@ export function GoogleLogin() {
   }, [status, user, router]);
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-bg md:grid md:grid-cols-[1.1fr_1fr]">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-bg md:grid md:grid-cols-[1.15fr_1fr]">
       <Script src={GOOGLE_SCRIPT} strategy="afterInteractive" onReady={init} />
+
+      {/* ambient light: a single warm bloom behind the phones, a faint cool one far corner */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(50% 42% at 28% 40%, color-mix(in srgb, var(--color-brand, #ffd84d) 14%, transparent), transparent 72%)," +
+            "radial-gradient(40% 35% at 100% 100%, color-mix(in srgb, var(--color-info, #4c8dff) 9%, transparent), transparent 70%)",
+        }}
+      />
 
       {/* showcase */}
       <section
-        className="relative flex flex-none flex-col items-center justify-center px-6 md:min-h-dvh md:py-10"
+        className="relative flex flex-none flex-col items-center justify-center px-6 md:min-h-dvh md:py-12"
         style={{ paddingTop: "max(env(safe-area-inset-top), 12px)" }}
       >
-        <div className="mb-6 hidden max-w-[480px] text-center md:block">
-          <h2 className={`${playfair.className} text-[44px] font-medium leading-[1.1] tracking-[-0.02em] text-fg`}>
+        <div className="mb-8 hidden max-w-[460px] text-center md:block">
+          <h2 className={`${playfair.className} text-[48px] font-medium leading-[1.05] tracking-[-0.025em] text-fg`}>
             Hustle. Flex. <span className="text-brand">Earn.</span>
           </h2>
-          <p className="mt-3 text-[15px] leading-normal text-fg/55">Reels, stories and a campus marketplace, all in one app.</p>
+          <p className="mx-auto mt-3.5 max-w-[34ch] text-[15px] leading-snug text-fg/55">
+            Reels, stories and a campus marketplace, all in one app.
+          </p>
         </div>
-        <div className="w-full [mask-image:linear-gradient(to_bottom,#000_62%,transparent)] md:[mask-image:none]">
+        <div className="w-full [mask-image:linear-gradient(to_bottom,#000_58%,transparent)] md:[mask-image:none]">
           <Showcase />
         </div>
       </section>
 
       {/* sign in */}
       <section
-        className="relative z-10 flex flex-1 flex-col justify-end px-7 md:justify-center md:bg-fg/[0.02] md:px-12"
+        className="relative z-10 flex flex-1 flex-col justify-end px-7 md:justify-center md:border-l md:border-fg/[0.07] md:bg-fg/[0.015] md:px-14"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 20px)" }}
       >
-        <div className="mx-auto w-full max-w-[380px]">
-          <img src="/brand/anaija_logo_master.svg" alt="Anaija" className="mx-auto h-[84px] w-auto md:h-[96px]" />
+        <div className="login-rise mx-auto w-full max-w-[360px]" style={{ animationDelay: "120ms" }}>
+          <img src="/brand/anaija_logo_master.svg" alt="Anaija" className="mx-auto h-[68px] w-auto md:h-[80px]" />
 
-          <h1
-            className={`${playfair.className} mt-5 text-center text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-fg md:text-[28px]`}
-          >
-            Where Entertainment Meets
-            <br />
-            Opportunity 🇳🇬
+          <h1 className="mt-6 text-center text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] text-fg md:text-[32px]">
+            Welcome to Anaija
           </h1>
-          <p className="mt-3 text-center text-supporting font-semibold tracking-[0.2em] text-fg/50 md:hidden">
-            HUSTLE&nbsp;&nbsp;·&nbsp;&nbsp;FLEX&nbsp;&nbsp;·&nbsp;&nbsp;EARN
+          <p className="mt-2 text-center text-[15px] leading-snug text-fg/55">
+            Where entertainment meets opportunity <span aria-hidden>🇳🇬</span>
           </p>
 
-          <div className="mt-8 flex flex-col items-center">
+          <div className="mt-9 flex flex-col items-center">
             <div className="flex min-h-[44px] w-full justify-center" aria-busy={busy}>
-              <div ref={btnRef} style={{ colorScheme: "light" }} className={busy ? "pointer-events-none opacity-50" : ""} />
+              <div
+                ref={btnRef}
+                style={{ colorScheme: "light" }}
+                className={`transition-opacity duration-200 ${busy ? "pointer-events-none opacity-50" : ""}`}
+              />
             </div>
 
-            {busy && <p className="mt-3 text-sm text-fg/60">Signing you in…</p>}
-            {error && (
-              <p role="alert" className="mt-3 text-center text-sm text-danger">
-                {error}
-              </p>
-            )}
+            <div className="mt-3 min-h-[20px] text-center" aria-live="polite">
+              {busy && <p className="text-[13px] text-fg/60">Signing you in…</p>}
+              {error && (
+                <p role="alert" className="text-[13px] text-danger">
+                  {error}
+                </p>
+              )}
+            </div>
 
-            <Link href="/" onClick={(e) => { e.preventDefault(); router.push(readNext()); }} className="mt-4 px-4 py-2 text-sm font-semibold text-fg/75 hover:text-fg">
+            <div className="mt-2 flex w-full items-center gap-3 text-[12px] text-fg/30" aria-hidden>
+              <span className="h-px flex-1 bg-fg/10" />
+              or
+              <span className="h-px flex-1 bg-fg/10" />
+            </div>
+
+            <Link
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(readNext());
+              }}
+              className="press mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-fg/[0.07] text-[15px] font-semibold text-fg ring-1 ring-fg/10 transition-colors hover:bg-fg/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg/40"
+            >
               Browse as guest
             </Link>
 
-            <p className="mt-3.5 text-center text-supporting leading-normal text-fg/45">
+            <p className="mt-6 text-center text-[12px] leading-normal text-fg/40">
               By continuing, you agree to our
               <br />
-              <span className="text-fg/80 underline decoration-white/35">Terms of Service</span> and{" "}
-              <span className="text-fg/80 underline decoration-white/35">Privacy Policy</span>.
+              <span className="text-fg/70 underline decoration-fg/25 underline-offset-2">Terms of Service</span> and{" "}
+              <span className="text-fg/70 underline decoration-fg/25 underline-offset-2">Privacy Policy</span>.
             </p>
           </div>
         </div>

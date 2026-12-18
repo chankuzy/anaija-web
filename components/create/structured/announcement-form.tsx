@@ -1,13 +1,22 @@
 "use client";
 
-import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useMemo, useRef, useState } from "react";
+import type { RichValue } from "@/components/content/rich-text/rich-text-editor";
+import { LinkPreviewCard } from "@/components/content/previews/link-preview-card";
+import { extractUrls, urlsOfDoc } from "@/lib/content/detect-urls";
+import { useLinkPreviews } from "@/lib/content/link-preview";
 import { hashtagsOf, type Visibility } from "@/lib/create/types";
 import { DOC_ACCEPT, MAX_DOC_BYTES, docMimeOf, isImageFile, useStructuredPublish } from "@/lib/create/structured";
 import { useCapabilities } from "@/lib/create/use-capabilities";
-import { AREA, Chip, Count, FileRow, INPUT, Label, ToggleRow, VisibilityChips } from "./fields";
+import { Chip, Count, FileRow, INPUT, Label, ToggleRow, VisibilityChips } from "./fields";
 import { FormFrame } from "./frame";
 
 const MAX_FILES = 5;
+const RichTextEditor = dynamic(() => import("@/components/content/rich-text/rich-text-editor").then((m) => m.RichTextEditor), {
+  ssr: false,
+  loading: () => <div className="h-[212px] animate-pulse rounded-2xl bg-surface-subtle" />,
+});
 const iso = (local: string) => (local ? new Date(local).toISOString() : null);
 
 export function AnnouncementForm({ onClose }: { onClose: () => void }) {
@@ -20,7 +29,14 @@ export function AnnouncementForm({ onClose }: { onClose: () => void }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const publisherId = chosen ?? publishers[0]?.id ?? null;
   const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [rich, setRich] = useState<RichValue | null>(null);
+  // The plain-text mirror drives validation, the counter and hashtags; the server stores the sanitised JSON beside it.
+  const body = rich?.text ?? "";
+  // Links found in the text get a preview the author can remove; the link itself always stays in the text.
+  const urls = useMemo(() => (rich ? [...new Set([...extractUrls(rich.text), ...urlsOfDoc(rich.doc)])].slice(0, 6) : []), [rich]);
+  const found = useLinkPreviews(urls);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const shown = found.filter((p) => !dismissed.includes(p.url)).slice(0, 3);
   const [eventAt, setEventAt] = useState("");
   const [deadlineAt, setDeadlineAt] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -43,7 +59,7 @@ export function AnnouncementForm({ onClose }: { onClose: () => void }) {
   };
 
   const problem =
-    !publisherId && !inCommunity ? "No publishing identity" : !title.trim() ? "Add a title" : !body.trim() ? "Write the announcement" : null;
+    !publisherId && !inCommunity ? "No publishing identity" : !title.trim() ? "Add a title" : !body.trim() ? "Write the announcement" : body.length > 3000 ? "Announcement is too long" : null;
   const submit = () =>
     void pub.run(files, async (ctx) => {
       const media = [];
@@ -57,7 +73,7 @@ export function AnnouncementForm({ onClose }: { onClose: () => void }) {
         allow_comments: allowComments,
         ...(media.length ? { media } : {}),
         // In a community the server replaces publisher_id with the community identity.
-        content: { title: title.trim(), body: body.trim(), event_at: iso(eventAt), deadline_at: iso(deadlineAt), publisher_id: publisherId ?? 1 },
+        content: { title: title.trim(), body: body.trim(), ...(rich ? { body_json: rich.doc } : {}), previews: shown.map((p) => p.url), event_at: iso(eventAt), deadline_at: iso(deadlineAt), publisher_id: publisherId ?? 1 },
       };
     });
 
@@ -82,8 +98,18 @@ export function AnnouncementForm({ onClose }: { onClose: () => void }) {
       <input className={INPUT} placeholder="What is this about?" maxLength={140} value={title} disabled={pub.busy} onChange={(e) => setTitle(e.target.value)} />
 
       <Label>Announcement</Label>
-      <textarea className={`${AREA} min-h-[160px]`} placeholder="Write the details" maxLength={3000} value={body} disabled={pub.busy} onChange={(e) => setBody(e.target.value)} />
+      <RichTextEditor label="Announcement" placeholder="Write the details" disabled={pub.busy} onChange={setRich} />
       <Count n={body.length} max={3000} />
+      {shown.length > 0 && (
+        <>
+          <Label hint="× removes the preview, not the link">Link preview</Label>
+          <div className="space-y-2">
+            {shown.map((p) => (
+              <LinkPreviewCard key={p.url} p={p} onRemove={() => setDismissed((d) => [...d, p.url])} />
+            ))}
+          </div>
+        </>
+      )}
 
       <Label hint="Optional">Event date</Label>
       <input type="datetime-local" className={INPUT} value={eventAt} disabled={pub.busy} onChange={(e) => setEventAt(e.target.value)} />

@@ -9,6 +9,9 @@ import { CommentsSheet } from "@/components/feed/comments-sheet";
 import { OptionsSheet } from "@/components/feed/options-sheet";
 import { CaptionText, withHashtags } from "@/components/home/caption-text";
 import { When } from "@/components/home/renderers/announcement";
+import { LinkPreviewCard } from "@/components/content/previews/link-preview-card";
+import { RichText } from "@/components/content/rich-text/rich-text-renderer";
+import { previewsOf } from "@/lib/content/link-preview";
 import { DocumentPages, PdfAttachment, isPdfUrl } from "@/components/home/renderers/document";
 import { ImageCarousel, slidesOf } from "@/components/home/renderers/image-carousel";
 import { PollCard } from "@/components/home/renderers/poll";
@@ -123,7 +126,14 @@ function Detail({ post, onLike }: { post: Post; onLike: () => void }) {
         <When label="Event" iso={c.event_at} />
         <When label="Deadline" iso={c.deadline_at} />
       </div>
-      <p className="selectable mt-4 whitespace-pre-wrap text-[16px] leading-[1.65] text-fg/90">{c.body}</p>
+      <RichText doc={c.body_json} fallback={c.body} className="mt-4 text-[16px] leading-[1.65] text-fg/90" />
+      {previewsOf(c).length > 0 && (
+        <div className="mt-4 space-y-2">
+          {previewsOf(c).map((p) => (
+            <LinkPreviewCard key={p.url} p={p} />
+          ))}
+        </div>
+      )}
       {images.length > 0 && (
         <div className="mt-4 grid grid-cols-2 gap-2">
           {images.map((m) => (

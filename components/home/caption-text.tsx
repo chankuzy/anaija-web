@@ -45,7 +45,7 @@ function trim(s: string): [string, string] {
   return [s.slice(0, end), s.slice(end)];
 }
 
-function resolve(raw: string): { href: string; internal: boolean } | null {
+export function resolve(raw: string): { href: string; internal: boolean } | null {
   let u: URL;
   try {
     u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
@@ -64,7 +64,7 @@ const shortLabel = (raw: string) => {
   return s.length > 34 ? `${s.slice(0, 33)}…` : s;
 };
 
-const LINK = "break-words underline decoration-current/40 underline-offset-2 transition-colors hover:decoration-current";
+export const LINK = "break-words underline decoration-current/40 underline-offset-2 transition-colors hover:decoration-current";
 const stop = (e: React.MouseEvent) => e.stopPropagation(); // a link tap must not trigger the post's own tap
 
 // Caption renderer: links open smartly (Anaija links stay in-app, everything else opens in a new tab so the

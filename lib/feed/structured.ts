@@ -26,6 +26,10 @@ export interface AnnouncementContent {
   kind: "announcement";
   title: string;
   body: string;
+  /** Sanitised TipTap JSON. `body` is its plain-text mirror; absent on older announcements. */
+  body_json?: unknown;
+  /** Link previews frozen at publish time (validated by previewsOf). */
+  previews?: unknown;
   event_at: string | null;
   deadline_at: string | null;
   publisher: { id: number; name: string; type: string } | null;

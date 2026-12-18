@@ -12,6 +12,9 @@
   "dependencies": {
     "@solar-icons/react": "^2.3.3",
     "@supabase/supabase-js": "^2.118.0",
+    "@tiptap/pm": "3.30.5",
+    "@tiptap/react": "3.30.5",
+    "@tiptap/starter-kit": "3.30.5",
     "emoji-regex": "^11.0.0",
     "firebase": "^13.1.0",
     "heic2any": "^0.0.4",

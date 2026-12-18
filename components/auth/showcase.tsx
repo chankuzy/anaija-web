@@ -8,9 +8,11 @@ function Phone({ className, delay, children }: { className: string; delay: numbe
   return (
     <div className={`login-rise absolute ${className}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="login-float" style={{ animationDelay: `${delay * 3}ms` }}>
-        <div className="relative h-[440px] w-[216px] overflow-hidden rounded-[34px] bg-black shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
+        <div className="relative h-[440px] w-[216px] overflow-hidden rounded-[36px] bg-black shadow-[0_40px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15">
           <span className="absolute left-1/2 top-2 z-10 h-[10px] w-[54px] -translate-x-1/2 rounded-full bg-black" />
           {children}
+          {/* glass edge highlight */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[36px] ring-1 ring-inset ring-white/10" />
         </div>
       </div>
     </div>
@@ -24,12 +26,12 @@ export function Showcase() {
       <div className="absolute left-1/2 top-0 h-[520px] w-[520px] origin-top -translate-x-1/2 scale-[0.62] md:scale-100">
         <div
           className="login-glow absolute left-1/2 top-1/2 size-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(closest-side, rgba(255,216,77,0.2), transparent)" }}
+          style={{ background: "radial-gradient(closest-side, rgba(255,216,77,0.16), transparent)" }}
         />
-        <Phone className="left-0 top-[70px] -rotate-[9deg] scale-[0.92]" delay={250}>
+        <Phone className="left-[6px] top-[78px] -rotate-[6deg] scale-[0.9] opacity-80" delay={250}>
           <Screen src="/brand/auth/profile.jpg" />
         </Phone>
-        <Phone className="right-0 top-[70px] rotate-[9deg] scale-[0.92]" delay={400}>
+        <Phone className="right-[6px] top-[78px] rotate-[6deg] scale-[0.9] opacity-80" delay={400}>
           <Screen src="/brand/auth/reel.jpg" />
         </Phone>
         <Phone className="left-[152px] top-0 z-10" delay={0}>
