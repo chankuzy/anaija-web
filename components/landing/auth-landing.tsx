@@ -28,30 +28,6 @@ const TOPICS: { icon: IconName; label: string }[] = [
 
 export type LandingSpace = { slug: string; name: string; avatar: string | null };
 
-// Starts on the full first phrase (SSR, no-JS and reduced-motion all get real copy), then rotates.
-function useTypewriter(phrases: string[]) {
-  const [text, setText] = useState(phrases[0]);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let i = 0, n = phrases[0].length, mode: "hold" | "del" | "type" = "hold", t = 0;
-    const at = (ms: number) => { t = window.setTimeout(step, ms); };
-    function step() {
-      if (mode === "hold") { mode = "del"; return at(30); }
-      if (mode === "del") {
-        n -= 1; setText(phrases[i].slice(0, n));
-        if (n <= 0) { i = (i + 1) % phrases.length; mode = "type"; return at(320); }
-        return at(26);
-      }
-      n += 1; setText(phrases[i].slice(0, n));
-      if (n >= phrases[i].length) { mode = "hold"; return at(2100); }
-      at(52);
-    }
-    at(2400);
-    return () => window.clearTimeout(t);
-  }, [phrases]);
-  return text;
-}
-
 function Chip({ icon, label, className, delay }: { icon: IconName; label: string; className: string; delay: string }) {
   return (
     <span
@@ -76,7 +52,6 @@ function Phone({ src, className, style, eager }: { src: string; className: strin
 }
 
 export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null; spaces?: LandingSpace[] }) {
-  const text = useTypewriter(PHRASES);
   const go = (mode: "join" | "signin") => () => {
     const next = readNext();
     openAuth({ mode, next: next === "/" ? undefined : next });
@@ -92,38 +67,9 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
           "radial-gradient(40% 35% at 0% 38%, color-mix(in srgb, var(--color-shishi-blue) 11%, transparent), transparent 70%)," +
           "radial-gradient(60% 30% at 50% 105%, color-mix(in srgb, var(--c-brand) 8%, transparent), transparent 70%)" }} />
 
-      <header className="mx-auto flex h-16 w-full max-w-[1160px] items-center justify-between px-5" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-        <Wordmark />
-        <button type="button" onClick={go("signin")} className="h-10 rounded-full bg-fg/8 px-5 text-[14px] font-semibold text-fg ring-1 ring-fg/12 backdrop-blur transition-colors hover:bg-fg/14">
-          Sign in
-        </button>
-      </header>
-
       <main className="mx-auto grid w-full max-w-[1160px] items-center gap-6 px-5 pb-28 pt-2 md:pb-14 lg:min-h-[calc(100dvh-10rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         <section>
           {inviter && <p className="rise mb-4 text-[14px] font-semibold text-muted">{inviter} invited you to Anaija</p>}
-          <p className="rise inline-flex items-center gap-2 rounded-full bg-fg/8 px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-fg ring-1 ring-fg/12 backdrop-blur" style={{ ["--i" as string]: 0 }}>
-            <span className="size-1.5 rounded-full bg-brand" /> Your campus. A whole world inside.
-          </p>
-
-          {/* Every phrase is stacked invisibly in one grid cell, so the height is reserved and typing never shifts layout. */}
-          <h1 className="rise mt-5 text-[clamp(2.2rem,8vw,4.6rem)] font-extrabold leading-[1.04] tracking-[-0.035em]" style={{ ["--i" as string]: 1 }}>
-            <span className="sr-only">Find your people. Discover your opportunities.</span>
-            <span aria-hidden className="grid">
-              {PHRASES.map((p) => <span key={p} className="invisible col-start-1 row-start-1">{p}</span>)}
-              <span className="col-start-1 row-start-1">
-                <span className="bg-gradient-to-br from-fg via-fg to-brand bg-clip-text text-transparent">{text}</span>
-                <span className="tw-caret ml-[3px] inline-block h-[0.88em] w-[3px] translate-y-[0.1em] rounded-full bg-brand" />
-              </span>
-            </span>
-          </h1>
-
-          <p className="rise mt-6 max-w-[34ch] text-[clamp(1.05rem,2.6vw,1.4rem)] font-semibold leading-snug tracking-tight text-fg" style={{ ["--i" as string]: 2 }}>
-            More than a social platform. A place where opportunities find you.
-          </p>
-          <p className="rise mt-2 max-w-[50ch] text-[15px] leading-[1.6] text-muted" style={{ ["--i" as string]: 3 }}>
-            Communities, Reels, a campus marketplace and ways to earn. Everything happening around your interests, in one place.
-          </p>
 
           <div className="rise mt-8 hidden flex-col gap-3 sm:flex-row md:flex" style={{ ["--i" as string]: 4 }}>
             <button type="button" onClick={go("join")} className="press h-14 rounded-full bg-gradient-to-r from-brand to-brand-hover px-9 text-[16px] font-extrabold text-brand-fg sm:min-w-[210px]" style={{ boxShadow: "0 14px 44px -10px var(--color-brand-glow)" }}>
