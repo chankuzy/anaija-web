@@ -68,9 +68,9 @@ function Chip({ icon, label, className, delay }: { icon: IconName; label: string
 
 function Phone({ src, className, style, eager }: { src: string; className: string; style?: React.CSSProperties; eager?: boolean }) {
   return (
-    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 40px 80px -24px rgba(0,0,0,0.4)", ...style }}>
+    <div className={`absolute overflow-hidden rounded-[30px] bg-card ring-1 ring-fg/15 ${className}`} style={{ boxShadow: "0 36px 70px -26px rgba(40,30,90,0.4)", ...style }}>
       <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className="size-full object-cover" draggable={false} />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-white/10" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[30px] ring-1 ring-inset ring-fg/10" />
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
   const faces = spaces.filter((s) => s.avatar).slice(0, 5);
 
   return (
-    <div className="landing-dark relative isolate min-h-dvh overflow-x-clip">
+    <div className="relative isolate min-h-dvh overflow-x-clip bg-bg text-fg">
       {/* ambient light: one brand bloom top-right, one cool bloom left, a soft floor glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10"
         style={{ background:
@@ -99,7 +99,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
         </button>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1160px] items-center gap-6 px-5 pb-28 pt-6 md:pb-14 lg:min-h-[calc(100dvh-10rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+      <main className="mx-auto grid w-full max-w-[1160px] items-center gap-6 px-5 pb-28 pt-2 md:pb-14 lg:min-h-[calc(100dvh-10rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         <section>
           {inviter && <p className="rise mb-4 text-[14px] font-semibold text-muted">{inviter} invited you to Anaija</p>}
           <p className="rise inline-flex items-center gap-2 rounded-full bg-fg/8 px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-fg ring-1 ring-fg/12 backdrop-blur" style={{ ["--i" as string]: 0 }}>
@@ -147,7 +147,7 @@ export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null;
         </section>
 
         {/* collage: real app screens, tilted and layered, with floating chips */}
-        <section aria-hidden className="rise relative mx-auto h-[400px] w-full max-w-[460px] sm:h-[520px] lg:h-[580px]" style={{ ["--i" as string]: 3 }}>
+        <section aria-hidden className="rise relative order-first mx-auto h-[290px] w-full max-w-[400px] sm:h-[440px] sm:max-w-[460px] lg:order-last lg:h-[580px]" style={{ ["--i" as string]: 3 }}>
           <div className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/14 blur-[110px]" />
           <Phone src="/brand/auth/feed.jpg" className="left-[2%] top-[14%] aspect-[9/19] w-[40%]" style={{ transform: "rotate(-7deg)" }} />
           <Phone src="/brand/auth/profile.jpg" className="right-[2%] top-[4%] aspect-[9/19] w-[40%]" style={{ transform: "rotate(7deg)" }} />
