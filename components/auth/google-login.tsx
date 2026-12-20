@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 import { useAuth } from "@/lib/auth/auth-context";
 import { needsProfileSetup } from "@/lib/auth/guards";
 import { readNext } from "@/lib/auth/next";
+import { GoogleButton } from "./google-button";
 import { GOOGLE_SCRIPT, useGoogleSignIn } from "./use-google-signin";
 
 // Floats over dark app screenshots, so it is dark glass with white text in every theme (same chip as the landing).
@@ -39,7 +40,7 @@ function Phone({ src, className, style, eager }: { src: string; className: strin
 export function GoogleLogin() {
   const router = useRouter();
   const { status, user } = useAuth();
-  const { btnRef, busy, error, init } = useGoogleSignIn({ theme: "filled_white", maxWidth: 320 });
+  const { btnRef, busy, error, init } = useGoogleSignIn({ theme: "filled_white", maxWidth: 400 });
 
   // Mirrors _navigate(): new / incomplete profiles go to setup, everyone else to the feed.
   useEffect(() => {
@@ -93,13 +94,10 @@ export function GoogleLogin() {
           </p>
 
           <div className="rise mt-7 flex flex-col gap-3" style={{ ["--i" as string]: 3 }}>
-            <div className="flex min-h-[52px] w-full justify-center" aria-busy={busy}>
-              <div ref={btnRef} style={{ colorScheme: "light" }} className={`flex min-h-[44px] w-full justify-center transition-opacity duration-200 ${busy ? "pointer-events-none opacity-50" : ""}`} />
-            </div>
+            <GoogleButton btnRef={btnRef} busy={busy} />
 
             <div className="min-h-[18px] text-center" aria-live="polite">
-              {busy && <p className="text-[13px] text-muted">Signing you in…</p>}
-              {error && (
+                            {error && (
                 <p role="alert" className="text-[13px] text-danger">
                   {error}
                 </p>
@@ -115,8 +113,7 @@ export function GoogleLogin() {
             <button
               type="button"
               onClick={withEmail}
-              className="press flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-brand to-brand-hover text-[16px] font-extrabold text-brand-fg"
-              style={{ boxShadow: "0 14px 44px -10px var(--c-brand-glow)" }}
+              className="press flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-fg/8 text-[16px] font-semibold text-fg ring-1 ring-fg/15 backdrop-blur transition-colors hover:bg-fg/14"
             >
               <Icon name="message" tone="none" className="size-5" />
               Continue with email
@@ -125,7 +122,7 @@ export function GoogleLogin() {
             <button
               type="button"
               onClick={() => router.push(readNext())}
-              className="press h-12 w-full rounded-full bg-fg/8 text-[15px] font-semibold text-fg ring-1 ring-fg/15 backdrop-blur transition-colors hover:bg-fg/14"
+              className="press h-11 w-full text-[14px] font-semibold text-muted transition-colors hover:text-fg"
             >
               Browse as guest
             </button>
