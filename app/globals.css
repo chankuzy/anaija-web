@@ -810,3 +810,21 @@ html {
     font-size: 16px;
   }
 }
+
+/* ───── App loader: one centred screen for splash, cache curtain and home loading ───── */
+@keyframes al-orbit { to { transform: rotate(360deg); } }
+@keyframes al-breathe { 0%, 100% { transform: scale(1); opacity: 0.88; } 50% { transform: scale(1.08); opacity: 1; } }
+.al-track,
+.al-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.al-track { background: color-mix(in srgb, var(--c-fg) 9%, transparent); }
+.al-ring { background: conic-gradient(from 0deg, transparent 0 50%, var(--c-brand) 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .al-ring { animation: al-orbit 1.25s linear infinite; }
+  .al-mark { animation: al-breathe 2.2s ease-in-out infinite; }
+}

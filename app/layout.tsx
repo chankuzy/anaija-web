@@ -5,7 +5,7 @@ import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { AuthRoot } from "@/components/shell/auth-root";
 import { CacheCurtain } from "@/components/shell/cache-curtain";
-import { AppLogo } from "@/components/ui/app-logo";
+import { AppLoader } from "@/components/ui/app-loader";
 import { DEFAULT_THEME } from "@/lib/theme/default";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -50,22 +50,13 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-// Shown from the first byte until the session is known, so a guest/login screen can never flash.
-function Splash() {
-  return (
-    <div className="fixed inset-0 grid place-items-center bg-bg">
-      <AppLogo size={56} showWordmark={false} />
-    </div>
-  );
-}
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${manrope.variable}`}>
       <body>
         <Script id="anaija-install-capture" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE }} />
         <Script id="anaija-theme" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <Suspense fallback={<Splash />}>
+        <Suspense fallback={<AppLoader />}>
           <AuthRoot>{children}</AuthRoot>
         </Suspense>
         <CacheCurtain />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppLogo } from "@/components/ui/app-logo";
+import { AppLoader } from "@/components/ui/app-loader";
 import { useCacheReady, warmCache } from "@/lib/cache/swr";
 
 // A cover over the app until the persisted cache is in memory (normally a few ms), so nobody sees a skeleton
@@ -18,9 +18,5 @@ export function CacheCurtain() {
   }, []);
 
   if (ready || late) return null;
-  return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-bg">
-      <AppLogo size={56} showWordmark={false} />
-    </div>
-  );
+  return <AppLoader />;
 }
