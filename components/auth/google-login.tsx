@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import Script from "next/script";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
@@ -10,7 +9,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { needsProfileSetup } from "@/lib/auth/guards";
 import { readNext } from "@/lib/auth/next";
 import { GoogleButton } from "./google-button";
-import { GOOGLE_SCRIPT, useGoogleSignIn } from "./use-google-signin";
+import { useGoogleSignIn } from "./use-google-signin";
 
 // Floats over dark app screenshots, so it is dark glass with white text in every theme (same chip as the landing).
 function Chip({ icon, label, className, delay }: { icon: IconName; label: string; className: string; delay: string }) {
@@ -40,7 +39,7 @@ function Phone({ src, className, style, eager }: { src: string; className: strin
 export function GoogleLogin() {
   const router = useRouter();
   const { status, user } = useAuth();
-  const { btnRef, busy, error, init } = useGoogleSignIn({ theme: "filled_white", maxWidth: 400 });
+  const g = useGoogleSignIn();
 
   // Mirrors _navigate(): new / incomplete profiles go to setup, everyone else to the feed.
   useEffect(() => {
@@ -58,8 +57,6 @@ export function GoogleLogin() {
 
   return (
     <div className="landing relative isolate flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
-      <Script src={GOOGLE_SCRIPT} strategy="afterInteractive" onReady={init} />
-
       {/* ambient light, identical to the landing: brand bloom top-right, cool bloom left, soft floor glow */}
       <div
         aria-hidden
@@ -94,12 +91,12 @@ export function GoogleLogin() {
           </p>
 
           <div className="rise mt-7 flex flex-col gap-3" style={{ ["--i" as string]: 3 }}>
-            <GoogleButton btnRef={btnRef} busy={busy} />
+            <GoogleButton onClick={g.signIn} busy={g.busy} />
 
             <div className="min-h-[18px] text-center" aria-live="polite">
-                            {error && (
+              {g.error && (
                 <p role="alert" className="text-[13px] text-danger">
-                  {error}
+                  {g.error}
                 </p>
               )}
             </div>
@@ -117,14 +114,6 @@ export function GoogleLogin() {
             >
               <Icon name="message" tone="none" className="size-5" />
               Continue with email
-            </button>
-
-            <button
-              type="button"
-              onClick={() => router.push(readNext())}
-              className="press h-11 w-full text-[14px] font-semibold text-muted transition-colors hover:text-fg"
-            >
-              Browse as guest
             </button>
 
             <p className="mt-2 text-center text-[12px] leading-normal text-muted lg:text-left">By continuing, you agree to our Terms of Service and Privacy Policy.</p>

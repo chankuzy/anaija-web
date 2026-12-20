@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,8 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-context";
 import { needsProfileSetup } from "@/lib/auth/guards";
 import { readNext } from "@/lib/auth/next";
-import { GOOGLE_SCRIPT, useGoogleSignIn } from "./use-google-signin";
+import { GoogleButton } from "./google-button";
+import { useGoogleSignIn } from "./use-google-signin";
 
 type View = "choose" | "email" | "code";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -102,7 +102,6 @@ export function AuthPage() {
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col bg-bg text-fg">
-      <Script src={GOOGLE_SCRIPT} strategy="afterInteractive" onReady={g.init} />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
@@ -132,10 +131,7 @@ export function AuthPage() {
 
         {view === "choose" && (
           <div className="mt-8 flex flex-col gap-3">
-            <div className="flex min-h-[52px] w-full justify-center" aria-busy={g.busy}>
-              <div ref={g.btnRef} style={{ colorScheme: "light" }} className={`flex min-h-[44px] w-full justify-center ${g.busy ? "pointer-events-none opacity-50" : ""}`} />
-            </div>
-            {g.busy && <p className="text-center text-[13px] text-muted">Signing you in…</p>}
+            <GoogleButton onClick={g.signIn} busy={g.busy} />
             {g.error && <p role="alert" className="text-center text-[13px] text-danger">{g.error}</p>}
 
             <div className="my-1 flex items-center gap-3 text-[12px] text-muted" aria-hidden>

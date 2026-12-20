@@ -7,7 +7,7 @@ const REF_COOKIE = "anaija_ref";
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return NextResponse.json({ message: "Forbidden." }, { status: 403 });
 
-  let input: { provider?: unknown; token?: unknown };
+  let input: { provider?: unknown; token?: unknown; kind?: unknown };
   try {
     input = await req.json();
   } catch {
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   try {
     up = await callFunction("social-auth", {
       method: "POST",
-      body: JSON.stringify({ provider: "google", token: input.token, ...(ref ? { ref } : {}) }),
+      body: JSON.stringify({ provider: "google", token: input.token, ...(input.kind === "access" ? { kind: "access" } : {}), ...(ref ? { ref } : {}) }),
       contentType: "application/json",
       ip: clientIp(req),
     });

@@ -2,10 +2,11 @@ import { request } from "./client";
 import type { AuthUser } from "./types";
 
 export const authApi = {
-  // Google ID token from Google Identity Services; the server route stores the Anaija token in a cookie.
-  socialLogin: (token: string) =>
+  // Google token from Google Identity Services ("id" = ID token, "access" = popup access token). The server route
+  // stores the Anaija token in a cookie.
+  socialLogin: (token: string, kind: "id" | "access" = "id") =>
     request<{ is_new_user: boolean; user: AuthUser }>("/api/auth/social", "POST", {
-      body: { provider: "google", token },
+      body: { provider: "google", token, ...(kind === "access" ? { kind } : {}) },
     }),
 
   // Email OTP: one code, one flow for sign in and join. The server route stores the Anaija token in a cookie.

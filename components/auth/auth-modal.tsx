@@ -1,13 +1,13 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { AuthMode } from "@/lib/auth/auth-modal";
 import type { AuthUser } from "@/lib/api/types";
-import { GOOGLE_SCRIPT, useGoogleSignIn } from "./use-google-signin";
+import { GoogleButton } from "./google-button";
+import { useGoogleSignIn } from "./use-google-signin";
 
 const FOCUSABLE = 'button:not([disabled]),a[href],iframe,[role="button"],[tabindex]:not([tabindex="-1"])';
 
@@ -65,7 +65,6 @@ export function AuthModal({
   const join = mode === "join";
   return (
     <div className="am fixed inset-0 z-[80] flex items-end justify-center md:items-center" role="dialog" aria-modal="true" aria-labelledby="am-title" onKeyDown={onKeyDown}>
-      <Script src={GOOGLE_SCRIPT} strategy="afterInteractive" onReady={g.init} />
       <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="am-overlay absolute inset-0 cursor-default bg-black/60" />
 
       <div
@@ -117,14 +116,9 @@ export function AuthModal({
           </p>
         </div>
 
-        <div className="mt-6 flex min-h-[44px] w-full justify-center" aria-busy={g.busy}>
-          <div className="relative w-full">
-            {!g.ready && !g.error && <span aria-hidden className="sk-block absolute inset-0 rounded-full" />}
-            <div ref={g.btnRef} style={{ colorScheme: "light" }} className={`flex min-h-[44px] w-full justify-center ${g.busy ? "pointer-events-none opacity-50" : ""}`} />
-          </div>
+        <div className="mt-6">
+          <GoogleButton onClick={g.signIn} busy={g.busy} />
         </div>
-
-        {g.busy && <p className="mt-3 text-center text-[13px] text-muted">Signing you in…</p>}
         {g.error && (
           <p role="alert" className="mt-3 text-center text-[13px] text-danger">
             {g.error}
