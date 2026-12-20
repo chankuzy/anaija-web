@@ -33,6 +33,7 @@ const Cross = () => (
 
 // A designed replacement for <select>: a field that opens a bottom sheet on phones and a centred card on desktop.
 // Search appears once the list is long, rows wrap instead of truncating, and the keyboard works end to end.
+// The sheet never changes size while you type or hover, and never scrolls the page behind it.
 export function Picker({
   label, value, options, onChange, placeholder = "Select", disabled = false, disabledText, searchable, searchPlaceholder,
 }: {
@@ -51,18 +52,9 @@ export function Picker({
   const selected = options.find((o) => o.value === value) ?? null;
   const canSearch = searchable ?? options.length > 8;
 
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
   function close() {
     setOpen(false);
-    requestAnimationFrame(() => btn.current?.focus());
+    requestAnimationFrame(() => btn.current?.focus({ preventScroll: true }));
   }
 
   const shown = selected?.label ?? (disabled && disabledText ? disabledText : placeholder);
@@ -117,7 +109,10 @@ function Sheet({
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.value === value)));
   const root = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const listEl = useRef<HTMLUListElement>(null);
   const rows = useRef<(HTMLLIElement | null)[]>([]);
+  // Only keyboard moves and the first paint scroll the list. Hovering a row must never move it.
+  const follow = useRef(true);
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -127,12 +122,32 @@ function Sheet({
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)").matches;
-    (searchable && desktop ? search.current : root.current)?.focus();
+    (searchable && desktop ? search.current : root.current)?.focus({ preventScroll: true });
   }, [searchable]);
 
+  // Scroll the list itself, never the page: scrollIntoView walks every scrollable ancestor.
   useEffect(() => {
-    rows.current[at]?.scrollIntoView({ block: "nearest" });
+    if (!follow.current) return;
+    follow.current = false;
+    const row = rows.current[at];
+    const ul = listEl.current;
+    if (!row || !ul) return;
+    const r = row.getBoundingClientRect();
+    const u = ul.getBoundingClientRect();
+    if (r.top < u.top) ul.scrollTop -= u.top - r.top;
+    else if (r.bottom > u.bottom) ul.scrollTop += r.bottom - u.bottom;
   }, [at, list]);
+
+  // Lock the page behind without touching body styles: wheel anywhere outside the list is swallowed.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const h = (e: WheelEvent) => {
+      if (!listEl.current?.contains(e.target as Node)) e.preventDefault();
+    };
+    el.addEventListener("wheel", h, { passive: false });
+    return () => el.removeEventListener("wheel", h);
+  }, []);
 
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "Escape") {
@@ -140,9 +155,11 @@ function Sheet({
       onClose();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
+      follow.current = true;
       setActive(Math.min(at + 1, list.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      follow.current = true;
       setActive(Math.max(at - 1, 0));
     } else if (e.key === "Enter" && list[at] && (e.target as HTMLElement).tagName !== "BUTTON") {
       e.preventDefault();
@@ -160,20 +177,22 @@ function Sheet({
       onKeyDown={onKey}
       className="fixed inset-0 z-[70] flex items-end justify-center outline-none md:items-center"
     >
-      <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="ob-fade absolute inset-0 cursor-default bg-black/65" />
+      <button type="button" aria-label="Close" tabIndex={-1} onClick={onClose} className="ob-fade absolute inset-0 cursor-default touch-none bg-black/65" />
       <div
-        className="sheet-up relative flex max-h-[min(82dvh,640px)] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[var(--sheet-bg)] text-fg shadow-[var(--sh-float)] md:rounded-[28px]"
+        className={`sheet-up relative flex w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[var(--sheet-bg)] text-fg shadow-[var(--sh-float)] md:rounded-[28px] ${
+          searchable ? "h-[min(82dvh,640px)]" : "max-h-[min(82dvh,640px)]"
+        }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-fg/20 md:hidden" />
-        <div className="flex items-center justify-between px-6 pb-2 pt-4">
+        <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 touch-none rounded-full bg-fg/20 md:hidden" />
+        <div className="flex shrink-0 touch-none items-center justify-between px-6 pb-2 pt-4">
           <h2 className="t-head">{label}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="-mr-2 grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-fg/8 hover:text-fg">
             <Cross />
           </button>
         </div>
         {searchable && (
-          <div className="px-5 pb-2 pt-1">
+          <div className="shrink-0 px-5 pb-2 pt-1">
             <div className="flex h-11 items-center gap-2.5 rounded-[12px] bg-card px-3.5 transition-colors focus-within:bg-card-elevated">
               <Glass />
               <input
@@ -182,6 +201,7 @@ function Sheet({
                 onChange={(e) => {
                   setQ(e.target.value);
                   setActive(0);
+                  follow.current = true;
                 }}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
@@ -190,7 +210,7 @@ function Sheet({
             </div>
           </div>
         )}
-        <ul role="listbox" aria-label={label} className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4 pt-1">
+        <ul ref={listEl} role="listbox" aria-label={label} className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-1">
           {list.length === 0 ? (
             <li className="px-4 py-10 text-center text-body text-muted">Nothing matches &ldquo;{q.trim()}&rdquo;</li>
           ) : (

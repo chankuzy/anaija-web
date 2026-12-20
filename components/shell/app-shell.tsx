@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { needsProfileSetup } from "@/lib/auth/guards";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -46,6 +46,13 @@ const SIDE = NAV.filter((n) => n.mobile !== "create" && n.href !== "/me");
 const CREATE = NAV.find((n) => n.mobile === "create")!;
 const TABS = NAV.filter((n) => n.mobile === "tab");
 
+// The only screens that carry the mobile bottom bar (and the Create FAB): exact paths, never prefixes. Everything
+// else (other people's profiles, listings, posts, reels opened from a link, chats, settings, sign-in) is a detail
+// screen and gets no bar. Your own /u/<username> and /watch without ?post= are added at runtime below.
+const TAB_ROOTS = new Set(TABS.map((t) => t.href));
+// Screens that never get any app chrome, mobile or desktop.
+const CHROMELESS = new Set(["/login", "/auth", "/setup"]);
+
 const ASIDE_BASE =
   "group/side sticky top-0 z-[2] flex h-dvh w-[76px] flex-col justify-between overflow-hidden px-3 py-6 transition-[width,background-color,box-shadow] duration-200 ease-out";
 // Expand on hover or keyboard focus only (focus-visible), so a mouse click never leaves the rail stuck open.
@@ -81,6 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 export function AppShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { status, user, signOut } = useAuth();
   const { unseen } = useActivity();
@@ -107,7 +115,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
     }
   }, [status, user, pathname, router]);
 
-  if (pathname === "/login" || pathname === "/setup") return <>{children}</>;
+  if (CHROMELESS.has(pathname)) return <>{children}</>;
 
   // Segment-exact: "/messages" must not match "/me".
   const matches = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -121,9 +129,12 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
   const hrefFor = (n: NavItem) =>
     n.auth && status === "guest" ? (n.href === "/notifications" ? "/login" : `/login?next=${encodeURIComponent(n.href)}`) : n.href;
   const fullBleed = pathname === "/" || pathname === "/watch" || pathname.startsWith("/p/");
-  // Full-screen tasks own the whole screen: no bottom tabs, no FAB, and nothing reserves room for them. That also keeps
-  // the fixed tab bar from riding up above the on-screen keyboard. Conversations and community search are such tasks.
-  const bare = /^\/messages\/\d+/.test(pathname) || pathname === "/communities/search";
+  // Tab roots only. A reel opened from a link or from Home (/watch?post=ID) is a detail screen, and so is every
+  // profile but your own. Detail screens own the whole screen: no bottom tabs, no FAB, and nothing reserves room for
+  // them. That also keeps the fixed tab bar from riding up above the on-screen keyboard.
+  const ownProfile = !!user?.username && pathname === `/u/${user.username}`;
+  const tabRoot = (TAB_ROOTS.has(pathname) && !(pathname === "/watch" && searchParams.has("post"))) || ownProfile;
+  const bare = !tabRoot;
   const railPanel = panelOpen && desktop;
   const label = `${LABEL_BASE} ${railPanel ? "" : LABEL_SHOW}`;
   const avatar = user ? mediaUrl(user.avatar) : null;
@@ -131,7 +142,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
   // Create FAB (mobile): only on tab-root pages whose right edge is free. Home has the plus in its top bar, Media
   // keeps the action rail clear and Market has its own Sell button.
   const onCommunities = pathname === "/communities";
-  const showFab = !bare && (onCommunities || pathname === "/discover" || pathname === "/me");
+  const showFab = tabRoot && (onCommunities || pathname === "/discover" || pathname === "/me" || ownProfile);
   // Signed-in users get the kind picker; guests keep the plain link to sign-in.
   const openCreate = (e: React.MouseEvent) => {
     if (status !== "authed") return;
@@ -282,7 +293,8 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Mobile bottom bar: flat and solid like Instagram, six tabs, all pure white. Filled icon = current tab, the
-          Profile tab is your avatar (ringed white while you are on it). */}
+          Profile tab is your avatar (ringed white while you are on it). Only rendered on tab roots. Tab taps replace
+          the history entry, so hopping between tabs never builds a back stack. */}
       <nav
         className={`fixed inset-x-0 bottom-0 z-40 ${bare ? "hidden" : "flex"} material md:hidden`}
         style={{ height: "calc(var(--nav-h) + env(safe-area-inset-bottom))", paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -294,6 +306,7 @@ export function AppShellContent({ children }: { children: React.ReactNode }) {
             <Link
               key={n.href}
               href={hrefFor(n)}
+              replace
               aria-label={n.label}
               aria-current={active ? "page" : undefined}
               className="press relative flex min-w-0 flex-1 items-center justify-center text-fg"

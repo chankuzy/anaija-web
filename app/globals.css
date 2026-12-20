@@ -795,3 +795,18 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   background: linear-gradient(180deg, #ffffff 0%, #f8f6ff 60%, #f1eeff 100%);
   color: var(--c-fg);
 }
+
+/* ───── No input zoom: iOS zooms on focus when a field is under 16px. Unlayered, so it beats every Tailwind size utility. ───── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="color"]),
+  textarea,
+  select,
+  [contenteditable="true"],
+  [contenteditable=""] {
+    font-size: 16px;
+  }
+}

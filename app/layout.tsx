@@ -38,11 +38,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Anaija — Hustle. Flex. Earn.", description: "Anaija — Hustle. Flex. Earn." },
 };
 
+// Scale is locked (initial 1, max 1, no user scaling) so focusing an input can never zoom the page, like a native app.
 export const viewport: Viewport = {
   themeColor: "#0A0A0A",
   colorScheme: "light dark",
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 // Shown from the first byte until the session is known, so a guest/login screen can never flash.
