@@ -8,6 +8,12 @@ export const authApi = {
       body: { provider: "google", token },
     }),
 
+  // Email OTP: one code, one flow for sign in and join. The server route stores the Anaija token in a cookie.
+  requestEmailOtp: (email: string) =>
+    request<{ message: string; expires_in: number }>("/api/auth/otp/request", "POST", { body: { email } }),
+  verifyEmailOtp: (email: string, code: string) =>
+    request<{ is_new_user: boolean; user: AuthUser }>("/api/auth/otp/verify", "POST", { body: { email, code } }),
+
   session: async () =>
     (await request<{ user: AuthUser | null }>("/api/auth/session", "GET")).user,
 

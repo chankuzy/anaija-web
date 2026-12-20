@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { AuthMode } from "@/lib/auth/auth-modal";
@@ -27,6 +28,7 @@ export function AuthModal({
 }) {
   const g = useGoogleSignIn({ theme: "filled_white", maxWidth: 320, onSuccess: onDone });
   const panel = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -128,6 +130,18 @@ export function AuthModal({
             {g.error}
           </p>
         )}
+
+        <button
+          type="button"
+          onClick={() => {
+            const here = window.location.pathname + window.location.search;
+            onClose();
+            router.push(`/auth?next=${encodeURIComponent(here)}`);
+          }}
+          className="press mt-3 flex h-11 w-full items-center justify-center rounded-full bg-surface-interactive text-[14px] font-semibold text-fg"
+        >
+          Continue with email
+        </button>
 
         <p key={`n-${mode}`} className="am-swap mt-4 text-center text-[13px] text-muted">
           {join ? "One tap with Google. No password to remember." : "We use your Google account. No password needed."}

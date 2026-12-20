@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Wordmark } from "@/components/ui/wordmark";
-import { openAuth } from "@/lib/auth/auth-modal";
+import { useRouter } from "next/navigation";
 import { readNext } from "@/lib/auth/next";
 
 const PHRASES = [
@@ -69,9 +69,10 @@ function Rotator() {
 }
 
 export function AuthLanding({ inviter, spaces = [] }: { inviter?: string | null; spaces?: LandingSpace[] }) {
+  const router = useRouter();
   const go = (mode: "join" | "signin") => () => {
     const next = readNext();
-    openAuth({ mode, next: next === "/" ? undefined : next });
+    router.push(`/auth?mode=${mode}${next === "/" ? "" : `&next=${encodeURIComponent(next)}`}`);
   };
   const faces = spaces.filter((s) => s.avatar).slice(0, 5);
 
