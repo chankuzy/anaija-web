@@ -55,6 +55,30 @@ export function previewsOf(c: { previews?: unknown }): LinkPreview[] {
   return out;
 }
 
+const TRACKING = /^(utm_[a-z0-9_]+|fbclid|gclid|dclid|msclkid|mc_eid|igshid|ref_src)$/i;
+const YT_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"]);
+
+/**
+ * Stable identity of a link, mirroring the server's normalisation (tracking params and fragments dropped, every
+ * YouTube form collapsed to one id). Used to match a link typed in the text with its frozen preview.
+ */
+export function linkKey(raw: string): string | null {
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    const h = u.hostname.toLowerCase();
+    const seg = u.pathname.split("/").filter(Boolean);
+    let id: string | null | undefined;
+    if (h === "youtu.be") id = seg[0];
+    else if (YT_HOSTS.has(h)) id = seg[0] === "watch" ? u.searchParams.get("v") : ["shorts", "embed", "live", "v"].includes(seg[0] ?? "") ? seg[1] : null;
+    if (id && /^[\w-]{11}$/.test(id)) return `yt:${id}`;
+    u.hash = "";
+    for (const k of [...u.searchParams.keys()]) if (TRACKING.test(k)) u.searchParams.delete(k);
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return null;
+  }
+}
+
 // Session cache keyed by the URL as typed. null = nothing to show (the link itself still works).
 const cache = new Map<string, LinkPreview | null>();
 const inflight = new Set<string>();

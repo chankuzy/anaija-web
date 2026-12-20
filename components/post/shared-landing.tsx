@@ -5,7 +5,7 @@ import { useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FeedSkeleton } from "@/components/feed/feed-states";
 import { FeedView } from "@/components/feed/feed-view";
-import { HomeFeed } from "@/components/home/home-feed";
+import { ContentReader } from "@/components/post/content-reader";
 import { buttonClass } from "@/components/ui/button";
 import type { Post } from "@/lib/api/feed-types";
 import { postDetailApi } from "@/lib/api/post-detail";
@@ -15,10 +15,9 @@ import { isReelEligible } from "@/lib/feed/content";
 import { structuredOf } from "@/lib/feed/structured";
 
 // Target of share links (/p/{id}), the one canonical URL for every kind (link previews are served from here):
-//   listing                                   -> /l/{id}
-//   poll / document / publication / announce. -> the reader, even when it carries audio (Media is another way in)
-//   plain video, or images + audio            -> immersive Media, pinned on this post
-//   everything else                           -> the reader (text and image posts)
+//   listing                         -> /l/{id}
+//   plain video, or images + audio  -> immersive Media, pinned on this post
+//   everything else                 -> the reader (publications, announcements, polls, documents, questions, text and image posts)
 // Signed in: posts-show (viewer flags) once it arrives; the public copy `initial` paints instantly meanwhile.
 // Guests: `initial` only (null = gone / not public, undefined = couldn't load).
 export function SharedLanding({ id, initial }: { id: string; initial?: Post | null }) {
@@ -40,7 +39,7 @@ export function SharedLanding({ id, initial }: { id: string; initial?: Post | nu
   if (post) {
     if (post.type === "listing") return <ToListing id={id} />;
     if (!structuredOf(post) && isReelEligible(post)) return <FeedView videoOnly pinned={post} pinnedFocus={focus} />;
-    return <HomeFeed variant={authed ? "app" : "public"} pinned={post} pinnedFocus={focus} />;
+    return <ContentReader id={id} initial={initial} />;
   }
   if (post === null || (authed && error)) return <Msg title="This post isn't available" sub="It may have been deleted or isn't public." />;
   if (!authed) return <Msg title="Couldn't load this post" sub="Check your connection and try again." />;

@@ -21,6 +21,8 @@ export interface ArticleContent {
   subtitle: string;
   blocks: ArticleBlock[];
   read_minutes: number;
+  /** Link previews frozen at publish time (validated by previewsOf). Absent on older publications. */
+  previews?: unknown;
 }
 export interface AnnouncementContent {
   kind: "announcement";

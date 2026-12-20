@@ -11,7 +11,8 @@ import { CaptionText, withHashtags } from "@/components/home/caption-text";
 import { When } from "@/components/home/renderers/announcement";
 import { LinkPreviewCard } from "@/components/content/previews/link-preview-card";
 import { RichText } from "@/components/content/rich-text/rich-text-renderer";
-import { previewsOf } from "@/lib/content/link-preview";
+import { extractUrls } from "@/lib/content/detect-urls";
+import { linkKey, previewsOf, type LinkPreview } from "@/lib/content/link-preview";
 import { DocumentPages, PdfAttachment, isPdfUrl } from "@/components/home/renderers/document";
 import { ImageCarousel, slidesOf } from "@/components/home/renderers/image-carousel";
 import { PollCard } from "@/components/home/renderers/poll";
@@ -24,32 +25,101 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { useCached } from "@/lib/cache/swr";
 import { frameAspect, isImageMedia } from "@/lib/feed/content";
 import { usePostActions } from "@/lib/feed/use-post-actions";
-import { structuredOf, type ArticleBlock } from "@/lib/feed/structured";
+import { structuredOf, type ArticleBlock, type ArticleContent } from "@/lib/feed/structured";
 
 const noop = () => {};
 
-function Blocks({ blocks }: { blocks: ArticleBlock[] }) {
+function Preview({ p }: { p: LinkPreview }) {
+  return (
+    <div className="mt-4">
+      <LinkPreviewCard p={p} />
+    </div>
+  );
+}
+
+// Text is linkified (links, @mentions, #hashtags). `after[i]` = link previews that sit right under block i.
+function Blocks({ blocks, after }: { blocks: ArticleBlock[]; after: LinkPreview[][] }) {
   return (
     <div className="selectable">
-      {blocks.map((b, i) => {
-        if (b.type === "heading") return <h2 key={i} className="mt-9 text-[23px] font-extrabold leading-[1.25] tracking-tight text-fg">{b.text}</h2>;
-        if (b.type === "quote")
-          return (
-            <blockquote key={i} className="mt-6 rounded-2xl bg-surface-subtle px-5 py-4 text-[18px] italic leading-[1.6] text-fg/90">
-              {b.text}
+      {blocks.map((b, i) => (
+        <div key={i}>
+          {b.type === "heading" ? (
+            <h2 className="mt-9 text-[23px] font-extrabold leading-[1.25] tracking-tight text-fg">
+              <CaptionText text={b.text} />
+            </h2>
+          ) : b.type === "quote" ? (
+            <blockquote className="mt-6 rounded-2xl bg-surface-subtle px-5 py-4 text-[18px] italic leading-[1.6] text-fg/90">
+              <CaptionText text={b.text} />
             </blockquote>
-          );
-        if (b.type === "list")
-          return (
-            <ul key={i} className="mt-4 list-disc space-y-2 pl-6 text-[17px] leading-[1.6] text-fg/90">
+          ) : b.type === "list" ? (
+            <ul className="mt-4 list-disc space-y-2 pl-6 text-[17px] leading-[1.6] text-fg/90">
               {b.items.map((it, j) => (
-                <li key={j}>{it}</li>
+                <li key={j}>
+                  <CaptionText text={it} />
+                </li>
               ))}
             </ul>
-          );
-        return <p key={i} className="mt-4 whitespace-pre-wrap text-[17px] leading-[1.75] text-fg/90">{b.text}</p>;
-      })}
+          ) : (
+            <p className="mt-4 whitespace-pre-wrap break-words text-[17px] leading-[1.75] text-fg/90">
+              <CaptionText text={b.text} />
+            </p>
+          )}
+          {after[i]?.map((p) => <Preview key={p.url} p={p} />)}
+        </div>
+      ))}
     </div>
+  );
+}
+
+// A publication: image gallery, then the first link as a large hero card, then the headline and the body. Every other
+// link's preview sits directly under the block that contains that link (any left over go at the end).
+function Article({ post, c, onLike }: { post: Post; c: ArticleContent; onLike: () => void }) {
+  const slides = slidesOf(post);
+  const [hero, ...rest] = previewsOf(c);
+  const byKey = new Map<string, LinkPreview>();
+  for (const p of rest) {
+    const k = linkKey(p.url);
+    if (k) byKey.set(k, p);
+  }
+  const placed = new Set<string>();
+  const after = c.blocks.map((b) => {
+    const out: LinkPreview[] = [];
+    for (const u of extractUrls(b.type === "list" ? b.items.join("\n") : b.text)) {
+      const k = linkKey(u);
+      const p = k ? byKey.get(k) : undefined;
+      if (p && !placed.has(p.url)) {
+        placed.add(p.url);
+        out.push(p);
+      }
+    }
+    return out;
+  });
+  const leftover = rest.filter((p) => !placed.has(p.url));
+
+  return (
+    <article>
+      {slides.length > 0 && (
+        <div className="-mx-4 md:mx-0">
+          <ImageCarousel slides={slides} aspect={frameAspect("gallery", post)} index={0} active={false} paused onOpen={noop} onLike={onLike} label="Publication images" />
+        </div>
+      )}
+      {hero && (
+        <div className={slides.length > 0 ? "mt-4" : ""}>
+          <LinkPreviewCard p={hero} hero />
+        </div>
+      )}
+      <h1 className="mt-5 text-[30px] font-extrabold leading-[1.15] tracking-tight text-fg">{c.headline}</h1>
+      {c.subtitle && <p className="mt-2 text-[18px] leading-[1.45] text-muted">{c.subtitle}</p>}
+      <p className="mt-3 text-supporting font-semibold text-muted">{c.read_minutes} min read</p>
+      <Blocks blocks={c.blocks} after={after} />
+      {leftover.length > 0 && (
+        <div className="mt-6 space-y-3">
+          {leftover.map((p) => (
+            <LinkPreviewCard key={p.url} p={p} />
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -87,18 +157,7 @@ function Detail({ post, onLike }: { post: Post; onLike: () => void }) {
     );
   }
 
-  if (c.kind === "article") {
-    const cover = post.media.find(isImageMedia)?.url;
-    return (
-      <article>
-        {cover && <img src={cover} alt="" className="aspect-[16/10] w-full rounded-image object-cover" />}
-        <h1 className="mt-5 text-[30px] font-extrabold leading-[1.15] tracking-tight text-fg">{c.headline}</h1>
-        {c.subtitle && <p className="mt-2 text-[18px] leading-[1.45] text-muted">{c.subtitle}</p>}
-        <p className="mt-3 text-supporting font-semibold text-muted">{c.read_minutes} min read</p>
-        <Blocks blocks={c.blocks} />
-      </article>
-    );
-  }
+  if (c.kind === "article") return <Article post={post} c={c} onLike={onLike} />;
 
   if (c.kind === "question") {
     return (
@@ -117,6 +176,11 @@ function Detail({ post, onLike }: { post: Post; onLike: () => void }) {
   const docs = post.media.filter((m) => (m.type ?? "").toLowerCase() === "document");
   return (
     <article className="rounded-image bg-surface-subtle p-5">
+      {previewsOf(c)[0] && (
+        <div className="mb-4">
+          <LinkPreviewCard p={previewsOf(c)[0]} hero />
+        </div>
+      )}
       <p className="flex items-center gap-2 text-micro font-semibold uppercase tracking-[0.08em] text-muted">
         <span className="size-2 rounded-full bg-brand" />
         Announcement{c.publisher ? ` · ${c.publisher.name}` : ""}
@@ -127,9 +191,9 @@ function Detail({ post, onLike }: { post: Post; onLike: () => void }) {
         <When label="Deadline" iso={c.deadline_at} />
       </div>
       <RichText doc={c.body_json} fallback={c.body} className="mt-4 text-[16px] leading-[1.65] text-fg/90" />
-      {previewsOf(c).length > 0 && (
+      {previewsOf(c).length > 1 && (
         <div className="mt-4 space-y-2">
-          {previewsOf(c).map((p) => (
+          {previewsOf(c).slice(1).map((p) => (
             <LinkPreviewCard key={p.url} p={p} />
           ))}
         </div>

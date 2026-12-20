@@ -1,8 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { LinkPreviewCard } from "@/components/content/previews/link-preview-card";
 import { Icon } from "@/components/ui/icon";
+import { extractUrls } from "@/lib/content/detect-urls";
+import { useLinkPreviews } from "@/lib/content/link-preview";
 import { hashtagsOf, type Visibility } from "@/lib/create/types";
 import { isImageFile, useStructuredPublish } from "@/lib/create/structured";
 import { useObjectUrl } from "@/lib/create/use-object-url";
@@ -15,21 +18,71 @@ interface Block {
   type: BlockType;
   text: string;
 }
+const MAX_IMAGES = 10;
 const NAMES: Record<BlockType, string> = { heading: "Heading", paragraph: "Paragraph", quote: "Quote", list: "List" };
 const HINT: Record<BlockType, string> = { heading: "Section heading", paragraph: "Write here…", quote: "A quote or key line", list: "One item per line" };
 const block = (type: BlockType): Block => ({ id: crypto.randomUUID(), type, text: "" });
 
+function Thumb({ file, index, last, busy, onMove, onRemove }: { file: File; index: number; last: boolean; busy: boolean; onMove: (d: -1 | 1) => void; onRemove: () => void }) {
+  const url = useObjectUrl(file);
+  const btn = "grid size-7 place-items-center rounded-full bg-black/65 text-white backdrop-blur-md disabled:opacity-30";
+  return (
+    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-subtle">
+      {url && <img src={url} alt="" className="size-full object-cover" />}
+      {index === 0 && <span className="absolute left-2 top-2 rounded-pill bg-black/65 px-2.5 py-1 text-micro font-bold text-white">First</span>}
+      <button type="button" aria-label="Remove image" disabled={busy} onClick={onRemove} className={`${btn} absolute right-2 top-2`}>
+        <Icon name="close" className="size-3.5" />
+      </button>
+      <div className="absolute inset-x-2 bottom-2 flex justify-between">
+        <button type="button" aria-label="Move earlier" disabled={busy || index === 0} onClick={() => onMove(-1)} className={btn}>
+          <Icon name="chevronRight" className="size-4 rotate-180" />
+        </button>
+        <button type="button" aria-label="Move later" disabled={busy || last} onClick={() => onMove(1)} className={btn}>
+          <Icon name="chevronRight" className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PublicationForm({ onClose }: { onClose: () => void }) {
   const pub = useStructuredPublish();
-  const coverRef = useRef<HTMLInputElement>(null);
-  const [cover, setCover] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [images, setImages] = useState<File[]>([]);
+  const [imageError, setImageError] = useState<string | null>(null);
   const [headline, setHeadline] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [blocks, setBlocks] = useState<Block[]>(() => [block("paragraph")]);
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [allowComments, setAllowComments] = useState(true);
-  const [coverError, setCoverError] = useState<string | null>(null);
-  const coverUrl = useObjectUrl(cover);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+
+  // Links in the article text get a preview the author can remove; the link itself always stays in the text.
+  const allText = blocks.map((b) => b.text).join("\n");
+  const urls = useMemo(() => [...new Set(extractUrls(allText))].slice(0, 6), [allText]);
+  const found = useLinkPreviews(urls);
+  const shown = found.filter((p) => !dismissed.includes(p.url)).slice(0, 3);
+
+  const addImages = (list: FileList | null) => {
+    if (!list) return;
+    const next = [...images];
+    let err: string | null = null;
+    for (const f of list) {
+      if (next.length >= MAX_IMAGES) { err = `Add up to ${MAX_IMAGES} images.`; break; }
+      if (!isImageFile(f)) { err = "Only images can be added."; continue; }
+      next.push(f);
+    }
+    setImageError(err);
+    setImages(next);
+  };
+  const moveImage = (i: number, d: -1 | 1) =>
+    setImages((p) => {
+      const j = i + d;
+      if (j < 0 || j >= p.length) return p;
+      const n = [...p];
+      [n[i], n[j]] = [n[j], n[i]];
+      return n;
+    });
 
   const set = (id: string, text: string) => setBlocks((p) => p.map((b) => (b.id === id ? { ...b, text } : b)));
   const move = (id: string, d: -1 | 1) =>
@@ -46,7 +99,7 @@ export function PublicationForm({ onClose }: { onClose: () => void }) {
   const problem = !headline.trim() ? "Add a headline" : !hasParagraph ? "Write at least one paragraph" : null;
 
   const submit = () =>
-    void pub.run(cover ? [cover] : [], async (ctx) => {
+    void pub.run(images, async (ctx) => {
       const out = blocks
         .map((b) =>
           b.type === "list"
@@ -54,6 +107,8 @@ export function PublicationForm({ onClose }: { onClose: () => void }) {
             : { type: b.type, text: b.text.trim() },
         )
         .filter((b) => ("items" in b ? (b.items?.length ?? 0) > 0 : b.text.length > 0));
+      const media = [];
+      for (const f of images) media.push(await ctx.image(f));
       return {
         type: "post",
         subtype: "article",
@@ -61,45 +116,40 @@ export function PublicationForm({ onClose }: { onClose: () => void }) {
         hashtags: hashtagsOf(`${headline} ${subtitle}`),
         visibility,
         allow_comments: allowComments,
-        ...(cover ? { media: [await ctx.image(cover)] } : {}),
-        content: { headline: headline.trim(), subtitle: subtitle.trim(), blocks: out },
+        ...(media.length ? { media } : {}),
+        content: { headline: headline.trim(), subtitle: subtitle.trim(), blocks: out, previews: shown.map((p) => p.url) },
       };
     });
 
   return (
-    <FormFrame title="New publication" cta="Publish" ready={problem === null} hint={problem} dirty={!!headline.trim() || hasParagraph || !!cover} pub={pub} onSubmit={submit} onClose={onClose}>
-      <input
-        ref={coverRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (!f) return;
-          if (!isImageFile(f)) return setCoverError("The cover must be an image.");
-          setCoverError(null);
-          setCover(f);
-        }}
-      />
+    <FormFrame title="New publication" cta="Publish" ready={problem === null} hint={problem} dirty={!!headline.trim() || hasParagraph || images.length > 0} pub={pub} onSubmit={submit} onClose={onClose}>
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages(e.target.files); e.target.value = ""; }} />
 
-      <Label hint="Optional">Cover image</Label>
-      {coverUrl ? (
-        <div className="relative overflow-hidden rounded-image">
-          <img src={coverUrl} alt="" className="aspect-[16/10] w-full object-cover" />
-          <button type="button" aria-label="Remove cover" disabled={pub.busy} onClick={() => setCover(null)} className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/60 text-white">
-            <Icon name="close" className="size-4" />
-          </button>
+      <Label hint={`Optional · up to ${MAX_IMAGES}`}>Images</Label>
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {images.map((f, i) => (
+            <Thumb
+              key={`${f.name}-${f.size}-${i}`}
+              file={f}
+              index={i}
+              last={i === images.length - 1}
+              busy={pub.busy}
+              onMove={(d) => moveImage(i, d)}
+              onRemove={() => setImages((p) => p.filter((_, j) => j !== i))}
+            />
+          ))}
         </div>
-      ) : (
-        <button type="button" onClick={() => coverRef.current?.click()} className="grid aspect-[16/7] w-full place-items-center rounded-[22px] bg-surface-subtle text-muted transition-colors hover:bg-surface-interactive">
-          <span className="flex flex-col items-center gap-1.5 text-body font-bold text-fg">
-            <Icon name="gallery" filled className="size-6" />
-            Add a cover
+      )}
+      {images.length < MAX_IMAGES && (
+        <button type="button" disabled={pub.busy} onClick={() => fileRef.current?.click()} className={`grid w-full place-items-center rounded-[22px] bg-surface-subtle text-muted transition-colors hover:bg-surface-interactive ${images.length ? "mt-2 h-12" : "aspect-[16/7]"}`}>
+          <span className="flex items-center gap-2 text-body font-bold text-fg">
+            <Icon name={images.length ? "plus" : "gallery"} filled={!images.length} className="size-5" />
+            {images.length ? "Add more images" : "Add images"}
           </span>
         </button>
       )}
-      {coverError && <p role="alert" className="mt-2 text-secondary text-danger">{coverError}</p>}
+      {imageError && <p role="alert" className="mt-2 text-secondary text-danger">{imageError}</p>}
 
       <Label>Headline</Label>
       <textarea className={`${AREA} min-h-[72px] text-[20px] font-bold`} placeholder="Headline" maxLength={140} value={headline} disabled={pub.busy} onChange={(e) => setHeadline(e.target.value.replace(/\n/g, " "))} />
@@ -145,6 +195,17 @@ export function PublicationForm({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
+
+      {shown.length > 0 && (
+        <>
+          <Label hint="First link leads the post · × removes the preview, not the link">Link previews</Label>
+          <div className="space-y-2">
+            {shown.map((p, i) => (
+              <LinkPreviewCard key={p.url} p={p} hero={i === 0} onRemove={() => setDismissed((d) => [...d, p.url])} />
+            ))}
+          </div>
+        </>
+      )}
 
       <VisibilityChips value={visibility} onChange={setVisibility} disabled={pub.busy} />
       <ToggleRow label="Allow comments" on={allowComments} onChange={setAllowComments} />

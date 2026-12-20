@@ -7,9 +7,10 @@ import type { LinkPreview } from "@/lib/content/link-preview";
 
 const stop = (e: React.MouseEvent) => e.stopPropagation(); // opening a link must not trigger the post's own tap
 
-// One card for every provider. YouTube gets a video frame, everything else a compact row. No borders: fills only.
+// One card for every provider. YouTube gets a video frame, everything else a compact row; `hero` turns a link with an
+// image into a large image-on-top card (the first link of a publication). No borders: fills only.
 // Broken images and favicons disappear instead of showing a broken icon; the card still works without them.
-export function LinkPreviewCard({ p, compact = false, onRemove }: { p: LinkPreview; compact?: boolean; onRemove?: () => void }) {
+export function LinkPreviewCard({ p, compact = false, hero = false, onRemove }: { p: LinkPreview; compact?: boolean; hero?: boolean; onRemove?: () => void }) {
   const [badImg, setBadImg] = useState(false);
   const [badIcon, setBadIcon] = useState(false);
   const img = badImg ? null : p.image;
@@ -52,6 +53,29 @@ export function LinkPreviewCard({ p, compact = false, onRemove }: { p: LinkPrevi
           <span className="block px-3.5 py-3">
             <span className="line-clamp-2 block text-[15px] font-bold leading-[1.3] text-fg">{title}</span>
             <span className="mt-1 block text-supporting font-semibold text-muted">{p.channel ? `${p.channel} · YouTube` : "YouTube"}</span>
+          </span>
+        </a>
+        {remove}
+      </div>
+    );
+  }
+
+  if (hero && img) {
+    return (
+      <div className="relative">
+        <a href={p.url} target="_blank" rel="noopener noreferrer nofollow ugc" onClick={stop} className="press block overflow-hidden rounded-2xl bg-white/[0.05]">
+          <span className="block aspect-[1.91/1] w-full bg-white/[0.06]">
+            <img src={img} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setBadImg(true)} className="size-full object-cover" />
+          </span>
+          <span className="block px-4 py-3.5">
+            <span className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-[0.06em] text-muted">
+              {p.favicon && !badIcon && (
+                <img src={p.favicon} alt="" loading="lazy" referrerPolicy="no-referrer" draggable={false} onError={() => setBadIcon(true)} className="size-3.5 rounded-[3px]" />
+              )}
+              <span className="truncate">{site}</span>
+            </span>
+            <span className="mt-1 line-clamp-2 block text-[17px] font-bold leading-[1.3] text-fg">{title}</span>
+            {desc && <span className="mt-1 line-clamp-3 block text-secondary leading-[1.4] text-muted">{desc}</span>}
           </span>
         </a>
         {remove}
